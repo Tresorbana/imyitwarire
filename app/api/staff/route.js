@@ -1,0 +1,11 @@
+import {randomUUID} from 'node:crypto';
+import {db} from '../../../lib/db.mjs';
+import {user,hash,isManager,originCheck,jsonError} from '../../../lib/auth.mjs';
+import {visibleStaff,staffPerformance} from '../../../lib/staff.mjs';
+export async function GET(req){try{const u=await user();if(!u||!isManager(u))return Response.json({error:'Management role required.'},{status:403});const sql=db(),f=Object.fromEntries(new URL(req.url).searchParams);const staff=visibleStaff(u,await sql`SELECT id,name,email,role,active FROM imy_staff ORDER BY role,name`);const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===(f.termId||data.active));if(!t)throw Error('Term not found.');return Response.json(staffPerformance(data,t,staff,f),{headers:{'Cache-Control':'no-store'}})}catch(e){return jsonError(e)}}
+export async function POST(req){try{
+ originCheck(req);const u=await user();if(!u||!isManager(u))return Response.json({error:'Management role required.'},{status:403});
+ const f=await req.json();if(!f.name?.trim()||!/^\S+@\S+\.\S+$/.test(f.email)||f.password?.length<12||f.password?.length>128)throw Error('Enter a name, email and password of 12–128 characters.');
+ if(!['Headmaster','Head of discipline','Patron','Matron'].includes(f.role)||u.role!=='Headmaster'&&!['Patron','Matron'].includes(f.role))throw Error('Only the Headmaster can appoint school management.');
+ const sql=db(),id=randomUUID();await sql`INSERT INTO imy_staff(id,name,email,role,password) VALUES (${id},${f.name.trim()},${f.email.toLowerCase().trim()},${f.role},${hash(f.password)})`;return Response.json({ok:true});
+ }catch(e){return jsonError(new Error(e.message.includes('unique')?'That email is already registered.':e.message))}}

@@ -1,0 +1,442 @@
+const main=document.querySelector('#main'),modal=document.querySelector('#modal'),toast=document.querySelector('#toast');
+const esc=xmlText;
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let data, revision, deliveries=[], providerConfigured=false,staffRows=[],staffFilters={},promotionDraft;
+async function loadData(){const result=await api('/api/state');data=result.data;revision=result.revision;await loadDeliveries();if(manage())await refreshStaff()}
+async function refreshStaff(){staffRows=await api('/api/staff?'+new URLSearchParams({termId:data.active,...staffFilters}))}
+async function loadDeliveries(){try{const result=await api('/api/notices');deliveries=result.deliveries;providerConfigured=result.configured}catch{}}
+async function save(){const viewing=data.active;try{const result=await api('/api/state',{method:'PUT',body:JSON.stringify({data,revision})});data=result.data;revision=result.revision;data.active=viewing}catch(e){await loadData();render();throw e}}
+const term=()=>data.terms.find(t=>t.id===data.active);
+const termCases=()=>data.incidents.filter(c=>c.term===term().id);
+const role=()=>identity.role||'Patron';
+const manage=()=>['Headmaster','Head of discipline'].includes(role());
+const find=code=>data.students.find(s=>s.code===code);
+const roster=()=>term().roster||data.students;
+const enrolled=(person)=>roster().find(s=>s.code===person.code)||person;
+const classNames=()=>[...new Set([...roster().map(s=>s.className),...(term().roster?[]:data.classes.map(c=>c.name)),...Object.keys(term().bases),...termCases().map(c=>c.className)])].sort();
+const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+const base=k=>term().bases[k]??term().max;
+const score=s=>{
+ const person=enrolled(s);
+ const openingClass=person.className;
+ return round(Math.max(0,base(openingClass)-termCases().filter(c=>c.members.includes(s.code)).reduce((n,c)=>n+c.points,0)));
+};
+const classScore=k=>round(Math.max(0,base(k)-termCases().filter(c=>c.scope==='class'&&c.target===k).reduce((n,c)=>n+c.points,0)));
+const opts=(list,selected='')=>list.map(item=>{const [value,label]=Array.isArray(item)?item:[item,item];return `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`}).join('');
+const button=(action,label,style='',symbol='')=>`<button class="${style}" data-action="${action}">${symbol?icon(symbol)+' ':''}${label}</button>`;
+const table=(headers,rows)=>`<div class="table" tabindex="0" role="region" aria-label="Records"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${esc(headers[i])}">${v}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}">No records found.</td></tr>`}</tbody></table></div>`;
+const profileButton=s=>`<button class="link" data-student="${esc(s.code)}">${esc(s.name)}</button><br><small>${esc(s.code)}</small>`;
+const panel=(title,content)=>`<section class="panel"><h2>${title}</h2>${content}</section>`;
+let page='overview', flash, cameraStream, cameraRun=0, importPlan, filters={};
+function notice(message){clearTimeout(flash);toast.textContent=message;toast.hidden=false;flash=setTimeout(()=>toast.hidden=true,3800)}
+function stopCamera(){cameraRun++;cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null}
+modal.addEventListener('close',stopCamera);
+function show(html){
+ stopCamera();modal.classList.remove('wide-dialog');modal.innerHTML=`<div class="dialog-top">${button('close','<span class="sr-only">Close</span>','','close')}</div>`+html;if(!modal.open)modal.showModal();
+}
+function setNav(){
+ const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],['classes','Classes'],['codebook','Codebook'],['notifications','Notices'],['reports','Reports'],...(manage()?[['staff','Staff']]:[]),['settings','School']];
+ const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(id==='settings'?'account':id)}<span>${label}</span></button>`;
+ document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div><nav class="desktop-nav" aria-label="Main navigation">${links.map(navButton).join('')}</nav><button class="account-button" data-auth="profile" aria-label="My account">${icon('account')}</button>`;
+ let tabs=document.querySelector('.mobile-tabs');if(!tabs){tabs=document.createElement('nav');tabs.className='mobile-tabs';tabs.setAttribute('aria-label','Main navigation');document.querySelector('.shell').append(tabs)}
+ tabs.innerHTML=[['overview','Overview'],['students','Students'],['cases','Incidents'],['reports','Reports']].map(navButton).join('')+`<button class="nav ${!['overview','students','cases','reports'].includes(page)?'active':''}" data-action="more" aria-label="More: classes, codebook, staff and school" title="More">${icon('more')}</button>`;
+}
+function render(){
+ setNav();
+ const t=term();
+ main.innerHTML=`<div class="school-strip"><div class="school-context"><strong>${esc(data.school.name)}</strong><small>${esc(role())}</small></div><label class="term-switch">${icon('calendar')}<span><small>Academic period${t.roster?' · Archived':''}</small><select id="termSelect" aria-label="Academic year and term">${opts(data.terms.map(t=>[t.id,t.year+' · '+t.name]),t.id)}</select></span></label></div>`;
+ const screens={overview,students,cases,notifications,reports,settings,classes,codebook,staff:staffPage};
+ main.insertAdjacentHTML('beforeend',screens[page]());
+}
+function overview(){
+ const list=termCases(), signed=list.filter(c=>c.signed).length;
+ const percentage=list.length?Math.round(signed/list.length*100):0;
+ const averages=classNames().map(k=>[k,classScore(k),roster().filter(s=>s.className===k)]);
+ const mean=roster().length?round(roster().reduce((n,s)=>n+score(s),0)/roster().length):0;
+ return `<section class="intro"><div><h1>Discipline overview</h1><p>${esc(term().name)} · Conduct marks out of ${term().max}</p></div><div class="toolbar">${button('scan','Scan student card','scan','scan')} ${button('incident','Record incident','primary','plus')}</div></section>
+ <section class="summary"><div><div class="summary-labels"><span>Case acknowledgment</span><span>${signed} signed · ${list.length-signed} pending</span></div><div class="scorestrip" aria-label="${percentage}% signed"><span class="done" style="width:${percentage}%"></span><span class="pending" style="width:${list.length?100-percentage:0}%"></span></div></div><div class="stats">${[[roster().length,'Students'],[list.length,'Incidents'],[mean,'Average marks']].map(([n,s])=>`<div><b>${n}</b><small>${s}</small></div>`).join('')}</div></section>
+ <div class="board school-board"><section class="panel timeline"><h2>Activity log</h2><small>Recent incidents</small>${list.slice(0,5).map(c=>`<article class="timeline-item"><time>${esc(c.date.slice(5))}</time><div><strong>${esc(c.category)}</strong><small>${esc(c.className)} · −${c.points} marks</small></div></article>`).join('')||'<p>No incidents this term.</p>'}</section>
+ ${panel('Class marks',table(['Class','Shared marks','Student average'],averages.map(([k,n,m])=>[esc(k),n+'/'+term().max,m.length?round(m.reduce((a,s)=>a+score(s),0)/m.length)+'/'+term().max:'—'])))}
+ <section class="panel dark"><h2>Acknowledgments</h2><strong class="big">${percentage}%</strong><small>${signed} of ${list.length} cases signed</small><div class="dots" aria-hidden="true">${Array.from({length:50},(_,i)=>`<i class="${(i*17)%50<Math.round(percentage/2)?'on':''}"></i>`).join('')}</div></section>
+ ${panel('Incident breakdown',`<div class="bars">${[...new Set([...data.offenses.map(o=>o.name),...list.map(c=>c.category)])].map(name=>{const n=list.filter(c=>c.category===name).length;return `<div class="bar"><span>${esc(name)}</span><div class="track"><div class="fill" style="width:${100*n/Math.max(1,list.length)}%"></div></div><b>${n}</b></div>`}).join('')}</div>`)}
+ <section class="panel conduct-panel"><h2>Conduct scores</h2><div class="conduct-score"><div class="ring" style="--part:${100*mean/term().max}%"><div><strong>${mean}</strong><span>out of ${term().max}</span></div></div><div class="conduct-caption"><strong>${round(100*mean/term().max)}%</strong><span>School average</span><small>${roster().length} students · ${esc(term().name)}</small></div></div></section></div>`;
+}
+function students(){
+ return panel('Student directory',`<div class="line"><input id="studentSearch" aria-label="Search students" placeholder="Search name, code, class or phone"><div class="toolbar">${button('scan','Scan card','','scan')}${manage()?button('student','Add student','primary','plus')+button('import','Upload Excel','','reports')+button('move','Move students'):''}</div></div><div id="studentList">${studentTable('')}</div>`);
+}
+function studentTable(query){
+ return table(['Student','Class','Parent phone','Marks'],roster().filter(s=>[s.name,s.code,s.className,s.phone].join(' ').toLowerCase().includes(query.toLowerCase())).map(s=>[profileButton(s),esc(s.className),esc(s.phone||'—'),score(s)+'/'+term().max]));
+}
+function cases(){
+ return panel('Incident register',`<div class="line"><input id="caseSearch" aria-label="Search incidents" placeholder="Search student, class, offense or staff"><div class="toolbar">${button('incident','Record incident','primary','plus')}</div></div><div id="caseList">${caseTable()}</div>`);
+}
+function caseTable(query=''){
+ return table(['Subject','Incident','Marks','Date','Recorded by','Acknowledgment'],termCases().filter(c=>[c.target,find(c.target)?.name,c.category,c.className,c.officer,c.notes,c.date].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>[
+ c.scope==='student'&&find(c.target)?profileButton(find(c.target)):esc(c.target)+' <small>Whole class</small>',
+ esc(c.category)+(c.notes?`<br><small class="case-notes">${esc(c.notes)}</small>`:''),
+ `<span class="bad">−${c.points}</span>`,esc(c.date),esc(c.officer),
+ c.signed?'<span class="chip green">Signed</span>':`<button class="chip amber" data-sign="${esc(c.id)}">Mark signed</button>`
+ ]));
+}
+function notifications(){
+ return panel('Parent notices',`<div class="line"><p class="muted">${providerConfigured?'Select Send to submit a draft to your messaging provider.':'Messages are drafts. Configure SMS / WhatsApp provider credentials on the server to send.'}</p>${manage()?button('templates','Edit templates'):''}</div>${table(['Channel','Recipient','Message','Status'],data.notices.filter(n=>n.term===term().id).map(n=>{const d=deliveries.find(d=>d.id===n.id);return [esc(n.channel),esc(n.name)+'<br><small>'+esc(n.phone)+'</small>',`<span class="notice-copy">${esc(n.message)}</span>`,`<span class="chip">${esc(d?.status||'Draft')}</span>${d?.error?'<small>'+esc(d.error)+'</small>':''}${(!d||d.status==='failed')&&n.id?'<button data-send="'+esc(n.id)+'" '+(!providerConfigured?'disabled':'')+'>Send '+esc(n.channel)+'</button>':''}`]}))}`);
+}
+function reports(){
+ const selected=(name,value)=>filters[name]===value?'selected':'';
+ return panel('Reports and term exports',`<form id="reportForm"><div class="form-grid">
+ <label>Report type<select name="type"><option value="incidents">Incident register</option><option value="scores" ${selected('type','scores')}>Student scores / bulletin</option><option value="classes" ${selected('type','classes')}>Class summary</option><option value="notices" ${selected('type','notices')}>Parent notices</option><option value="moves" ${selected('type','moves')}>Transfers, repeats and promotions</option><option value="offenses" ${selected('type','offenses')}>Offense analysis</option>${manage()?`<option value="staff" ${selected('type','staff')}>Staff performance</option>`:''}<option value="codebook" ${selected('type','codebook')}>School discipline codebook</option><option value="risk" ${selected('type','risk')}>At-risk students (below 50%)</option><option value="repeat" ${selected('type','repeat')}>Repeat incidents by student</option><option value="pending" ${selected('type','pending')}>Pending acknowledgments</option><option value="term" ${selected('type','term')}>Full term workbook</option></select></label>
+ <label>From date<input type="date" name="from" value="${esc(filters.from||'')}"></label><label>To date<input type="date" name="to" value="${esc(filters.to||'')}"></label>
+ <label>Class<select name="className"><option value="">All classes</option>${opts(classNames(),filters.className)}</select></label>
+ <label>Offense<select name="category"><option value="">All offenses</option>${opts([...new Set([...data.offenses.map(o=>o.name),...termCases().map(c=>c.category)])],filters.category)}</select></label>
+ <label>Recorded by<select name="officer"><option value="">All staff</option>${opts([...new Set(termCases().map(c=>c.officer))],filters.officer)}</select></label>
+ ${manage()?`<label>Staff performance report for<select name="staffId"><option value="">All staff in your team</option>${opts(staffRows.map(s=>[s.id,s.name+' · '+s.role]),filters.staffId)}</select></label>`:''}
+ <label>Acknowledgment<select name="ack"><option value="">Any status</option>${opts([['signed','Signed'],['pending','Pending']],filters.ack)}</select></label>
+ <label>Search<input name="q" placeholder="Name, student code, class or notes" value="${esc(filters.q||'')}"></label>
+ </div><p class="muted">Date filters apply to incidents, notices and moves. Offense, staff and acknowledgment filters apply to incidents. Student and class scores reflect the selected term. After a move, the destination class supplies the opening mark and recorded deductions stay with the student. Full term exports include every row for that term.</p><p id="formStatus" role="status"></p><div class="toolbar"><button name="format" value="preview">Preview</button><button name="format" value="excel" class="primary">${icon('reports')} Download Excel</button><button name="format" value="pdf">Download PDF</button></div></form><div id="reportPreview"></div>`);
+}
+function settings(){
+ const t=term();
+ return panel('School settings',`<p class="muted">Headmaster → Head of discipline → Patrons and matrons. All four roles can record deductions.</p>
+ <div class="toolbar">${manage()?button('term','New term','primary','plus')+button('scale','Edit term marks')+button('classmark','Set class marks')+button('offense','Manage offenses')+button('templates','Message templates'):''}</div>
+ <h3>School identity</h3><p><strong>${esc(data.school.name)}</strong><br>${esc(data.school.location)}<br>${esc(data.school.phone)} · ${esc(data.school.email)}</p><div class="toolbar">${manage()?button('school','Edit school profile')+button('staffList','Manage staff'):''}${button('backup','Export complete school data')}</div><h3>Term marks</h3><p>${esc(t.year)} · ${esc(t.name)} · ${t.max} maximum marks${t.roster?' · Archived roster':''}</p>
+ <h3>Offense defaults</h3>${table(['Offense','Default deduction'],data.offenses.map(o=>[esc(o.name),o.points??'Entered at recording']))}`);
+}
+function profile(code){
+ const s=roster().find(s=>s.code===code)||find(code);
+ if(!s){notice('Student record unavailable');return}
+ show(`<h2>${esc(s.name)}</h2><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance</strong><span class="chip">${score(s)}/${term().max}</span></div><h3>Incident history</h3>${table(['Date','Incident','Marks'],termCases().filter(c=>c.members.includes(code)).map(c=>[esc(c.date),esc(c.category)+(c.scope==='class'?' · Class-wide':''),'-'+c.points]))}<div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
+}
+function dialogForm(id,title,contents,label='Save'){
+ show(`<h2>${title}</h2><form id="${id}">${contents}<p id="formStatus" role="status"></p><button class="primary">${label}</button></form>`);
+}
+function field(label,name,value='',type='text',attrs='required'){
+ return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
+}
+function incident(code=''){
+ if(term().roster){notice('This term is archived');return}
+ dialogForm('incidentForm','Record incident',`
+ <div class="form-grid"><label>Apply deduction to<select name="scope">${opts([['student','One student'],['class','Whole class']])}</select></label>
+ <label id="studentTarget">Student<select name="student">${opts([['','Select a student'],...data.students.map(s=>[s.code,s.name+' · '+s.className])],code)}</select></label>
+ <label id="classTarget" hidden>Class<select name="className">${opts(classNames())}</select></label>
+ <label>Offense<select name="category">${opts(data.offenses.map(o=>o.name))}</select></label>
+ ${field('Custom offense','custom','','text','maxlength="80" disabled')}
+ ${field('Marks to deduct','points',data.offenses[0].points,'number','required min="0.01" step="0.01"')}
+ ${field('Incident date','date',today(),'date','required max="'+today()+'"')}</div>
+ <label>Incident notes<textarea name="notes" rows="3" maxlength="500" required></textarea></label>
+ <small>Change the suggested deduction if the incident calls for a different amount.</small>`,'Save deduction');
+}
+function studentForm(code=''){
+ const s=find(code)||{};
+ dialogForm('studentForm',code?'Edit student':'Add student',`
+ <input type="hidden" name="original" value="${esc(code)}">
+ ${field('Student name','name',s.name)}${field('Student code / SDMS ID','code',s.code,'text',code?'required readonly':'required maxlength="40"')}
+ ${field('Class','className',s.className,'text',code?'required readonly':'required maxlength="30"')}
+ ${field('Parent phone','phone',s.phone,'tel','placeholder="+250..."')}`);
+}
+function scan(){
+ dialogForm('scanForm','Scan student card',`<p class="muted">Use your phone camera, a scanner, or enter the student code.</p>${field('Card code','code','','text','required autofocus placeholder="RCA-26031"')}
+ <button type="button" data-action="camera">${icon('camera')} Use camera</button><video id="video" hidden muted playsinline></video>`,'Find student');
+}
+function lookup(code){const s=roster().find(s=>s.code===code.trim().toUpperCase());if(!s)throw Error('No student in this term matches that code.');profile(s.code)}
+async function startCamera(){
+ if(!window.BarcodeDetector||!navigator.mediaDevices?.getUserMedia)throw Error('Camera QR scanning is unavailable in this browser. Enter the card code instead.');
+ stopCamera();const attempt=cameraRun,detector=new BarcodeDetector({formats:['qr_code']});
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+ if(attempt!==cameraRun){stream.getTracks().forEach(t=>t.stop());return}
+ cameraStream=stream;const video=document.querySelector('#video');video.srcObject=stream;video.hidden=false;await video.play();
+ async function frame(){
+   if(attempt!==cameraRun)return;
+   let codes=[];
+   try{codes=await detector.detect(video)}catch{}
+   if(attempt!==cameraRun)return;
+   if(codes.length){stopCamera();video.hidden=true;try{lookup(codes[0].rawValue)}catch(e){message(e.message)};return}
+   setTimeout(frame,220);
+ }
+ frame();
+}
+function admin(action){
+ const t=term();
+ if(!manage())throw Error('This action requires the Headmaster or Head of discipline.');
+ if(action==='student')studentForm();
+ if(action==='school')schoolForm();
+ if(action==='class')classForm();
+ if(action==='staff')staffForm();
+ if(action==='term')dialogForm('termForm','Create term',`<p class="muted">Creating a term archives the current open term and snapshots its roster. New term marks start at the configured maximum.</p>${field('Academic year','year',t.year)}${field('Term name','name','Term '+(data.terms.length+1))}${field('Maximum marks','max',40,'number','required min="0.01" step="0.01"')}`);
+ if(action==='scale')dialogForm('scaleForm','Edit term marks',field('Maximum marks','max',t.max,'number','required min="0.01" step="0.01"'));
+ if(action==='classmark')dialogForm('classmarkForm','Set class opening marks',`<p class="muted">Enter the class baseline before deductions recorded in this term.</p><label>Class<select name="className" required>${opts(classNames())}</select></label>${field('Opening marks','marks',base(classNames()[0]),'number','required min="0" step="0.01"')}`);
+ if(action==='offense')offenseForm();
+ if(action==='templates')dialogForm('templatesForm','Parent message templates',`<p class="muted">Fields you can insert: {student}, {class}, {points}, {incident}, {score}, {maximum}, {date}.</p>${Object.entries(data.templates).map(([channel,body])=>`<label>${channel}<textarea name="${channel}" required rows="4" maxlength="1000">${esc(body)}</textarea></label>`).join('')}`);
+ if(action==='import'){
+   importPlan=null;
+   show(`<h2>Import students from Excel</h2><p class="muted">Use the first worksheet. Required columns are Name, Code and Class. Store Parent phone as text to retain the + or leading zeros.</p>${button('template','Download Excel template','','reports')}<form id="importForm"><label>Excel workbook<input type="file" name="file" accept=".xlsx" required></label><p id="formStatus" role="status"></p><button class="primary">Review import</button></form>`);
+ }
+ if(action==='move')dialogForm('moveForm','Move students',`<p class="muted">Choose students, or leave the selection empty and pick a source class. For year-end moves, archive the previous term by creating the new term first.</p><label>Students (optional)<select name="codes" multiple size="5">${opts(data.students.map(s=>[s.code,s.name+' · '+s.className]))}</select></label><div class="form-grid"><label>Source class<select name="source"><option value="">Choose class</option>${opts([...new Set(data.students.map(s=>s.className))])}</select></label><label>Move type<select name="type">${opts(['Class transfer','Promotion','Repeat year'])}</select></label>${field('Destination class','destination')}${field('Effective date','date',today(),'date','required max="'+today()+'"')}</div>`,'Save movement');
+}
+function message(text,form){
+ const status=form?.querySelector('#formStatus')||modal.querySelector('#formStatus');
+ if(status)status.textContent=text;else notice(text);
+}
+function requireOpen(){if(term().roster)throw Error('Select the current open term to make this change.')}
+function parentDrafts(c,members){
+ for(const person of members.filter(s=>s.phone)){
+   const fields={student:person.name,class:person.className,points:c.points,incident:c.category,score:score(person),maximum:term().max,date:c.date};
+   for(const [channel,body] of Object.entries(data.templates)){
+     data.notices.unshift({term:c.term,incident:c.id,date:c.date,className:person.className,code:person.code,name:person.name,phone:person.phone,channel,message:body.replace(/\{(\w+)\}/g,(whole,key)=>fields[key]??whole)});
+   }
+ }
+}
+function studentValues(raw){
+ const name=String(raw.name??'').trim(),code=String(raw.code??'').trim().toUpperCase(),className=String(raw.className??'').trim().toUpperCase(),phone=String(raw.phone??'').trim().replace(/[ ()-]/g,'');
+ if(!name||!code||!className)throw Error('Name, code and class are required.');
+ if(phone&&!/^\+?\d{8,15}$/.test(phone))throw Error('Parent phone must contain 8–15 digits and may start with +.');
+ return {name,code,className,phone};
+}
+async function reviewImport(file){
+ const rows=await readWorkbook(file);
+ const header=(rows.shift()||[]).map(s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,''));
+ const aliases={name:['name','fullname','studentname','names'],code:['code','studentcode','sdmsid','sdmscode'],className:['class','classname'],phone:['parentphone','parentphonenumber','phone','guardianphone']};
+ const columns=Object.fromEntries(Object.entries(aliases).map(([key,names])=>[key,header.findIndex(h=>names.includes(h))]));
+ if(['name','code','className'].some(k=>columns[k]<0))throw Error('Add Name, Code and Class headers in the first row.');
+ const plan=[], errors=[], seen=new Set();
+ rows.forEach((row,i)=>{
+   if(!row.some(v=>String(v??'').trim()))return;
+   try{
+     const s=studentValues(Object.fromEntries(Object.entries(columns).map(([key,index])=>[key,row[index]])));
+     if(seen.has(s.code)||find(s.code))throw Error('Student code already exists: '+s.code);
+     if(!data.classes.some(c=>c.name===s.className))throw Error('Unknown class '+s.className+'. Create it in Classes first.');
+     seen.add(s.code);plan.push(s);
+   }catch(e){errors.push('Row '+(i+2)+': '+e.message)}
+ });
+ importPlan=plan;
+ show(`<h2>Review student import</h2><p>${plan.length} ready to add · ${errors.length} skipped</p>${errors.length?`<ul>${errors.slice(0,20).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}${table(['Name','Code','Class','Parent phone'],plan.slice(0,12).map(s=>[s.name,s.code,s.className,s.phone].map(esc)))}${plan.length?button('commitImport','Import '+plan.length+' students','primary'):''}`);
+}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function reportData(filters,all=false){
+ const f=all?{}:filters,t=term();
+ const matches=(...items)=>!f.q||items.join(' ').toLowerCase().includes(f.q.toLowerCase());
+ const dates=d=>(!f.from||d>=f.from)&&(!f.to||d<=f.to);
+ const sameClass=k=>!f.className||k===f.className;
+ const records=termCases().filter(c=>dates(c.date)&&sameClass(c.className)&&(!f.category||c.category===f.category)&&(!f.officer||c.officer===f.officer)&&(!f.ack||c.signed===(f.ack==='signed'))&&matches(c.target,find(c.target)?.name,c.category,c.className,c.officer,c.notes));
+ const people=roster().filter(s=>sameClass(s.className)&&matches(s.code,s.name,s.className,s.phone));
+ return {
+  Incidents:[['Date','Scope','Subject code or class','Student','Class','Offense','Deduction','Staff','Acknowledgment','Notes','Affected student codes'],...records.map(c=>[c.date,c.scope,c.target,c.scope==='student'?find(c.target)?.name||'':'',c.className,c.category,c.points,c.officer,c.signed?'Signed':'Pending',c.notes,c.members.join(', ')])],
+  'Student scores':[['Code','Name','Class','Conduct marks','Maximum','Parent phone'],...people.map(s=>[s.code,s.name,s.className,score(s),t.max,s.phone])],
+  'Class summary':[['Class','Opening marks','Current shared marks','Average student marks','Maximum','Student count'],...classNames().filter(k=>sameClass(k)&&matches(k)).map(k=>{const group=roster().filter(s=>s.className===k);return [k,base(k),classScore(k),group.length?round(group.reduce((n,s)=>n+score(s),0)/group.length):'',t.max,group.length]})],
+  'Parent notices':[['Date','Student code','Name','Class','Parent phone','Channel','Status','Message'],...data.notices.filter(n=>n.term===t.id&&dates(n.date)&&sameClass(n.className)&&matches(n.name,n.code,n.phone,n.message)).map(n=>[n.date,n.code,n.name,n.className,n.phone,n.channel,'Preview',n.message])],
+  'Offense analysis':[['Offense','Incidents','Total deductions'],...[...new Set(records.map(c=>c.category))].map(k=>[k,records.filter(c=>c.category===k).length,round(records.filter(c=>c.category===k).reduce((n,c)=>n+c.points,0))])],
+  'At-risk students':[['Code','Name','Class','Score','Maximum'],...people.filter(s=>score(s)/t.max<.5).map(s=>[s.code,s.name,s.className,score(s),t.max])],
+  'Repeat incidents':[['Code','Name','Class','Incidents in range','Term score','Maximum'],...people.filter(s=>records.filter(c=>c.members.includes(s.code)).length>1).map(s=>[s.code,s.name,s.className,records.filter(c=>c.members.includes(s.code)).length,score(s),t.max])],
+  'Pending acknowledgments':[['Date','Subject','Offense','Staff','Notes'],...records.filter(c=>!c.signed).map(c=>[c.date,c.target,c.category,c.officer,c.notes])],
+  'Student moves':[['Date','Type','Student code','Student','From','To','Recorded by'],...data.moves.filter(m=>m.term===t.id&&dates(m.date)&&(sameClass(m.from)||sameClass(m.to))&&matches(m.code,m.name,m.from,m.to,m.type)).map(m=>[m.date,m.type,m.code,m.name,m.from,m.to,m.staff])]
+ };
+}
+async function runReport(format,values){
+ const t=term();
+ if(values.type!=='term'&&values.from&&values.to&&values.from>values.to)throw Error('Start date must come before end date.');
+ filters=values;
+ const titles={incidents:'Incidents',scores:'Student scores',classes:'Class summary',notices:'Parent notices',moves:'Student moves',offenses:'Offense analysis',staff:'Staff activity',risk:'At-risk students',repeat:'Repeat incidents',pending:'Pending acknowledgments'};
+ let sheets=reportData(values,values.type==='term');
+ if(values.type==='codebook'){sheets={'School discipline codebook':[['Offense','Default marks deducted','Punishment / response','Guidance'],...data.offenses.filter(o=>!values.q||[o.name,o.punishment,o.description].join(' ').toLowerCase().includes(values.q.toLowerCase())).map(o=>[o.name,o.points??'Case-by-case',o.punishment||'Determined by the discipline office',o.description||'Marks may be adjusted to the circumstances.'])]}}
+ else if(values.type==='staff'){const staff=await api('/api/staff?'+new URLSearchParams({termId:t.id,...values}));sheets={'Staff performance':staffSheetRows(staff)}}
+ else if(values.type!=='term'){const title=titles[values.type];sheets={[title]:sheets[title]}}else{sheets['Term configuration']=[['Academic year','Term','Maximum'],[t.year,t.name,t.max]];sheets['Offense defaults']=[['Offense','Default marks','Punishment','Guidance'],...data.offenses.map(o=>[o.name,o.points??'Adjustable',o.punishment||'',o.description||''])];sheets['Message templates']=[['Channel','Template'],...Object.entries(data.templates)];}
+ const metadata=[['School',data.school.name],['Location',data.school.location],['Contacts',data.school.phone+' · '+data.school.email],['Imyitwarire discipline report'],['System-generated'],['Academic year',t.year],['Term',t.name],['Maximum marks',t.max],['Generated on',today()],['Generated by',identity.name]];
+ if(values.type!=='term')metadata.push(['From',values.from||'Any'],['To',values.to||'Any'],['Class',values.className||'All'],['Offense',values.category||'All'],['Staff',values.officer||'All'],['Acknowledgment',values.ack||'Any'],['Search',values.q||'']);
+ if(format==='excel'){download(workbook({Report:metadata,...sheets}),'imyitwarire-'+values.type+'-'+today()+'.xlsx');return}
+ const html=`<div class="report-letterhead"><span class="report-seal">${icon('brand')}</span><div><h2>${esc(data.school.name)}</h2><p>${esc(data.school.location)} · ${esc(data.school.phone)}<br>${esc(data.school.email)}</p></div></div>`+metadata.map(([k,v])=>`<div><strong>${esc(k)}</strong> ${esc(v||'')}</div>`).join('')+Object.entries(sheets).map(([title,[headers,...rows]])=>`<h3>${esc(title)}</h3>`+table(headers,rows.map(row=>row.map(esc)))).join('');
+ const preview=document.querySelector('#reportPreview');
+ if(preview)preview.innerHTML=html;
+ if(format==='pdf')await exportPdf(sheets,metadata,values);
+}
+function saveIncident(f){
+ requireOpen();
+ const scope=f.scope, subject=scope==='student'?find(f.student):null;
+ const members=scope==='class'?data.students.filter(s=>s.className===f.className):subject?[subject]:[];
+ const points=round(Number(f.points)), category=f.category==='Other'?f.custom.trim():f.category;
+ if(!members.length||!category||!f.notes.trim())throw Error('Choose a subject, enter an offense and add incident notes.');
+ if(!Number.isFinite(points)||points<=0||points>term().max)throw Error('Enter a deduction between 0.01 and '+term().max+'.');
+ if(scope==='class'&&points>classScore(f.className))throw Error('Deduction exceeds the remaining shared class marks.');
+ if(scope==='student'&&points>score(subject))throw Error('Deduction exceeds the student’s remaining marks.');
+ const c={id:crypto.randomUUID(),term:term().id,scope,target:subject?.code||f.className,className:subject?.className||f.className,category,points,date:f.date,signed:false,notes:f.notes.trim(),officer:identity.name,members:members.map(s=>s.code)};
+ data.incidents.unshift(c);parentDrafts(c,members);
+}
+function persistForm(id,f,form){
+ if(id==='incidentForm'){saveIncident(f);return}
+ if(id==='schoolForm'){if(!manage())throw Error('Management role required.');data.school=Object.fromEntries(['name','location','phone','email','motto'].map(k=>[k,f[k].trim()]));return}
+ if(id==='classForm'){if(!manage())throw Error('Management role required.');requireOpen();const name=f.name.trim().toUpperCase();if(data.classes.some(c=>c.name===name))throw Error('Class already exists.');data.classes.push({name,level:f.level.trim(),patron:f.patron.trim()});return}
+ if(id==='classEditForm'){if(!manage())throw Error('Management role required.');requireOpen();Object.assign(data.classes.find(c=>c.name===f.name),{level:f.level.trim(),patron:f.patron.trim()});return}
+ if(!manage())throw Error('This change requires a school management role.');
+ if(['studentForm','scaleForm','classmarkForm','moveForm'].includes(id))requireOpen();
+ if(id==='studentForm'){
+   const s=studentValues(f),existing=find(s.code);
+   if(existing&&existing.code!==f.original)throw Error('That student code is already registered.');
+   if(!data.classes.some(c=>c.name===s.className))throw Error('Create this class in Classes first.');
+   if(existing)Object.assign(existing,s);else data.students.push(s);
+ }
+ if(id==='termForm'){
+   const open=data.terms.find(t=>!t.roster),max=Number(f.max);
+   const name=f.name.trim(),year=f.year.trim();
+   if(!name||!year||!Number.isFinite(max)||max<=0)throw Error('Enter a term name, academic year and positive maximum.');
+   if(data.terms.some(t=>t.name.toLowerCase()===name.toLowerCase()&&t.year===year))throw Error('That term already exists.');
+   if(open)open.roster=structuredClone(data.students);
+   const t={id:crypto.randomUUID(),name,year,max,bases:{}};
+   data.terms.push(t);data.active=t.id;
+ }
+ if(id==='scaleForm'){
+   const max=Number(f.max);
+   if(!Number.isFinite(max)||max<=0||Object.values(term().bases).some(n=>n>max)||termCases().some(c=>c.points>max))throw Error('The maximum must cover existing class marks and recorded deductions.');
+   term().max=max;
+ }
+ if(id==='classmarkForm'){
+   const n=Number(f.marks);
+   if(!classNames().includes(f.className)||!Number.isFinite(n)||n<0||n>term().max)throw Error('Choose a class and enter marks within this term’s maximum.');
+   term().bases[f.className]=n;
+ }
+ if(id==='offenseForm'){
+   const name=f.name.trim(),points=f.points?Number(f.points):null;
+   if(!name)throw Error('Enter an offense name.');
+   if(points!==null&&(!Number.isFinite(points)||points<=0))throw Error('Enter a positive deduction or leave it blank.');
+   const item=data.offenses.find(o=>o.name.toLowerCase()===name.toLowerCase());
+   if(item&&!f.original)throw Error('This offense already exists. Use Edit in the codebook.');
+   const values={name,points:name==='Other'?null:points,punishment:f.punishment.trim(),description:f.description.trim()};
+   if(item)Object.assign(item,values);else data.offenses.splice(Math.max(0,data.offenses.length-1),0,values);
+ }
+ if(id==='templatesForm'){
+   if(!f.SMS.trim()||!f.WhatsApp.trim())throw Error('Enter both message templates.');
+   data.templates={SMS:f.SMS,WhatsApp:f.WhatsApp};
+ }
+ if(id==='moveForm'){
+   const picked=new FormData(form).getAll('codes'),destination=f.destination.trim().toUpperCase();
+   const people=data.students.filter(s=>picked.length?picked.includes(s.code):s.className===f.source);
+   if(!people.length||!destination)throw Error('Select students or a source class and enter the destination.');
+   if(!data.classes.some(c=>c.name===destination))throw Error('Create the destination in Classes first.');
+   for(const s of people){
+     if(s.className===destination&&f.type!=='Repeat year')continue;
+     data.moves.unshift({term:term().id,type:f.type,date:f.date,code:s.code,name:s.name,from:s.className,to:destination,staff:identity.name});
+     s.className=destination;
+   }
+ }
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ try{
+   if(b.dataset.page){if(b.dataset.page==='staff'){if(!manage())throw Error('Management role required.');await refreshStaff()}page=b.dataset.page;if(modal.open)modal.close();render();window.scrollTo(0,0);return}
+   if(b.dataset.student){profile(b.dataset.student);return}
+   if(b.dataset.incident){incident(b.dataset.incident);return}
+   if(b.dataset.edit&&manage()){requireOpen();studentForm(b.dataset.edit);return}
+   if(b.dataset.sign){
+     requireOpen();
+     const c=termCases().find(c=>c.id===b.dataset.sign);
+     if(c){c.signed=true;c.signedBy=identity.name;c.signedOn=today();await save();render();notice('Acknowledgment recorded.')}
+     return;
+   }
+   if(b.dataset.classedit){classForm(b.dataset.classedit);return}
+   if(b.dataset.staffedit){await editStaff(b.dataset.staffedit);return}
+   if(b.dataset.offenseedit){if(!manage())throw Error('Management role required.');offenseForm(b.dataset.offenseedit);return}
+   if(b.dataset.staffreport){await runReport(b.dataset.staffreport,{type:'staff',...staffFilters,staffId:b.dataset.staffid||''});return}
+   if(b.dataset.send){b.disabled=true;try{await api('/api/notices',{method:'POST',body:JSON.stringify({id:b.dataset.send})});await loadDeliveries();render();notice('Message submitted to provider.')}finally{b.disabled=false}return}
+   const action=b.dataset.action;
+   if(!action)return;
+   if(action==='more'){moreNavigation();return}
+   if(action==='promotion'){if(!manage())throw Error('Management role required.');promotionForm();return}
+   if(action==='promotionBack'){promotionForm(promotionDraft?.input);return}
+   if(action==='promotionCommit'){await commitPromotion(b);return}
+   if(action==='codebookExcel'||action==='codebookPdf'){await runReport(action==='codebookExcel'?'excel':'pdf',{type:'codebook',q:document.querySelector('#codebookSearch')?.value||''});return}
+   if(action==='staffList'){await showStaff();return}
+   if(action==='backup'){download(new Blob([JSON.stringify({systemGenerated:true,school:data.school,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),'school-backup-'+today()+'.json');return}
+   if(action==='close'){modal.close();return}
+   if(action==='incident'){incident();return}
+   if(action==='scan'){scan();return}
+   if(action==='camera'){await startCamera();return}
+   if(action==='template'){
+     download(workbook({Students:[['Name','Code','Class','Parent phone'],['Sample Student','NEW-001','S1A','+250780000001']]}),'student-import-template.xlsx');return;
+   }
+   if(action==='commitImport'){
+     requireOpen();
+     if(!manage()||!importPlan||importPlan.some(s=>find(s.code)))throw Error('Review the workbook again before importing.');
+     const count=importPlan.length;data.students.push(...importPlan);importPlan=null;await save();modal.close();render();notice(count+' students imported.');return;
+   }
+   admin(action);
+ }catch(error){message(error.message)}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='studentSearch')document.querySelector('#studentList').innerHTML=studentTable(e.target.value);
+ if(e.target.id==='caseSearch')document.querySelector('#caseList').innerHTML=caseTable(e.target.value);
+ if(e.target.id==='codebookSearch')document.querySelector('#codebookList').innerHTML=codebookTable(e.target.value);
+ if(e.target.id==='repeaterSearch'){for(const row of modal.querySelectorAll('[data-repeatname]'))row.hidden=!row.dataset.repeatname.includes(e.target.value.toLowerCase())}
+});
+document.addEventListener('change',async e=>{
+ const control=e.target;
+ if(control.id==='termSelect'){data.active=control.value;filters={};try{if(manage())await refreshStaff();render()}catch(e){notice(e.message)}return}
+ const form=control.form;
+ if(form?.id!=='incidentForm')return;
+ if(control.name==='scope'){
+   form.querySelector('#studentTarget').hidden=control.value!=='student';
+   form.querySelector('#classTarget').hidden=control.value!=='class';
+ }
+ if(control.name==='category'){
+   const other=control.value==='Other', custom=form.elements.custom;
+   custom.disabled=!other;custom.required=other;
+   form.elements.points.value=data.offenses.find(o=>o.name===control.value)?.points??'';
+ }
+});
+document.addEventListener('submit',async e=>{
+ const form=e.target;
+ if(form.id==='authForm')return;
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form));
+ try{
+   if(form.id==='scanForm'){lookup(f.code);return}
+   if(form.id==='reportForm'){await runReport(e.submitter?.value||'preview',f);return}
+   if(form.id==='staffFilterForm'){staffFilters={from:f.from,to:f.to};await refreshStaff();render();return}
+   if(form.id==='promotionForm'){await reviewPromotion(form,f);return}
+   if(form.id==='importForm'){requireOpen();if(!manage())throw Error('This action requires a school management role.');await reviewImport(f.file);return}
+   if(form.id==='staffEditForm'){await api('/api/staff/'+encodeURIComponent(f.id),{method:'PATCH',body:JSON.stringify({...f,active:f.active==='true'})});modal.close();if(f.id===identity.id){await api('/api/auth',{method:'DELETE'});auth();notice('Account updated. Sign in again.')}else{await showStaff();notice('Staff account updated.')}return}
+   if(form.id==='staffForm'){await api('/api/staff',{method:'POST',body:JSON.stringify(f)});modal.close();await showStaff();notice('Staff account created.');return}
+   persistForm(form.id,f,form);await save();modal.close();render();
+   notice(form.id==='incidentForm'?'Deduction saved. Parent previews are available for students with a phone number.':'Changes saved.');
+ }catch(error){message(error.message,form)}
+});
+function classes(){
+ const t=term();return `${manage()?`<section class="promotion-callout"><div><span class="eyebrow">READY FOR THE NEXT YEAR?</span><h2>Promote a whole year in one go.</h2><p>Choose destination classes, mark repeaters and review. We preserve the old term for you.</p></div>${button('promotion','Start promotion','primary','promotion')}</section>`:''}`+panel('Classes & enrollment',`<div class="line"><p class="muted">Classes, staff assignments and opening marks.</p><div class="toolbar">${manage()&&!t.roster?button('class','Add class','primary','plus')+button('classmark','Set class marks')+button('move','Transfer students'):''}</div></div>${table(['Class','Level','Patron / matron','Students','Opening marks','Shared balance','Manage'],classNames().map(k=>{const c=data.classes.find(c=>c.name===k)||{};return [esc(k),esc(c.level||'—'),esc(c.patron||'Unassigned'),roster().filter(s=>s.className===k).length,base(k)+'/'+t.max,classScore(k)+'/'+t.max,manage()&&!t.roster?`<button data-classedit="${esc(k)}">Edit</button>`:'—']}))}`)
+}
+function schoolForm(){dialogForm('schoolForm','School profile',field('School name','name',data.school.name)+field('Location / address','location',data.school.location)+field('School phone','phone',data.school.phone,'tel','maxlength="200"')+field('School email','email',data.school.email,'email','maxlength="200"')+field('Motto','motto',data.school.motto,'text','maxlength="200"'))}
+function classForm(name=''){const c=data.classes.find(c=>c.name===name)||{};dialogForm(name?'classEditForm':'classForm',name?'Edit class':'Create class',field('Class name','name',c.name||'','text','required maxlength="30" '+(name?'readonly':''))+field('Level','level',c.level||'Senior 1','text','maxlength="80"')+field('Assigned patron / matron','patron',c.patron||'','text','maxlength="120"'))}
+function staffForm(){dialogForm('staffForm','Create staff account',field('Full name','name')+field('Email address','email','','email')+`<label>Role<select name="role">${opts(identity.role==='Headmaster'?['Headmaster','Head of discipline','Patron','Matron']:['Patron','Matron'])}</select></label>`+field('Temporary password','password','','password','required minlength="12" maxlength="128" autocomplete="new-password"'))}
+async function showStaff(){await refreshStaff();page='staff';if(modal.open)modal.close();render()}
+async function editStaff(id){const staff=await api('/api/staff'),u=staff.find(u=>u.id===id);dialogForm('staffEditForm','Edit staff account',`<input type="hidden" name="id" value="${esc(id)}">`+field('Full name','name',u.name)+`<label>Role<select name="role">${opts(identity.role==='Headmaster'?['Headmaster','Head of discipline','Patron','Matron']:['Patron','Matron'],u.role)}</select></label><label>Account status<select name="active">${opts([['true','Active'],['false','Disabled']],String(u.active))}</select></label>`+field('New password (leave blank to keep current)','password','','password','minlength="12" maxlength="128" autocomplete="new-password"')+'<p class="muted">Updating an account signs that staff member out of all devices.</p>')}
+async function exportPdf(sheets,metadata,values){
+ const response=await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:values.type,filters:values,termId:term().id})});
+ if(!response.ok){const result=await response.json();throw Error(result.error||'Could not create PDF.');}
+ download(await response.blob(),'conduct-'+values.type+'-'+today()+'.pdf');
+}
+
+function moreNavigation(){show(`<h2>More from your school</h2><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],...(manage()?[['staff','Staff & performance']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
+function offenseForm(name=''){
+ const o=data.offenses.find(o=>o.name===name)||{};
+ dialogForm('offenseForm',name?'Edit offense':'Add offense',`<input name="original" type="hidden" value="${esc(name)}">`+field('Offense name','name',o.name||'','text',`required maxlength="80" ${name?'readonly':''}`)+field('Suggested marks (blank means case-by-case)','points',o.points??'','number',`min="0.01" step="0.01" ${name==='Other'?'disabled':''}`)+`<label>Punishment / disciplinary response<textarea name="punishment" rows="2" maxlength="500" placeholder="e.g. Written warning and guidance">${esc(o.punishment||'')}</textarea></label><label>Guidance / circumstances<textarea name="description" rows="3" maxlength="1000" placeholder="Explain how this rule is applied">${esc(o.description||'')}</textarea></label><p class="muted">Saved defaults guide staff. The deduction can still be adjusted when recording an incident.</p>`);
+}
+function codebook(){return `<section class="intro"><div><span class="eyebrow">SCHOOL RULES</span><h1>Discipline codebook</h1><p>A shared reference for offenses and disciplinary responses.</p></div>${manage()?button('offense','Add offense','primary','plus'):''}</section>`+panel('Registered offenses',`<div class="line"><input id="codebookSearch" aria-label="Search offense codebook" placeholder="Search offenses or punishments"><div class="toolbar">${button('codebookExcel','Excel','','reports')}${button('codebookPdf','Download codebook PDF','primary','codebook')}</div></div><div id="codebookList">${codebookTable('')}</div><p class="muted">Suggested deductions can be adjusted for the circumstances. “Other” covers incidents that need an individual decision.</p>`)}
+function codebookTable(q){return table(['Offense','Suggested deduction','Punishment / response','Guidance',...(manage()?['Manage']:[])],data.offenses.filter(o=>[o.name,o.punishment,o.description].join(' ').toLowerCase().includes(q.toLowerCase())).map(o=>[esc(o.name),o.points===null?'<span class="chip">Case-by-case</span>':`<span class="deduction">${o.points} marks</span>`,`<span class="notice-copy">${esc(o.punishment||'Determined by the discipline office')}</span>`,`<span class="notice-copy">${esc(o.description||'Use an appropriate response for the circumstances.')}</span>`,...(manage()?[`<button data-offenseedit="${esc(o.name)}">Edit</button>`]:[])]))}
+function staffSheetRows(rows){return [['Staff member','Role','Account','Incidents','Signed','Pending','Acknowledged %','Students involved','Last incident'],...rows.map(s=>[s.name,s.role,s.active?'Active':'Disabled',s.incidents,s.signed,s.pending,s.acknowledgment,s.students,s.lastActivity||'No activity'])]}
+function staffPage(){
+ if(!manage())return panel('Staff','A management role is required.');
+ return `<section class="intro"><div><span class="eyebrow">YOUR TEAM</span><h1>Staff & performance</h1><p>${identity.role==='Headmaster'?'Manage your school team and review staff activity.':'Monitor and manage patrons and matrons.'}</p></div>${button('staff','Add staff member','primary','plus')}</section><div class="team-stats">${[[staffRows.length,'Team members'],[staffRows.filter(s=>s.active).length,'Active accounts'],[staffRows.reduce((n,s)=>n+s.incidents,0),'Recorded incidents'],[staffRows.reduce((n,s)=>n+s.pending,0),'Pending acknowledgments']].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join('')}</div>`+panel('Team activity',`<form id="staffFilterForm" class="staff-filters"><label>From<input type="date" name="from" value="${esc(staffFilters.from||'')}"></label><label>To<input type="date" name="to" value="${esc(staffFilters.to||'')}"></label><button class="primary">Apply dates</button><button type="button" data-staffreport="pdf">${icon('reports')} Team PDF</button><button type="button" data-staffreport="excel">Team Excel</button></form><p class="muted">Activity for ${esc(term().name)}. Acknowledgments show follow-through; deduction totals are not a staff ranking.</p>${table(['Staff member','Role','Account','Incidents','Follow-through','Last activity','Manage / report'],staffRows.map(s=>[`<strong>${esc(s.name)}</strong><br><small>${esc(s.email)}</small>`,esc(s.role),`<span class="chip ${s.active?'green':''}">${s.active?'Active':'Disabled'}</span>`,s.incidents,`${s.signed} signed · ${s.pending} pending<br><small>${s.acknowledgment}% acknowledged · ${s.students} students</small>`,esc(s.lastActivity||'No activity'),`<div class="row-actions"><button data-staffedit="${esc(s.id)}">Edit account</button><button data-staffreport="pdf" data-staffid="${esc(s.id)}">PDF report</button></div>`]))}`);
+}
+function promotionForm(previous){
+ const open=data.terms.find(t=>!t.roster),year=open.year.replace(/\d{4}/g,y=>String(Number(y)+1));
+ const sources=[...new Set(data.students.map(s=>s.className))].sort();
+ const suggest=k=>k.replace(/^S([1-5])(?=\D|$)/i,(_,n)=>'S'+(Number(n)+1));
+ const defaults=previous||{year,name:'Term 1',max:open.max,date:today(),repeaters:[],mappings:sources.map(from=>({from,to:suggest(from)}))};
+ dialogForm('promotionForm','Promote students',`<p class="muted">1. Set the new year · 2. Choose destinations · 3. Review</p><div class="form-grid">${field('New academic year','year',defaults.year)}${field('Starting term','name',defaults.name)}${field('New term maximum','max',defaults.max,'number','required min="0.01" max="10000" step="0.01"')}${field('Movement date','date',defaults.date,'date','required max="'+today()+'"')}</div><h3>Where should each class go?</h3><p class="muted">Suggested next classes are filled in. Missing classes will be created automatically. Keep a destination unchanged to leave that class in place.</p><datalist id="promotionClasses">${[...new Set([...data.classes.map(c=>c.name),...sources.map(suggest)])].map(k=>`<option value="${esc(k)}">`).join('')}</datalist><div class="promotion-mappings">${sources.map(from=>`<label><span><strong>${esc(from)}</strong><small>${data.students.filter(s=>s.className===from).length} students</small></span>${icon('arrow')}<input aria-label="Destination for ${esc(from)}" data-promote-from="${esc(from)}" value="${esc(defaults.mappings.find(m=>m.from===from)?.to||suggest(from))}" list="promotionClasses" required maxlength="30"></label>`).join('')}</div><details class="repeaters"><summary>Any students repeating a year? <small>Select exceptions</small></summary><input type="search" id="repeaterSearch" placeholder="Find a repeating student" aria-label="Find a repeating student"><div class="repeater-list">${data.students.map(s=>`<label data-repeatname="${esc((s.name+' '+s.code+' '+s.className).toLowerCase())}"><input type="checkbox" name="repeaters" value="${esc(s.code)}" ${defaults.repeaters.includes(s.code)?'checked':''}><span>${esc(s.name)}<small>${esc(s.code)} · ${esc(s.className)} → stays in ${esc(s.className)}</small></span></label>`).join('')}</div></details><p class="promotion-note">The current term will be archived with its original roster and scores. New term scores start fresh.</p>`,'Review promotion');modal.classList.add('wide-dialog');
+}
+async function reviewPromotion(form,f){
+ const input={year:f.year,name:f.name,max:Number(f.max),date:f.date,mappings:[...form.querySelectorAll('[data-promote-from]')].map(el=>({from:el.dataset.promoteFrom,to:el.value})),repeaters:new FormData(form).getAll('repeaters')};
+ const button=form.querySelector('button.primary');button.disabled=true;
+ try{const {summary}=await api('/api/promotions',{method:'POST',body:JSON.stringify({input,revision,mode:'preview'})});promotionDraft={input,revision};show(`<h2>Review promotion</h2><p>${esc(summary.year)} · ${esc(summary.name)} · ${summary.max} maximum marks</p><div class="team-stats">${[[summary.promoted,'Promoting'],[summary.repeating,'Repeating'],[summary.unchanged,'Staying in place']].map(([n,label])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join('')}</div>${summary.newClasses.length?`<p>New classes: <strong>${summary.newClasses.map(esc).join(', ')}</strong></p>`:''}${table(['Student','From','To','Action'],summary.rows.map(r=>[esc(r.name)+'<br><small>'+esc(r.code)+'</small>',esc(r.from),esc(r.to),esc(r.type)]))}<p class="promotion-note">Saving archives the current term and starts the new term. Review every destination before continuing.</p><p id="formStatus" role="status"></p><div class="toolbar">${buttonMarkup('promotionBack','Back')}${buttonMarkup('promotionCommit','Confirm promotion','primary')}</div>`);modal.classList.add('wide-dialog')}finally{button.disabled=false}
+}
+function buttonMarkup(action,label,style=''){return `<button data-action="${action}" class="${style}">${label}</button>`}
+async function commitPromotion(b){if(!promotionDraft)throw Error('Review promotion first.');b.disabled=true;try{const result=await api('/api/promotions',{method:'POST',body:JSON.stringify({...promotionDraft,mode:'commit'})});data=result.data;revision=result.revision;promotionDraft=null;await refreshStaff();modal.close();page='classes';render();notice('Promotion complete. Previous term records are preserved.')}finally{b.disabled=false}}
+
+window.__imyReady=startAccount();
