@@ -104,7 +104,13 @@ function settings(){
 function profile(code){
  const s=roster().find(s=>s.code===code)||find(code);
  if(!s){notice('Student record unavailable');return}
- show(`<h2>${esc(s.name)}</h2><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance</strong><span class="chip">${score(s)}/${term().max}</span></div><h3>Incident history</h3>${table(['Date','Incident','Marks'],termCases().filter(c=>c.members.includes(code)).map(c=>[esc(c.date),esc(c.category)+(c.scope==='class'?' · Class-wide':''),'-'+c.points]))}<div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
+ show(`<h2>${esc(s.name)}</h2><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance · ${esc(term().name)}</strong><span class="chip">${score(s)}/${term().max}</span></div><section class="student-history"><div class="line"><h3>Past incidents</h3><label class="history-filter">Show<select id="historyScope" data-code="${esc(code)}" aria-label="Incident history period"><option value="all">All terms</option><option value="current">Selected term</option></select></label></div><div id="studentHistory">${studentHistory(code)}</div></section><div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${button('scan','Scan another student','','scan')}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
+ modal.classList.add('wide-dialog');
+}
+function studentHistory(code,scope='all'){
+ const records=data.incidents.filter(c=>c.members.includes(code)&&(scope!=='current'||c.term===term().id)).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!records.length)return '<p class="history-empty">No past incidents recorded '+(scope==='current'?'in the selected term.':'across any term.')+'</p>';
+ return `<p class="muted">${records.length} incident${records.length===1?'':'s'} · Newest first. Includes whole-class incidents affecting this student.</p>`+table(['Date / term','Incident / notes','Deduction','Recorded by','Acknowledgment'],records.map(c=>{const t=data.terms.find(t=>t.id===c.term);return [esc(c.date)+`<br><small>${esc(t?t.year+' · '+t.name:'Unknown term')} · ${esc(c.className)}</small>`,`<strong>${esc(c.category)}</strong>${c.scope==='class'?'<br><span class="chip">Whole class</span>':''}<br><span class="notice-copy">${esc(c.notes||'')}</span>`,`<span class="bad">−${c.points}</span><br><small>Term maximum: ${esc(t?.max??'—')}</small>`,esc(c.officer),c.signed?'<span class="chip green">Signed</span>':'<span class="chip amber">Pending</span>']}));
 }
 function dialogForm(id,title,contents,label='Save'){
  show(`<h2>${title}</h2><form id="${id}">${contents}<p id="formStatus" role="status"></p><button class="primary">${label}</button></form>`);
@@ -123,7 +129,7 @@ function incident(code=''){
  ${field('Marks to deduct','points',data.offenses[0].points,'number','required min="0.01" step="0.01"')}
  ${field('Incident date','date',today(),'date','required max="'+today()+'"')}</div>
  <label>Incident notes<textarea name="notes" rows="3" maxlength="500" required></textarea></label>
- <small>Change the suggested deduction if the incident calls for a different amount.</small>`,'Save deduction');
+ <small>Change the suggested deduction if the incident calls for a different amount.</small><section class="student-history" id="incidentStudentHistory" ${code?'':'hidden'}><h3>Past incidents · all terms</h3><div id="incidentHistoryContent">${code?studentHistory(code):''}</div></section>`,'Save deduction');
 }
 function studentForm(code=''){
  const s=find(code)||{};
@@ -134,10 +140,10 @@ function studentForm(code=''){
  ${field('Parent phone','phone',s.phone,'tel','placeholder="+250..."')}`);
 }
 function scan(){
- dialogForm('scanForm','Scan student card',`<p class="muted">Use your phone camera, a scanner, or enter the student code.</p>${field('Card code','code','','text','required autofocus placeholder="RCA-26031"')}
+ dialogForm('scanForm','Scan student card',`<p class="muted">Scan a card or enter the student code to review their past incidents across all terms and current marks before recording a new incident.</p>${field('Card code','code','','text','required autofocus placeholder="RCA-26031"')}
  <button type="button" data-action="camera">${icon('camera')} Use camera</button><video id="video" hidden muted playsinline></video>`,'Find student');
 }
-function lookup(code){const s=roster().find(s=>s.code===code.trim().toUpperCase());if(!s)throw Error('No student in this term matches that code.');profile(s.code)}
+async function lookup(code){const viewing=data.active;await loadData();if(data.terms.some(t=>t.id===viewing))data.active=viewing;const s=roster().find(s=>s.code===code.trim().toUpperCase());if(!s)throw Error('No student in this term matches that code.');profile(s.code)}
 async function startCamera(){
  if(!window.BarcodeDetector||!navigator.mediaDevices?.getUserMedia)throw Error('Camera QR scanning is unavailable in this browser. Enter the card code instead.');
  stopCamera();const attempt=cameraRun,detector=new BarcodeDetector({formats:['qr_code']});
@@ -149,7 +155,7 @@ async function startCamera(){
    let codes=[];
    try{codes=await detector.detect(video)}catch{}
    if(attempt!==cameraRun)return;
-   if(codes.length){stopCamera();video.hidden=true;try{lookup(codes[0].rawValue)}catch(e){message(e.message)};return}
+   if(codes.length){stopCamera();video.hidden=true;try{await lookup(codes[0].rawValue)}catch(e){message(e.message)};return}
    setTimeout(frame,220);
  }
  frame();
@@ -368,9 +374,15 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  const control=e.target;
+ if(control.id==='historyScope'){document.querySelector('#studentHistory').innerHTML=studentHistory(control.dataset.code,control.value);return}
  if(control.id==='termSelect'){data.active=control.value;filters={};try{if(manage())await refreshStaff();render()}catch(e){notice(e.message)}return}
  const form=control.form;
  if(form?.id!=='incidentForm')return;
+ if(control.name==='student'||control.name==='scope'){
+   const code=form.elements.student.value,showHistory=form.elements.scope.value==='student'&&!!code;
+   form.querySelector('#incidentStudentHistory').hidden=!showHistory;
+   form.querySelector('#incidentHistoryContent').innerHTML=showHistory?studentHistory(code):'';
+ }
  if(control.name==='scope'){
    form.querySelector('#studentTarget').hidden=control.value!=='student';
    form.querySelector('#classTarget').hidden=control.value!=='class';
@@ -387,7 +399,7 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=Object.fromEntries(new FormData(form));
  try{
-   if(form.id==='scanForm'){lookup(f.code);return}
+   if(form.id==='scanForm'){const submit=form.querySelector('button.primary');submit.disabled=true;try{await lookup(f.code)}finally{submit.disabled=false}return}
    if(form.id==='reportForm'){await runReport(e.submitter?.value||'preview',f);return}
    if(form.id==='staffFilterForm'){staffFilters={from:f.from,to:f.to};await refreshStaff();render();return}
    if(form.id==='promotionForm'){await reviewPromotion(form,f);return}
