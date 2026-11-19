@@ -4,9 +4,11 @@ import {randomUUID} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {reportSheets} from '../../../lib/reports.mjs';
+import {isDiscipline} from '../../../lib/access.mjs';
 export const runtime='nodejs';
 export async function POST(req){try{
  originCheck(req);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});
+ if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});
  const {type,termId,filters={}}=await req.json();const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  if(type==='staff'&&!['Headmaster','Head of discipline'].includes(u.role))return Response.json({error:'Management role required.'},{status:403});
  const staff=type==='staff'?await sql`SELECT id,name,email,role,active FROM imy_staff ORDER BY role,name`:[];
