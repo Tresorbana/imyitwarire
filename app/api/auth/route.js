@@ -9,6 +9,6 @@ export async function POST(req){try{
  if(attempt.count>20)return Response.json({error:'Too many attempts. Try again in 15 minutes.'},{status:429});
  const [u]=await sql`SELECT * FROM imy_staff WHERE email=${key} AND active=true`;
  if(!u||!verify(password,u.password))return Response.json({error:'Check your email and password.'},{status:401});
- await session(u);await sql`DELETE FROM imy_login_attempts WHERE key=${key}`;return Response.json({user:{id:u.id,name:u.name,email:u.email,role:u.role}});
+ await session(u);await sql`DELETE FROM imy_login_attempts WHERE key=${key}`;return Response.json({user:{id:u.id,name:u.name,email:u.email,role:u.role,deductionLimit:u.deduction_limit===null?null:Number(u.deduction_limit)}});
  }catch(e){return jsonError(e)}}
 export async function DELETE(req){try{originCheck(req);const jar=await cookies(),token=jar.get('imy_session')?.value;if(token){const sql=db();await sql`DELETE FROM imy_sessions WHERE token=${tokenHash(token)}`}jar.delete('imy_session');return Response.json({ok:true})}catch(e){return jsonError(e)}}

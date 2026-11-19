@@ -1,0 +1,106 @@
+import {randomUUID} from 'node:crypto';
+import {db} from '../../../lib/db.mjs';
+import {user,isManager,originCheck,jsonError} from '../../../lib/auth.mjs';
+import {isDiscipline,canScan,canAcademics,requireRole} from '../../../lib/access.mjs';
+import {studentSummary,validateAcademicRows,defaultPolicy} from '../../../lib/student-summary.mjs';
+import {validateChange} from '../../../lib/domain.mjs';
+import {prepareTeacherDeduction} from '../../../lib/teacher-review.mjs';
+import {prepareEnrollment} from '../../../lib/portal-school.mjs';
+import {persistSchool} from '../../../lib/persist.mjs';
+const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
+async function context(req){const u=await user();if(!u)throw Error('Sign in required.');const sql=db(),[school]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;return {u,sql,...school}}
+async function linked(sql,u,code){if(u.role!=='Parent')return false;const rows=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id} AND student_code=${code}`;return rows.length>0}
+function publicIncident(c,data){const t=data.terms.find(t=>t.id===c.term);return {id:c.id,term:c.term,termName:t?t.year+' · '+t.name:'Unknown term',category:c.category,notes:c.notes,points:c.points,maximum:t?.max,date:c.date,signed:c.signed,scope:c.scope,officer:c.officer}}
+export async function GET(req){try{
+ const {u,sql,data,revision}=await context(req),url=new URL(req.url),termId=url.searchParams.get('termId')||data.active,t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
+ const terms=data.terms.map(({id,name,year,max,roster})=>({id,name,year,max,archived:!!roster}));
+ if(url.searchParams.get('counts')==='1'){requireRole(isDiscipline(u));const [reports]=await sql`SELECT count(*)::int AS pending FROM imy_teacher_reports WHERE status='pending'`;const [comments]=await sql`SELECT count(*)::int AS pending FROM imy_parent_comments WHERE reviewed_by IS NULL`;return Response.json({reports:reports.pending,comments:comments.pending});}
+ if(url.searchParams.get('export')==='1'){
+  requireRole(isManager(u));const [academics,scans,teacherReports,parentComments,sanctions,familyLinks]=await Promise.all([sql`SELECT * FROM imy_academics`,sql`SELECT * FROM imy_scans`,sql`SELECT * FROM imy_teacher_reports`,sql`SELECT * FROM imy_parent_comments`,sql`SELECT * FROM imy_sanctions`,sql`SELECT * FROM imy_family_links`]);return Response.json({academics,scans,teacherReports,parentComments,sanctions,familyLinks});
+ }
+ if(u.role==='Parent'){
+  const links=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id}`;const codes=links.map(l=>l.student_code),students=data.students.filter(s=>codes.includes(s.code));
+  const marks=await sql`SELECT student_code,term_id,subject,assessment,score,maximum FROM imy_academics WHERE student_code=ANY(${codes}::text[]) AND term_id=${t.id} ORDER BY subject,assessment`;
+  const comments=await sql`SELECT c.id,c.student_code,c.incident_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id WHERE c.student_code=ANY(${codes}::text[]) ORDER BY c.created_at DESC`;
+  return Response.json({school:data.school,terms,active:t.id,students:students.map(s=>({code:s.code,name:s.name,className:(t.roster||data.students).find(p=>p.code===s.code)?.className||s.className,summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data))})),marks,comments});
+ }
+ requireRole(isDiscipline(u)||['Teacher','Dean of studies'].includes(u.role));
+ const students=(t.roster||data.students).map(({code,name,className})=>({code,name,className}));
+ if(u.role==='Teacher'){
+  const reports=await sql`SELECT id,student_code,term_id,category,notes,incident_date,status,review_note,created_at FROM imy_teacher_reports WHERE teacher_id=${u.id} ORDER BY created_at DESC`;
+  return Response.json({school:data.school,terms,active:t.id,students,reports:reports.filter(r=>r.term_id===t.id),offenses:data.offenses});
+ }
+ const marks=await sql`SELECT student_code,term_id,subject,assessment,score,maximum,updated_at FROM imy_academics WHERE term_id=${t.id} ORDER BY student_code,subject,assessment`;
+ if(u.role==='Dean of studies')return Response.json({school:data.school,terms,active:t.id,revision,classes:data.classes,students:(t.roster||data.students).map(s=>({...s,summary:studentSummary(data,t,s)})),marks,moves:data.moves.filter(m=>m.term===t.id),offenses:data.offenses});
+ const reports=await sql`SELECT r.*,u.name AS teacher FROM imy_teacher_reports r JOIN imy_staff u ON u.id=r.teacher_id ORDER BY r.created_at DESC`;
+ const comments=await sql`SELECT c.id,c.student_code,c.incident_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id ORDER BY c.created_at DESC`;
+ return Response.json({school:data.school,terms,active:t.id,students,marks,reports,comments,revision,policy:data.disciplinePolicy||defaultPolicy});
+ }catch(e){return jsonError(e,e.status||(e.message==='Sign in required.'?401:400))}}
+export async function POST(req){try{
+ originCheck(req);const {u,sql,data,revision}=await context(req);const raw=await req.text();if(raw.length>2000000)throw Error('Request too large.');const f=JSON.parse(raw),t=data.terms.find(t=>t.id===(f.termId||data.active));if(!t)throw Error('Term not found.');
+ if(['studentSave','studentPreview','studentImport','classSave','studentTransfer'].includes(f.action)){
+  const next=prepareEnrollment(data,{...f,termId:t.id},u);
+  if(f.action==='studentPreview')return Response.json({rows:next.students.slice(data.students.length),count:next.students.length-data.students.length});
+  if(f.revision!==revision)return Response.json({error:'School records changed. Refresh before saving.'},{status:409});
+  if(!await persistSchool(revision,next,u,'enrollment.'+f.action,{termId:t.id}))return Response.json({error:'School records changed. Refresh before saving.'},{status:409});
+  return Response.json({ok:true,revision:revision+1});
+ }
+ if(f.action==='academicDelete'){
+  requireRole(canAcademics(u));if(t.roster)throw Error('Archived academic records cannot be changed.');
+  const rows=validateAcademicRows([{...f.row,score:0,maximum:1}],data,t.id),r=rows[0];
+  const changed=await sql`DELETE FROM imy_academics WHERE student_code=${r.studentCode} AND term_id=${t.id} AND subject=${r.subject} AND assessment=${r.assessment} RETURNING student_code`;
+  if(!changed.length)throw Error('Assessment no longer exists. Refresh the portal.');return Response.json({ok:true});
+ }
+ if(f.action==='scan'){
+  requireRole(canScan(u));const s=(t.roster||data.students).find(s=>s.code===String(f.code||'').trim().toUpperCase());if(!s)throw Error('Student not enrolled in the selected term.');
+  // Read earlier scans before recording this lookup, so the new entry is not mistaken for a prior visit.
+  const scans=await sql`SELECT s.created_at,u.name AS officer,s.term_id FROM imy_scans s JOIN imy_staff u ON u.id=s.staff_id WHERE s.student_code=${s.code} ORDER BY s.created_at DESC LIMIT 30`;
+  const scanId=randomUUID();await sql`INSERT INTO imy_scans(id,student_code,term_id,staff_id) VALUES (${scanId},${s.code},${t.id},${u.id})`;
+  const marks=await sql`SELECT subject,assessment,score,maximum,term_id FROM imy_academics WHERE student_code=${s.code} AND term_id=${t.id} ORDER BY subject,assessment`;
+  const sanctions=await sql`SELECT kind,start_date,end_date,notes FROM imy_sanctions WHERE student_code=${s.code} ORDER BY created_at DESC`;
+  return Response.json({scanId,student:{code:s.code,name:s.name,className:s.className},summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data)),marks,scans,sanctions,terms:data.terms.map(({id,name,year})=>({id,name,year}))});
+ }
+ if(f.action==='academicPreview'||f.action==='academicImport'){
+  requireRole(canAcademics(u));if(t.roster)throw Error('Archived academic records cannot be changed.');const rows=validateAcademicRows(f.rows,data,t.id);
+  if(f.action==='academicPreview')return Response.json({rows,count:rows.length});
+  await sql.transaction(rows.map(r=>sql`INSERT INTO imy_academics(student_code,term_id,subject,assessment,score,maximum,uploaded_by) VALUES (${r.studentCode},${t.id},${r.subject},${r.assessment},${r.score},${r.maximum},${u.id}) ON CONFLICT(student_code,term_id,subject,assessment) DO UPDATE SET score=excluded.score,maximum=excluded.maximum,uploaded_by=excluded.uploaded_by,updated_at=now()`));
+  return Response.json({ok:true,count:rows.length});
+ }
+ if(['teacherReport','teacherUpdate','teacherWithdraw'].includes(f.action)){
+  requireRole(u.role==='Teacher');if(t.roster)throw Error('Choose the current open term.');
+  if(f.action==='teacherWithdraw'){
+   const changed=await sql`UPDATE imy_teacher_reports SET status='dismissed',review_note='Withdrawn by the reporting teacher before review.' WHERE id=${f.id} AND teacher_id=${u.id} AND term_id=${t.id} AND status='pending' RETURNING id`;
+   if(!changed.length)throw Error('Only your own pending reports can be withdrawn.');return Response.json({ok:true});
+  }
+  if(!data.students.some(s=>s.code===f.code)||!clean(f.category,80)||!clean(f.notes,1000)||!/^\d{4}-\d{2}-\d{2}$/.test(f.date)||Number.isNaN(Date.parse(f.date))||f.date>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali'}).format(new Date()))throw Error('Choose a student, incident type, valid date and notes.');
+  if(f.action==='teacherUpdate'){
+   const changed=await sql`UPDATE imy_teacher_reports SET student_code=${f.code},category=${f.category.trim()},notes=${f.notes.trim()},incident_date=${f.date} WHERE id=${f.id} AND teacher_id=${u.id} AND term_id=${t.id} AND status='pending' RETURNING id`;
+   if(!changed.length)throw Error('Only your own pending reports can be edited.');return Response.json({ok:true});
+  }
+  await sql`INSERT INTO imy_teacher_reports(id,teacher_id,student_code,term_id,category,notes,incident_date) VALUES (${randomUUID()},${u.id},${f.code},${t.id},${f.category.trim()},${f.notes.trim()},${f.date})`;return Response.json({ok:true});
+ }
+ if(f.action==='reviewReport'||f.action==='previewReport'){
+  requireRole(isDiscipline(u));const [report]=await sql`SELECT * FROM imy_teacher_reports WHERE id=${f.id}`;if(!report||report.status!=='pending')throw Error('This report has already been reviewed.');
+  if(!clean(f.note,1000))throw Error('Add a review note.');
+  if(f.decision==='dismiss'&&f.action==='reviewReport'){const changed=await sql`UPDATE imy_teacher_reports SET status='dismissed',reviewed_by=${u.id},review_note=${f.note} WHERE id=${report.id} AND status='pending' RETURNING id`;if(!changed.length)throw Error('Report already reviewed.');return Response.json({ok:true})}
+  if(f.decision!=='record'||data.terms.find(t=>t.id===report.term_id)?.roster)throw Error('Only reports in the open term can become deductions.');
+  if(f.revision!==revision)return Response.json({error:'School records changed. Reload and review again.'},{status:409});
+  const {next,incident,preview}=prepareTeacherDeduction(data,report,f,u),id=incident.id;
+  if(f.action==='previewReport')return Response.json({preview});
+  const result=await sql.transaction([
+   sql`WITH changed AS (UPDATE imy_school SET data=${JSON.stringify(next)}::jsonb,revision=revision+1 WHERE id=1 AND revision=${revision} AND EXISTS(SELECT 1 FROM imy_teacher_reports WHERE id=${report.id} AND status='pending' AND student_code=${report.student_code} AND category=${report.category} AND notes=${report.notes} AND incident_date=${report.incident_date} FOR UPDATE) RETURNING revision), reviewed AS (UPDATE imy_teacher_reports SET status='recorded',incident_id=${id},reviewed_by=${u.id},review_note=${f.note} WHERE id=${report.id} AND status='pending' AND EXISTS(SELECT 1 FROM changed) RETURNING id) INSERT INTO imy_audit(staff_id,action,details) SELECT ${u.id},'teacher-report.recorded',${JSON.stringify({reportId:report.id,incidentId:id,points:incident.points})}::jsonb FROM reviewed RETURNING details`,
+  ]);if(!result[0].length)return Response.json({error:'Records changed. Reload before reviewing.'},{status:409});return Response.json({ok:true});
+ }
+ if(f.action==='parentComment'){
+  requireRole(await linked(sql,u,f.code));if(!clean(f.body,1500)||!data.incidents.some(c=>c.id===f.incidentId&&c.members.includes(f.code)))throw Error('Choose an incident belonging to your linked student and enter a comment.');
+  await sql`INSERT INTO imy_parent_comments(id,parent_id,student_code,incident_id,body) VALUES (${randomUUID()},${u.id},${f.code},${f.incidentId},${f.body.trim()})`;return Response.json({ok:true});
+ }
+ if(f.action==='reviewComment'){
+  requireRole(isDiscipline(u));if(f.reply!==undefined&&(typeof f.reply!=='string'||f.reply.length>1000))throw Error('Reply must be at most 1,000 characters.');const changed=await sql`UPDATE imy_parent_comments SET reviewed_by=${u.id},reply=${f.reply?.trim()||null} WHERE id=${f.id} AND reviewed_by IS NULL RETURNING id`;if(!changed.length)throw Error('Comment has already been reviewed.');return Response.json({ok:true});
+ }
+ if(f.action==='sanction'){
+  requireRole(isManager(u));if(!data.students.some(s=>s.code===f.code)||!['Weekend suspension','Suspension','Guidance meeting'].includes(f.kind)||!clean(f.notes,1000)||!/^\d{4}-\d{2}-\d{2}$/.test(f.start)||!/^\d{4}-\d{2}-\d{2}$/.test(f.end)||f.start>f.end)throw Error('Choose a student, action, valid dates and a management decision note.');
+  await sql`INSERT INTO imy_sanctions(id,student_code,term_id,kind,start_date,end_date,notes,staff_id) VALUES (${randomUUID()},${f.code},${t.id},${f.kind},${f.start},${f.end},${f.notes.trim()},${u.id})`;return Response.json({ok:true});
+ }
+ throw Error('Unknown portal action.');
+ }catch(e){return jsonError(e,e.status||(e.message==='Sign in required.'?401:400))}}

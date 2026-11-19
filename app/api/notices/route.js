@@ -1,7 +1,9 @@
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
-export async function GET(){try{if(!await user())return Response.json({error:'Sign in required.'},{status:401});const sql=db();const rows=await sql`SELECT id,status,provider_id,error FROM imy_delivery`;return Response.json({configured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),deliveries:rows})}catch(e){return jsonError(e)}}
+import {isDiscipline} from '../../../lib/access.mjs';
+export async function GET(){try{const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});const sql=db();const rows=await sql`SELECT id,status,provider_id,error FROM imy_delivery`;return Response.json({configured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),deliveries:rows})}catch(e){return jsonError(e)}}
 export async function POST(req){try{
+ if(!isDiscipline(await user()))return Response.json({error:'Discipline staff only.'},{status:403});
  originCheck(req);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});const {id}=await req.json();const sql=db();const [row]=await sql`SELECT data FROM imy_school WHERE id=1`;const n=row.data.notices.find(n=>n.id===id);if(!n)throw Error('Notice not found.');
  const sid=process.env.TWILIO_ACCOUNT_SID,token=process.env.TWILIO_AUTH_TOKEN,from=n.channel==='SMS'?process.env.TWILIO_SMS_FROM:process.env.TWILIO_WHATSAPP_FROM;
  if(!sid||!token||!from)throw Error('Configure the Twilio account, token and channel sender on the server before sending.');
