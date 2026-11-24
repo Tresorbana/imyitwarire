@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 import {planPromotion} from '../lib/promotion.mjs';
 import {visibleStaff,staffPerformance} from '../lib/staff.mjs';
 import {reportSheets} from '../lib/reports.mjs';

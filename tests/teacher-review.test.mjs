@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 import {prepareTeacherDeduction} from '../lib/teacher-review.mjs';
 import {validateAcademicRows} from '../lib/student-summary.mjs';
 const officer={id:'patron',name:'Patron',role:'Patron'},report={id:'report',term_id:'term1',status:'pending',student_code:'RCA-26031',category:'Late arrival',notes:'Teacher observed late arrival.',incident_date:'2026-01-01'};

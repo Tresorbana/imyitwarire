@@ -1,0 +1,3142 @@
+{
+  "Overview": {
+    "fr": "Vue d’ensemble",
+    "rw": "Incamake"
+  },
+  "Students": {
+    "fr": "Élèves",
+    "rw": "Abanyeshuri"
+  },
+  "Student": {
+    "fr": "Élève",
+    "rw": "Umunyeshuri"
+  },
+  "Classes": {
+    "fr": "Classes",
+    "rw": "Amashuri"
+  },
+  "Class": {
+    "fr": "Classe",
+    "rw": "Ishuri"
+  },
+  "Incidents": {
+    "fr": "Incidents",
+    "rw": "Amakosa"
+  },
+  "Incident": {
+    "fr": "Incident",
+    "rw": "Ikosa"
+  },
+  "Reports": {
+    "fr": "Rapports",
+    "rw": "Raporo"
+  },
+  "School": {
+    "fr": "école",
+    "rw": "Ikigo"
+  },
+  "Staff": {
+    "fr": "Personnel",
+    "rw": "Abakozi"
+  },
+  "Codebook": {
+    "fr": "Règlement",
+    "rw": "Amategeko"
+  },
+  "Notices": {
+    "fr": "Notifications",
+    "rw": "Ubutumwa"
+  },
+  "More": {
+    "fr": "Plus",
+    "rw": "Ibindi"
+  },
+  "Academics": {
+    "fr": "Résultats scolaires",
+    "rw": "Amanota y’amasomo"
+  },
+  "Conversations": {
+    "fr": "Conversations",
+    "rw": "Ibiganiro"
+  },
+  "Conduct": {
+    "fr": "Conduite",
+    "rw": "Imyitwarire"
+  },
+  "My reports": {
+    "fr": "Mes signalements",
+    "rw": "Raporo zanjye"
+  },
+  "Exports": {
+    "fr": "Exportations",
+    "rw": "Gukuramo raporo"
+  },
+  "My account": {
+    "fr": "Mon compte",
+    "rw": "Konti yanjye"
+  },
+  "Full name": {
+    "fr": "Nom complet",
+    "rw": "Amazina yose"
+  },
+  "Email address": {
+    "fr": "Adresse e-mail",
+    "rw": "Aderesi ya imeli"
+  },
+  "Password": {
+    "fr": "Mot de passe",
+    "rw": "Ijambo ry’ibanga"
+  },
+  "Current password": {
+    "fr": "Mot de passe actuel",
+    "rw": "Ijambo ry’ibanga risanzwe"
+  },
+  "New password (leave blank to keep current)": {
+    "fr": "Nouveau mot de passe (laisser vide pour conserver)",
+    "rw": "Ijambo ry’ibanga rishya (hasige ubusa niba utarihinduye)"
+  },
+  "Sign in": {
+    "fr": "Se connecter",
+    "rw": "Injira"
+  },
+  "Sign out": {
+    "fr": "Se déconnecter",
+    "rw": "Sohoka"
+  },
+  "Welcome back.": {
+    "fr": "Bienvenue.",
+    "rw": "Murakaza neza."
+  },
+  "Sign in to your school discipline office.": {
+    "fr": "Connectez-vous au bureau de discipline de votre école.",
+    "rw": "Injira mu biro bishinzwe imyitwarire mu kigo cyawe."
+  },
+  "Ask your school management team to create a staff account.": {
+    "fr": "Demandez à la direction de créer votre compte.",
+    "rw": "Saba ubuyobozi bw’ikigo kugukorera konti."
+  },
+  "DISCIPLINE OFFICE": {
+    "fr": "BUREAU DE DISCIPLINE",
+    "rw": "IBIRO BY’IMYITWARIRE"
+  },
+  "Every student.": {
+    "fr": "Chaque Élève.",
+    "rw": "Buri munyeshuri."
+  },
+  "Every record.": {
+    "fr": "Chaque dossier.",
+    "rw": "Buri nyandiko."
+  },
+  "A thoughtful approach to school conduct. Record incidents, support students and keep families informed.": {
+    "fr": "Consignez les incidents, accompagnez les Élèves et informez les familles.",
+    "rw": "Andika amakosa, fasha abanyeshuri kandi umenyeshe imiryango."
+  },
+  "Save": {
+    "fr": "Enregistrer",
+    "rw": "Bika"
+  },
+  "Cancel": {
+    "fr": "Annuler",
+    "rw": "Reka"
+  },
+  "Close": {
+    "fr": "Fermer",
+    "rw": "Funga"
+  },
+  "Edit": {
+    "fr": "Modifier",
+    "rw": "Hindura"
+  },
+  "Remove": {
+    "fr": "Supprimer",
+    "rw": "Kuraho"
+  },
+  "View": {
+    "fr": "Voir",
+    "rw": "Reba"
+  },
+  "Actions": {
+    "fr": "Actions",
+    "rw": "Ibikorwa"
+  },
+  "Action": {
+    "fr": "Action",
+    "rw": "Igikorwa"
+  },
+  "Manage": {
+    "fr": "Gérer",
+    "rw": "Cunga"
+  },
+  "Search": {
+    "fr": "Rechercher",
+    "rw": "Shakisha"
+  },
+  "Refresh": {
+    "fr": "Actualiser",
+    "rw": "Vugurura"
+  },
+  "Name": {
+    "fr": "Nom",
+    "rw": "Izina"
+  },
+  "Code": {
+    "fr": "Code",
+    "rw": "Kode"
+  },
+  "Phone": {
+    "fr": "Téléphone",
+    "rw": "Telefoni"
+  },
+  "Parent phone": {
+    "fr": "Téléphone du parent",
+    "rw": "Telefoni y’umubyeyi"
+  },
+  "Date": {
+    "fr": "Date",
+    "rw": "Itariki"
+  },
+  "Status": {
+    "fr": "Statut",
+    "rw": "Uko bihagaze"
+  },
+  "Notes": {
+    "fr": "Notes",
+    "rw": "Ibisobanuro"
+  },
+  "Role": {
+    "fr": "Rôle",
+    "rw": "Inshingano"
+  },
+  "Active": {
+    "fr": "Actif",
+    "rw": "Irakora"
+  },
+  "Disabled": {
+    "fr": "Désactivé",
+    "rw": "Yahagaritswe"
+  },
+  "Headmaster": {
+    "fr": "Directeur",
+    "rw": "Umuyobozi w’ikigo"
+  },
+  "Head of discipline": {
+    "fr": "Responsable de discipline",
+    "rw": "Ushinzwe imyitwarire"
+  },
+  "Dean of studies": {
+    "fr": "Directeur des études",
+    "rw": "Ushinzwe amasomo"
+  },
+  "Teacher": {
+    "fr": "Enseignant",
+    "rw": "Umwarimu"
+  },
+  "Parent": {
+    "fr": "Parent",
+    "rw": "Umubyeyi"
+  },
+  "Patron": {
+    "fr": "Encadreur",
+    "rw": "Paturo"
+  },
+  "Matron": {
+    "fr": "Encadreuse",
+    "rw": "Mataro"
+  },
+  "School profile": {
+    "fr": "Profil de l’école",
+    "rw": "Umwirondoro w’ikigo"
+  },
+  "Edit school profile": {
+    "fr": "Modifier le profil de l’école",
+    "rw": "Hindura umwirondoro w’ikigo"
+  },
+  "School identity": {
+    "fr": "Identité de l’école",
+    "rw": "Umwirondoro w’ikigo"
+  },
+  "School name": {
+    "fr": "Nom de l’école",
+    "rw": "Izina ry’ikigo"
+  },
+  "Location / address": {
+    "fr": "Lieu / adresse",
+    "rw": "Aho ikigo giherereye"
+  },
+  "School phone": {
+    "fr": "Téléphone de l’école",
+    "rw": "Telefoni y’ikigo"
+  },
+  "School email": {
+    "fr": "E-mail de l’école",
+    "rw": "Imeli y’ikigo"
+  },
+  "Motto": {
+    "fr": "Devise",
+    "rw": "Intego"
+  },
+  "Manage staff": {
+    "fr": "Gérer le personnel",
+    "rw": "Cunga abakozi"
+  },
+  "Create account": {
+    "fr": "Créer un compte",
+    "rw": "Fungura konti"
+  },
+  "Edit account": {
+    "fr": "Modifier le compte",
+    "rw": "Hindura konti"
+  },
+  "Account status": {
+    "fr": "Statut du compte",
+    "rw": "Uko konti ihagaze"
+  },
+  "Temporary password": {
+    "fr": "Mot de passe temporaire",
+    "rw": "Ijambo ry’ibanga ry’agateganyo"
+  },
+  "Saving signs you out of all devices. Sign in again with your updated details.": {
+    "fr": "L’enregistrement vous déconnecte de tous les appareils. Reconnectez-vous avec vos nouvelles informations.",
+    "rw": "Kubika bigusohora ku bikoresho byose. Ongera winjire ukoresheje amakuru mashya."
+  },
+  "Updating an account signs that staff member out of all devices.": {
+    "fr": "La modification déconnecte cette personne de tous les appareils.",
+    "rw": "Guhindura konti bisohora uwo mukozi ku bikoresho byose."
+  },
+  "Changes saved.": {
+    "fr": "Modifications enregistrées.",
+    "rw": "Impinduka zabitswe."
+  },
+  "Check your current password.": {
+    "fr": "Vérifiez votre mot de passe actuel.",
+    "rw": "Reba ijambo ry’ibanga risanzwe."
+  },
+  "Check your email and password.": {
+    "fr": "Vérifiez votre e-mail et votre mot de passe.",
+    "rw": "Reba imeli n’ijambo ry’ibanga."
+  },
+  "This email address is already in use.": {
+    "fr": "Cette adresse e-mail est déjà utilisée.",
+    "rw": "Iyi meli isanzwe ikoreshwa."
+  },
+  "Enter a valid email address.": {
+    "fr": "Saisissez une adresse e-mail valide.",
+    "rw": "Andika imeli yemewe."
+  },
+  "New password must contain 12 to 128 characters.": {
+    "fr": "Le nouveau mot de passe doit contenir de 12 à 128 caractères.",
+    "rw": "Ijambo ry’ibanga rishya rigomba kugira inyuguti 12 kugeza kuri 128."
+  },
+  "Add student": {
+    "fr": "Ajouter un Élève",
+    "rw": "Ongeramo umunyeshuri"
+  },
+  "Register student": {
+    "fr": "Inscrire un Élève",
+    "rw": "Andikisha umunyeshuri"
+  },
+  "Edit student": {
+    "fr": "Modifier l’élève",
+    "rw": "Hindura amakuru y’umunyeshuri"
+  },
+  "Save student": {
+    "fr": "Enregistrer l’élève",
+    "rw": "Bika umunyeshuri"
+  },
+  "Student code": {
+    "fr": "Code de l’élève",
+    "rw": "Kode y’umunyeshuri"
+  },
+  "Choose a student": {
+    "fr": "Choisir un Élève",
+    "rw": "Hitamo umunyeshuri"
+  },
+  "Choose a class": {
+    "fr": "Choisir une classe",
+    "rw": "Hitamo ishuri"
+  },
+  "Choose class": {
+    "fr": "Choisir une classe",
+    "rw": "Hitamo ishuri"
+  },
+  "Create class": {
+    "fr": "Créer une classe",
+    "rw": "Fungura ishuri"
+  },
+  "Edit class": {
+    "fr": "Modifier la classe",
+    "rw": "Hindura ishuri"
+  },
+  "Save class": {
+    "fr": "Enregistrer la classe",
+    "rw": "Bika ishuri"
+  },
+  "Class name": {
+    "fr": "Nom de la classe",
+    "rw": "Izina ry’ishuri"
+  },
+  "Level": {
+    "fr": "Niveau",
+    "rw": "Umwaka w’ishuri"
+  },
+  "Assigned patron / matron": {
+    "fr": "Encadreur / encadreuse affecté(e)",
+    "rw": "Paturo / mataro wabishinzwe"
+  },
+  "Patron / matron assignment": {
+    "fr": "Affectation de l’encadrement",
+    "rw": "Ushinzwe ishuri"
+  },
+  "Classes & enrollment": {
+    "fr": "Classes et inscriptions",
+    "rw": "Amashuri n’iyandikisha"
+  },
+  "Classes & transfers": {
+    "fr": "Classes et transferts",
+    "rw": "Amashuri no kwimura"
+  },
+  "Transfer students": {
+    "fr": "Transférer des Élèves",
+    "rw": "Hindurira abanyeshuri amashuri"
+  },
+  "Destination class": {
+    "fr": "Classe de destination",
+    "rw": "Ishuri ajyamo"
+  },
+  "Reason": {
+    "fr": "Motif",
+    "rw": "Impamvu"
+  },
+  "Record transfer": {
+    "fr": "Enregistrer le transfert",
+    "rw": "Bika iyimurwa"
+  },
+  "Import students": {
+    "fr": "Importer des Élèves",
+    "rw": "Injiza abanyeshuri muri dosiye"
+  },
+  "Import academic marks": {
+    "fr": "Importer les notes scolaires",
+    "rw": "Injiza amanota y’amasomo muri dosiye"
+  },
+  "Import marks": {
+    "fr": "Importer des notes",
+    "rw": "Injiza amanota muri dosiye"
+  },
+  "Enter marks": {
+    "fr": "Saisir les notes",
+    "rw": "Andika amanota"
+  },
+  "Enter academic marks": {
+    "fr": "Saisir les notes scolaires",
+    "rw": "Andika amanota y’amasomo"
+  },
+  "Class marks sheet": {
+    "fr": "Feuille de notes de la classe",
+    "rw": "Urupapuro rw’amanota y’ishuri"
+  },
+  "Subject": {
+    "fr": "Matière",
+    "rw": "Isomo"
+  },
+  "Assessment": {
+    "fr": "Évaluation",
+    "rw": "Isuzuma"
+  },
+  "Score": {
+    "fr": "Note",
+    "rw": "Amanota"
+  },
+  "Maximum": {
+    "fr": "Maximum",
+    "rw": "Amanota ntarengwa"
+  },
+  "Marks": {
+    "fr": "Notes",
+    "rw": "Amanota"
+  },
+  "Percentage": {
+    "fr": "Pourcentage",
+    "rw": "Ijanisha"
+  },
+  "Subject / assessment": {
+    "fr": "Matière / Évaluation",
+    "rw": "Isomo / isuzuma"
+  },
+  "Academic average": {
+    "fr": "Moyenne scolaire",
+    "rw": "Impuzandengo y’amasomo"
+  },
+  "Academic records": {
+    "fr": "Dossiers scolaires",
+    "rw": "Inyandiko z’amasomo"
+  },
+  "Assessment register": {
+    "fr": "Registre des Évaluations",
+    "rw": "Igitabo cy’amanota"
+  },
+  "Academic register": {
+    "fr": "Registre scolaire",
+    "rw": "Igitabo cy’amasomo"
+  },
+  "Assessment records": {
+    "fr": "Évaluations enregistrées",
+    "rw": "Amasuzuma yabitswe"
+  },
+  "Edit assessment": {
+    "fr": "Modifier l’évaluation",
+    "rw": "Hindura isuzuma"
+  },
+  "Save assessment": {
+    "fr": "Enregistrer l’évaluation",
+    "rw": "Bika isuzuma"
+  },
+  "Remove assessment": {
+    "fr": "Supprimer l’évaluation",
+    "rw": "Kuraho isuzuma"
+  },
+  "Review academic marks": {
+    "fr": "Vérifier les notes scolaires",
+    "rw": "Suzuma amanota y’amasomo"
+  },
+  "Review marks": {
+    "fr": "Vérifier les notes",
+    "rw": "Suzuma amanota"
+  },
+  "Save marks": {
+    "fr": "Enregistrer les notes",
+    "rw": "Bika amanota"
+  },
+  "Open marks sheet": {
+    "fr": "Ouvrir la feuille de notes",
+    "rw": "Fungura urupapuro rw’amanota"
+  },
+  "Enter at least one score.": {
+    "fr": "Saisissez au moins une note.",
+    "rw": "Andika nibura inota rimwe."
+  },
+  "Register students in this class first.": {
+    "fr": "Inscrivez d’abord les Élèves de cette classe.",
+    "rw": "Banza wandikishe abanyeshuri muri iri shuri."
+  },
+  "Enter any subject. Existing scores appear in the sheet. Blank scores are skipped.": {
+    "fr": "Saisissez toute matière. Les notes existantes sont affichées. Les cases vides sont ignorées.",
+    "rw": "Andika isomo iryo ari ryo ryose. Amanota asanzwe aragaragara. Ahari ubusa ntihabikwa."
+  },
+  "Blank scores are skipped. Review before saving.": {
+    "fr": "Les cases vides sont ignorées. Vérifiez avant d’enregistrer.",
+    "rw": "Ahari ubusa ntihabikwa. Banza usuzume mbere yo kubika."
+  },
+  "Matching assessments will be updated.": {
+    "fr": "Les Évaluations correspondantes seront mises à jour.",
+    "rw": "Amasuzuma ahuye azavugururwa."
+  },
+  "Review marks before saving.": {
+    "fr": "Vérifiez les notes avant d’enregistrer.",
+    "rw": "Banza usuzume amanota mbere yo kubika."
+  },
+  "Matching student, subject and assessment records are updated. Academic marks do not deduct conduct marks.": {
+    "fr": "Les dossiers correspondants sont mis à jour. Les notes scolaires ne réduisent pas les points de conduite.",
+    "rw": "Inyandiko z’umunyeshuri, isomo n’isuzuma bihuye ziravugururwa. Amanota y’amasomo ntakurwa mu myitwarire."
+  },
+  "Enter one assessment or import a full workbook. Scores retain their own maximum.": {
+    "fr": "Saisissez une Évaluation ou importez un classeur complet. Chaque note conserve son maximum.",
+    "rw": "Andika isuzuma rimwe cyangwa winjize dosiye yose. Buri suzuma rigumana amanota ntarengwa yaryo."
+  },
+  "Search student, subject or assessment": {
+    "fr": "Rechercher un Élève, une matière ou une Évaluation",
+    "rw": "Shakisha umunyeshuri, isomo cyangwa isuzuma"
+  },
+  "Download Excel template": {
+    "fr": "Télécharger le modèle Excel",
+    "rw": "Kuramo icyitegererezo cya Excel"
+  },
+  "Workbook": {
+    "fr": "Classeur",
+    "rw": "Dosiye ya Excel"
+  },
+  "Review workbook": {
+    "fr": "Vérifier le classeur",
+    "rw": "Suzuma dosiye"
+  },
+  "Subject results and assessment totals for the selected term.": {
+    "fr": "Résultats par matière pour le trimestre choisi.",
+    "rw": "Amanota y’amasomo n’amasuzuma mu gihembwe cyatoranyijwe."
+  },
+  "Academic progress": {
+    "fr": "Progrès scolaires",
+    "rw": "Iterambere mu masomo"
+  },
+  "Academic assessments": {
+    "fr": "Évaluations scolaires",
+    "rw": "Amasuzuma y’amasomo"
+  },
+  "Registered students": {
+    "fr": "Élèves inscrits",
+    "rw": "Abanyeshuri banditswe"
+  },
+  "Students without marks": {
+    "fr": "Élèves sans notes",
+    "rw": "Abanyeshuri badafite amanota"
+  },
+  "Students awaiting academic records": {
+    "fr": "Élèves sans dossier scolaire",
+    "rw": "Abanyeshuri bategereje amanota"
+  },
+  "All students have marks": {
+    "fr": "Tous les Élèves ont des notes",
+    "rw": "Abanyeshuri bose bafite amanota"
+  },
+  "Every registered student has at least one assessment.": {
+    "fr": "Chaque Élève inscrit a au moins une Évaluation.",
+    "rw": "Buri munyeshuri wanditswe afite nibura isuzuma rimwe."
+  },
+  "Office shortcuts": {
+    "fr": "Raccourcis du bureau",
+    "rw": "Ahihutisha imirimo"
+  },
+  "Manage students": {
+    "fr": "Gérer les Élèves",
+    "rw": "Cunga abanyeshuri"
+  },
+  "Generate school reports": {
+    "fr": "Générer les rapports scolaires",
+    "rw": "Kora raporo z’ikigo"
+  },
+  "Assessment average": {
+    "fr": "Moyenne des Évaluations",
+    "rw": "Impuzandengo y’amasuzuma"
+  },
+  "Each assessment normalized to 100%": {
+    "fr": "Chaque Évaluation ramenée à 100 %",
+    "rw": "Buri suzuma rihinduwe ku ijana"
+  },
+  "Average of assessment percentages": {
+    "fr": "Moyenne des pourcentages d’évaluation",
+    "rw": "Impuzandengo y’amajanisha y’amasuzuma"
+  },
+  "Assessments recorded": {
+    "fr": "Évaluations enregistrées",
+    "rw": "Amasuzuma yabitswe"
+  },
+  "Record incident": {
+    "fr": "Consigner un incident",
+    "rw": "Andika ikosa"
+  },
+  "Report incident": {
+    "fr": "Signaler un incident",
+    "rw": "Tanga raporo y’ikosa"
+  },
+  "Report an incident": {
+    "fr": "Signaler un incident",
+    "rw": "Tanga raporo y’ikosa"
+  },
+  "Incident type": {
+    "fr": "Type d’incident",
+    "rw": "Ubwoko bw’ikosa"
+  },
+  "Incident date": {
+    "fr": "Date de l’incident",
+    "rw": "Itariki y’ikosa"
+  },
+  "What happened?": {
+    "fr": "Que s’est-il passé ?",
+    "rw": "Habaye iki?"
+  },
+  "Submit report": {
+    "fr": "Envoyer le signalement",
+    "rw": "Ohereza raporo"
+  },
+  "Edit pending report": {
+    "fr": "Modifier le signalement en attente",
+    "rw": "Hindura raporo itarasuzumwa"
+  },
+  "Save correction": {
+    "fr": "Enregistrer la correction",
+    "rw": "Bika ikosora"
+  },
+  "Withdraw": {
+    "fr": "Retirer",
+    "rw": "Kuraho raporo"
+  },
+  "Teacher portal": {
+    "fr": "Portail enseignant",
+    "rw": "Urubuga rw’umwarimu"
+  },
+  "Family portal": {
+    "fr": "Portail famille",
+    "rw": "Urubuga rw’umuryango"
+  },
+  "Discipline inbox": {
+    "fr": "Boîte de réception de discipline",
+    "rw": "Ubutumwa bw’imyitwarire"
+  },
+  "Open discipline inbox": {
+    "fr": "Ouvrir la boîte de réception",
+    "rw": "Fungura ubutumwa bw’imyitwarire"
+  },
+  "Teacher reports": {
+    "fr": "Signalements des enseignants",
+    "rw": "Raporo z’abarimu"
+  },
+  "Family comments": {
+    "fr": "Commentaires des familles",
+    "rw": "Ibitekerezo by’imiryango"
+  },
+  "Review report": {
+    "fr": "Examiner le signalement",
+    "rw": "Suzuma raporo"
+  },
+  "Review / reply": {
+    "fr": "Examiner / répondre",
+    "rw": "Suzuma / subiza"
+  },
+  "Review note": {
+    "fr": "Note d’examen",
+    "rw": "Icyitonderwa cy’isuzuma"
+  },
+  "Review complete": {
+    "fr": "Examen terminé",
+    "rw": "Isuzuma ryarangiye"
+  },
+  "Awaiting review": {
+    "fr": "En attente d’examen",
+    "rw": "Itegereje isuzuma"
+  },
+  "Reviewed": {
+    "fr": "Examiné",
+    "rw": "Yasuzumwe"
+  },
+  "pending": {
+    "fr": "en attente",
+    "rw": "itegereje"
+  },
+  "recorded": {
+    "fr": "consigné",
+    "rw": "yabitswe"
+  },
+  "dismissed": {
+    "fr": "clos",
+    "rw": "yarafunzwe"
+  },
+  "Pending": {
+    "fr": "En attente",
+    "rw": "Itegereje"
+  },
+  "Signed": {
+    "fr": "Signé",
+    "rw": "Yasinywe"
+  },
+  "Acknowledgment": {
+    "fr": "Accusé de réception",
+    "rw": "Kwemeza"
+  },
+  "Deduction": {
+    "fr": "Retrait de points",
+    "rw": "Amanota yakuwemo"
+  },
+  "Offense": {
+    "fr": "Infraction",
+    "rw": "Ikosa"
+  },
+  "Offense name": {
+    "fr": "Nom de l’infraction",
+    "rw": "Izina ry’ikosa"
+  },
+  "Add offense": {
+    "fr": "Ajouter une infraction",
+    "rw": "Ongeramo ikosa"
+  },
+  "Edit offense": {
+    "fr": "Modifier l’infraction",
+    "rw": "Hindura ikosa"
+  },
+  "Other": {
+    "fr": "Autre",
+    "rw": "Ikindi"
+  },
+  "Suggested deduction": {
+    "fr": "Retrait suggéré",
+    "rw": "Amanota akurwaho ateganyijwe"
+  },
+  "Punishment / response": {
+    "fr": "Sanction / réponse",
+    "rw": "Igihano / igikorwa"
+  },
+  "Guidance": {
+    "fr": "Conseil",
+    "rw": "Inama"
+  },
+  "Case-by-case": {
+    "fr": "Au cas par cas",
+    "rw": "Hakurikijwe uko byagenze"
+  },
+  "Good standing": {
+    "fr": "Bonne conduite",
+    "rw": "Imyitwarire myiza"
+  },
+  "Needs support": {
+    "fr": "Accompagnement nécessaire",
+    "rw": "Akeneye ubufasha"
+  },
+  "Priority review": {
+    "fr": "Examen prioritaire",
+    "rw": "Akeneye kwitabwaho vuba"
+  },
+  "Support indicator": {
+    "fr": "Indicateur d’accompagnement",
+    "rw": "Ikimenyetso cy’ubufasha"
+  },
+  "Support thresholds": {
+    "fr": "Seuils d’accompagnement",
+    "rw": "Ibipimo by’ubufasha"
+  },
+  "None": {
+    "fr": "Aucun",
+    "rw": "Nta na kimwe"
+  },
+  "Not provided": {
+    "fr": "Non renseigné",
+    "rw": "Nta makuru yatanzwe"
+  },
+  "Parent contact": {
+    "fr": "Contact du parent",
+    "rw": "Uko wavugana n’umubyeyi"
+  },
+  "No phone recorded": {
+    "fr": "Aucun téléphone enregistré",
+    "rw": "Nta telefoni yanditswe"
+  },
+  "School contact": {
+    "fr": "Contact de l’école",
+    "rw": "Uko wavugana n’ikigo"
+  },
+  "View academics": {
+    "fr": "Voir les résultats scolaires",
+    "rw": "Reba amanota y’amasomo"
+  },
+  "Conduct history": {
+    "fr": "Historique de conduite",
+    "rw": "Amateka y’imyitwarire"
+  },
+  "Linked children": {
+    "fr": "Enfants liés",
+    "rw": "Abana bahujwe na konti"
+  },
+  "Pending acknowledgments": {
+    "fr": "Accusés de réception en attente",
+    "rw": "Ibyemezo bitegerejwe"
+  },
+  "Comments awaiting reply": {
+    "fr": "Commentaires sans réponse",
+    "rw": "Ibitekerezo bitegereje igisubizo"
+  },
+  "Welcome to your family portal": {
+    "fr": "Bienvenue sur le portail famille",
+    "rw": "Murakaza neza ku rubuga rw’umuryango"
+  },
+  "Ask the Headmaster to link your student records.": {
+    "fr": "Demandez au directeur de lier les dossiers de vos enfants.",
+    "rw": "Saba umuyobozi guhuza konti yawe n’inyandiko z’abana bawe."
+  },
+  "For an incident question, open Conversations and select the relevant incident.": {
+    "fr": "Pour une question, ouvrez Conversations et choisissez l’incident.",
+    "rw": "Ku kibazo cy’ikosa, fungura Ibiganiro uhitemo ikosa bireba."
+  },
+  "Find a student": {
+    "fr": "Trouver un Élève",
+    "rw": "Shakisha umunyeshuri"
+  },
+  "Find / scan student": {
+    "fr": "Trouver / scanner un Élève",
+    "rw": "Shakisha / sikana umunyeshuri"
+  },
+  "Scan student card": {
+    "fr": "Scanner la carte de l’élève",
+    "rw": "Sikana ikarita y’umunyeshuri"
+  },
+  "Scan another student": {
+    "fr": "Scanner un autre Élève",
+    "rw": "Sikana undi munyeshuri"
+  },
+  "Card code": {
+    "fr": "Code de la carte",
+    "rw": "Kode y’ikarita"
+  },
+  "Past incidents": {
+    "fr": "Incidents antérieurs",
+    "rw": "Amakosa yabanje"
+  },
+  "All terms": {
+    "fr": "Tous les trimestres",
+    "rw": "Ibihembwe byose"
+  },
+  "Selected term": {
+    "fr": "Trimestre choisi",
+    "rw": "Igihembwe cyatoranyijwe"
+  },
+  "Show": {
+    "fr": "Afficher",
+    "rw": "Erekana"
+  },
+  "Edit details": {
+    "fr": "Modifier les informations",
+    "rw": "Hindura amakuru"
+  },
+  "Term marks": {
+    "fr": "Notes du trimestre",
+    "rw": "Amanota y’igihembwe"
+  },
+  "Academic year": {
+    "fr": "Année scolaire",
+    "rw": "Umwaka w’amashuri"
+  },
+  "Term name": {
+    "fr": "Nom du trimestre",
+    "rw": "Izina ry’igihembwe"
+  },
+  "Maximum marks": {
+    "fr": "Maximum de points",
+    "rw": "Amanota ntarengwa"
+  },
+  "Create term": {
+    "fr": "Créer un trimestre",
+    "rw": "Fungura igihembwe"
+  },
+  "Edit term marks": {
+    "fr": "Modifier les points du trimestre",
+    "rw": "Hindura amanota y’igihembwe"
+  },
+  "Set class opening marks": {
+    "fr": "Définir les points initiaux de la classe",
+    "rw": "Shyiraho amanota ishuri ritangiriraho"
+  },
+  "Opening marks": {
+    "fr": "Points initiaux",
+    "rw": "Amanota yo gutangiriraho"
+  },
+  "Start promotion": {
+    "fr": "Commencer le passage de classe",
+    "rw": "Tangira kwimura abanyeshuri"
+  },
+  "Promotion": {
+    "fr": "Passage en classe supérieure",
+    "rw": "Kwimuka"
+  },
+  "Repeat year": {
+    "fr": "Redoublement",
+    "rw": "Gusibira"
+  },
+  "Class transfer": {
+    "fr": "Transfert de classe",
+    "rw": "Guhindura ishuri"
+  },
+  "Move students": {
+    "fr": "Déplacer des Élèves",
+    "rw": "Hindurira abanyeshuri amashuri"
+  },
+  "Source class": {
+    "fr": "Classe d’origine",
+    "rw": "Ishuri avuyemo"
+  },
+  "Move type": {
+    "fr": "Type de mouvement",
+    "rw": "Ubwoko bw’iyimurwa"
+  },
+  "Effective date": {
+    "fr": "Date d’effet",
+    "rw": "Itariki bitangiriraho"
+  },
+  "Save movement": {
+    "fr": "Enregistrer le mouvement",
+    "rw": "Bika iyimurwa"
+  },
+  "Export complete school data": {
+    "fr": "Exporter toutes les données de l’école",
+    "rw": "Kuramo amakuru yose y’ikigo"
+  },
+  "Parent message templates": {
+    "fr": "Modèles de messages aux parents",
+    "rw": "Ingero z’ubutumwa bw’ababyeyi"
+  },
+  "Search students": {
+    "fr": "Rechercher des Élèves",
+    "rw": "Shakisha abanyeshuri"
+  },
+  "Search records": {
+    "fr": "Rechercher des dossiers",
+    "rw": "Shakisha inyandiko"
+  },
+  "Search student, code or class": {
+    "fr": "Rechercher un Élève, un code ou une classe",
+    "rw": "Shakisha umunyeshuri, kode cyangwa ishuri"
+  },
+  "All classes": {
+    "fr": "Toutes les classes",
+    "rw": "Amashuri yose"
+  },
+  "All students": {
+    "fr": "Tous les Élèves",
+    "rw": "Abanyeshuri bose"
+  },
+  "All": {
+    "fr": "Tous",
+    "rw": "Byose"
+  },
+  "From": {
+    "fr": "Du",
+    "rw": "Kuva"
+  },
+  "To": {
+    "fr": "Au",
+    "rw": "Kugeza"
+  },
+  "Preview": {
+    "fr": "Aperçu",
+    "rw": "Banza urebe"
+  },
+  "Download PDF": {
+    "fr": "Télécharger le PDF",
+    "rw": "Kuramo PDF"
+  },
+  "Download Excel": {
+    "fr": "Télécharger le fichier Excel",
+    "rw": "Kuramo Excel"
+  },
+  "Export PDF": {
+    "fr": "Exporter en PDF",
+    "rw": "Kuramo muri PDF"
+  },
+  "Export Excel": {
+    "fr": "Exporter en Excel",
+    "rw": "Kuramo muri Excel"
+  },
+  "No records found.": {
+    "fr": "Aucun dossier trouvé.",
+    "rw": "Nta nyandiko zabonetse."
+  },
+  "No records yet.": {
+    "fr": "Aucun dossier pour le moment.",
+    "rw": "Nta nyandiko ziraboneka."
+  },
+  "No results": {
+    "fr": "Aucun résultat",
+    "rw": "Nta byabonetse"
+  },
+  "Request failed.": {
+    "fr": "La demande a échoué.",
+    "rw": "Igikorwa nticyakunze."
+  },
+  "Sign in required.": {
+    "fr": "Connexion requise.",
+    "rw": "Banza winjire."
+  },
+  "School records changed. Refresh before saving.": {
+    "fr": "Les dossiers ont changé. Actualisez avant d’enregistrer.",
+    "rw": "Inyandiko zahindutse. Banza uvugurure mbere yo kubika."
+  },
+  "Archived academic records cannot be changed.": {
+    "fr": "Les dossiers scolaires archivés ne peuvent pas être modifiés.",
+    "rw": "Inyandiko z’amasomo zabitswe mu bihembwe byashize ntizihindurwa."
+  },
+  "Choose the current open term.": {
+    "fr": "Choisissez le trimestre ouvert.",
+    "rw": "Hitamo igihembwe kiri gukoreshwa."
+  },
+  "Loading…": {
+    "fr": "Chargement…",
+    "rw": "Birimo gufunguka?"
+  },
+  "(latest 30, before this scan)": {
+    "fr": "(30 derniers, avant ce scan)",
+    "rw": "(30 ziheruka, mbere y’iri sikana)"
+  },
+  "1. Set the new year · 2. Choose destinations · 3. Review": {
+    "fr": "1. Définir l’année · 2. Choisir les destinations · 3. Vérifier",
+    "rw": "1. Shyiraho umwaka · 2. Hitamo amashuri · 3. Suzuma"
+  },
+  "A discipline officer reviews this report before any marks are deducted.": {
+    "fr": "Un responsable examine ce signalement avant tout retrait de points.",
+    "rw": "Ushinzwe imyitwarire asuzuma iyi raporo mbere yo gukuraho amanota."
+  },
+  "A shared record. A clear next step.": {
+    "fr": "Un dossier partagé. Une suite claire.",
+    "rw": "Inyandiko dusangiye. Intambwe ikurikira irasobanutse."
+  },
+  "A shared reference for offenses and disciplinary responses.": {
+    "fr": "Un règlement commun pour les infractions et les sanctions.",
+    "rw": "Amategeko rusange ku makosa n’ibihano."
+  },
+  "ACADEMIC RECORDS": {
+    "fr": "DOSSIERS SCOLAIRES",
+    "rw": "INYANDIKO Z’AMASOMO"
+  },
+  "Academic marks · selected term": {
+    "fr": "Notes scolaires · trimestre choisi",
+    "rw": "Amanota y’amasomo · igihembwe cyatoranyijwe"
+  },
+  "Acknowledgments": {
+    "fr": "Accusés de réception",
+    "rw": "Ibyemezo"
+  },
+  "Activity log": {
+    "fr": "Journal d’activité",
+    "rw": "Urutonde rw’ibikorwa"
+  },
+  "Add Name, Code and Class headers in the first row.": {
+    "fr": "Ajoutez Nom, Code et Classe dans la première ligne.",
+    "rw": "Andika imitwe Name, Code na Class ku murongo wa mbere."
+  },
+  "Add an assessment, upload a class workbook or find a student’s full record.": {
+    "fr": "Ajoutez une évaluation, importez un classeur ou consultez un dossier complet.",
+    "rw": "Ongeramo isuzuma, shyiramo dosiye y’ishuri cyangwa urebe inyandiko z’umunyeshuri."
+  },
+  "All offenses": {
+    "fr": "Toutes les infractions",
+    "rw": "Amakosa yose"
+  },
+  "All staff": {
+    "fr": "Tout le personnel",
+    "rw": "Abakozi bose"
+  },
+  "All staff in your team": {
+    "fr": "Tout le personnel de votre équipe",
+    "rw": "Abakozi bose b’itsinda ryawe"
+  },
+  "Any status": {
+    "fr": "Tous les statuts",
+    "rw": "Uko bihagaze kose"
+  },
+  "Any students repeating a year?": {
+    "fr": "Des élèves redoublent-ils ?",
+    "rw": "Hari abanyeshuri basibira?"
+  },
+  "Apply dates": {
+    "fr": "Appliquer les dates",
+    "rw": "Koresha amatariki"
+  },
+  "Apply deduction to": {
+    "fr": "Appliquer le retrait à",
+    "rw": "Kuraho amanota kuri"
+  },
+  "At-risk students (below 50%)": {
+    "fr": "Élèves sous 50 %",
+    "rw": "Abanyeshuri bari munsi ya 50%"
+  },
+  "Camera QR scanning is unavailable in this browser. Enter the card code instead.": {
+    "fr": "Le scan QR n’est pas disponible. Saisissez le code de la carte.",
+    "rw": "Gusikana QR ntibishoboka muri iyi mushakisha. Andika kode y’ikarita."
+  },
+  "Case acknowledgment": {
+    "fr": "Accusé de réception du dossier",
+    "rw": "Kwemeza ko wabonye ikosa"
+  },
+  "Change the suggested deduction if the incident calls for a different amount.": {
+    "fr": "Adaptez le retrait suggéré selon les circonstances.",
+    "rw": "Hindura amanota akurwaho ukurikije uko ikosa ryagenze."
+  },
+  "Channel": {
+    "fr": "Canal",
+    "rw": "Uburyo"
+  },
+  "Choose Record incident to preview a deduction.": {
+    "fr": "Choisissez Consigner un incident pour prévisualiser le retrait.",
+    "rw": "Hitamo Andika ikosa kugira ngo ubanze urebe amanota akurwaho."
+  },
+  "Choose a class and enter marks within this term’s maximum.": {
+    "fr": "Choisissez une classe et des notes dans le maximum du trimestre.",
+    "rw": "Hitamo ishuri wandike amanota atarenze ay’igihembwe."
+  },
+  "Choose a subject, enter an offense and add incident notes.": {
+    "fr": "Choisissez la personne ou la classe, l’infraction et les notes.",
+    "rw": "Hitamo uwo bireba, andika ikosa n’ibisobanuro."
+  },
+  "Choose destination classes, mark repeaters and review. We preserve the old term for you.": {
+    "fr": "Choisissez les destinations et les redoublants puis vérifiez. Le trimestre précédent est conservé.",
+    "rw": "Hitamo amashuri bajyamo n’abasibira, hanyuma usuzume. Igihembwe cyashize kirabikwa."
+  },
+  "Choose students, or leave the selection empty and pick a source class. For year-end moves, archive the previous term by creating the new term first.": {
+    "fr": "Choisissez des élèves ou une classe d’origine. En fin d’année, créez d’abord le nouveau trimestre.",
+    "rw": "Hitamo abanyeshuri cyangwa ishuri bavuyemo. Mu kwimuka kw’umwaka, banza ufungure igihembwe gishya."
+  },
+  "Class already exists.": {
+    "fr": "Cette classe existe déjà.",
+    "rw": "Iri shuri risanzwe rihari."
+  },
+  "Class marks": {
+    "fr": "Points de la classe",
+    "rw": "Amanota y’ishuri"
+  },
+  "Class summary": {
+    "fr": "Résumé de la classe",
+    "rw": "Incamake y’ishuri"
+  },
+  "Classes, staff assignments and opening marks.": {
+    "fr": "Classes, encadrement et points initiaux.",
+    "rw": "Amashuri, abakozi bayashinzwe n’amanota yo gutangira."
+  },
+  "Close without deduction": {
+    "fr": "Clore sans retrait de points",
+    "rw": "Funga udakuyeho amanota"
+  },
+  "Comments are visible to the Headmaster, Head of Discipline, patrons, matrons and family accounts linked to that student. Teachers and the Dean of Studies cannot view them.": {
+    "fr": "Les commentaires sont visibles à la direction, aux responsables de discipline et aux familles liées à l’élève. Les enseignants et le directeur des études n’y ont pas accès.",
+    "rw": "Ibitekerezo bibonwa n’umuyobozi, ushinzwe imyitwarire, abapaturo, abamataro n’imiryango ihujwe n’umunyeshuri. Abarimu n’ushinzwe amasomo ntibabibona."
+  },
+  "Conduct & incident history": {
+    "fr": "Historique de conduite et d’incidents",
+    "rw": "Amateka y’imyitwarire n’amakosa"
+  },
+  "Conduct scores": {
+    "fr": "Points de conduite",
+    "rw": "Amanota y’imyitwarire"
+  },
+  "Contact": {
+    "fr": "Contact",
+    "rw": "Aho kubariza"
+  },
+  "Contacts": {
+    "fr": "Contacts",
+    "rw": "Aho kubariza"
+  },
+  "Create the destination in Classes first.": {
+    "fr": "Créez d’abord la classe de destination.",
+    "rw": "Banza ufungure ishuri ajyamo mu Mashuri."
+  },
+  "Create this class in Classes first.": {
+    "fr": "Créez d’abord cette classe.",
+    "rw": "Banza ufungure iri shuri mu Mashuri."
+  },
+  "Creating a term archives the current open term and snapshots its roster. New term marks start at the configured maximum.": {
+    "fr": "La création archive le trimestre actuel et son effectif. Les nouveaux points commencent au maximum choisi.",
+    "rw": "Gufungura igihembwe bibika icyariho n’abanyeshuri bacyo. Amanota mashya atangirira ku ntarengwa yagenwe."
+  },
+  "Custom offense": {
+    "fr": "Autre infraction",
+    "rw": "Ikosa ryihariye"
+  },
+  "Date / term": {
+    "fr": "Date / trimestre",
+    "rw": "Itariki / igihembwe"
+  },
+  "Dates": {
+    "fr": "Dates",
+    "rw": "Amatariki"
+  },
+  "Decision": {
+    "fr": "Décision",
+    "rw": "Icyemezo"
+  },
+  "Deduction exceeds the remaining shared class marks.": {
+    "fr": "Le retrait dépasse les points restants de la classe.",
+    "rw": "Amanota akurwaho arenze ayo ishuri risigaranye."
+  },
+  "Deduction exceeds the student’s remaining marks.": {
+    "fr": "Le retrait dépasse les points restants de l’élève.",
+    "rw": "Amanota akurwaho arenze ayo umunyeshuri asigaranye."
+  },
+  "Discipline codebook": {
+    "fr": "Règlement de discipline",
+    "rw": "Amategeko y’imyitwarire"
+  },
+  "Discipline overview": {
+    "fr": "Vue d’ensemble de la discipline",
+    "rw": "Incamake y’imyitwarire"
+  },
+  "End date": {
+    "fr": "Date de fin",
+    "rw": "Itariki yo kurangira"
+  },
+  "Enrollment history": {
+    "fr": "Historique des inscriptions",
+    "rw": "Amateka y’iyandikisha"
+  },
+  "Enter a positive deduction or leave it blank.": {
+    "fr": "Saisissez un retrait positif ou laissez vide.",
+    "rw": "Andika amanota akurwaho aruta zeru cyangwa uhasige ubusa."
+  },
+  "Enter a term name, academic year and positive maximum.": {
+    "fr": "Saisissez le trimestre, l’année et un maximum positif.",
+    "rw": "Andika igihembwe, umwaka n’amanota ntarengwa aruta zeru."
+  },
+  "Enter an offense name.": {
+    "fr": "Saisissez le nom de l’infraction.",
+    "rw": "Andika izina ry’ikosa."
+  },
+  "Enter both message templates.": {
+    "fr": "Complétez les deux modèles de message.",
+    "rw": "Andika ingero z’ubutumwa zombi."
+  },
+  "Enter the class baseline before deductions recorded in this term.": {
+    "fr": "Saisissez les points initiaux avant les retraits du trimestre.",
+    "rw": "Andika amanota ishuri ritangiriraho mbere yo gukuramo ay’amakosa."
+  },
+  "Excel workbook": {
+    "fr": "Classeur Excel",
+    "rw": "Dosiye ya Excel"
+  },
+  "Family conversations": {
+    "fr": "Conversations des familles",
+    "rw": "Ibiganiro by’imiryango"
+  },
+  "From date": {
+    "fr": "Date de début",
+    "rw": "Kuva ku itariki"
+  },
+  "Full term workbook": {
+    "fr": "Classeur complet du trimestre",
+    "rw": "Dosiye y’igihembwe cyose"
+  },
+  "Generated at": {
+    "fr": "Généré le",
+    "rw": "Yakozwe ku"
+  },
+  "Generated by": {
+    "fr": "Généré par",
+    "rw": "Yakozwe na"
+  },
+  "Generated on": {
+    "fr": "Généré le",
+    "rw": "Yakozwe ku"
+  },
+  "Guidance / circumstances": {
+    "fr": "Conseils / circonstances",
+    "rw": "Inama / uko byagenze"
+  },
+  "Guidance meeting": {
+    "fr": "Entretien d’accompagnement",
+    "rw": "Ikiganiro cyo kugirwa inama"
+  },
+  "Headmaster → Head of discipline → Patrons and matrons. All four roles can record deductions.": {
+    "fr": "Directeur → Responsable de discipline → Encadreurs et encadreuses. Ces quatre rôles peuvent consigner les retraits.",
+    "rw": "Umuyobozi → Ushinzwe imyitwarire → Abapaturo n’abamataro. Abo bose bashobora kwandika amanota akurwaho."
+  },
+  "Import students from Excel": {
+    "fr": "Importer des élèves depuis Excel",
+    "rw": "Injiza abanyeshuri muri Excel"
+  },
+  "Imyitwarire discipline report": {
+    "fr": "Rapport de discipline Imyitwarire",
+    "rw": "Raporo y’imyitwarire"
+  },
+  "Incident breakdown": {
+    "fr": "Répartition des incidents",
+    "rw": "Ibyiciro by’amakosa"
+  },
+  "Incident notes": {
+    "fr": "Notes sur l’incident",
+    "rw": "Ibisobanuro by’ikosa"
+  },
+  "Incident register": {
+    "fr": "Registre des incidents",
+    "rw": "Igitabo cy’amakosa"
+  },
+  "Incidents & disciplinary responses": {
+    "fr": "Incidents et mesures disciplinaires",
+    "rw": "Amakosa n’ibyakozwe"
+  },
+  "Incidents this term": {
+    "fr": "Incidents ce trimestre",
+    "rw": "Amakosa muri iki gihembwe"
+  },
+  "Keep every student’s progress in view.": {
+    "fr": "Suivez les progrès de chaque élève.",
+    "rw": "Kurikirana iterambere rya buri munyeshuri."
+  },
+  "Linked students · Parent / family accounts": {
+    "fr": "Élèves liés · comptes famille",
+    "rw": "Abanyeshuri bahujwe · konti z’imiryango"
+  },
+  "Load reports": {
+    "fr": "Charger les rapports",
+    "rw": "Fungura raporo"
+  },
+  "Location": {
+    "fr": "Localisation",
+    "rw": "Aho biherereye"
+  },
+  "Management actions": {
+    "fr": "Décisions de la direction",
+    "rw": "Ibyemezo by’ubuyobozi"
+  },
+  "Management decision and reason": {
+    "fr": "Décision et motif de la direction",
+    "rw": "Icyemezo cy’ubuyobozi n’impamvu"
+  },
+  "Management review is recommended. A suspension requires an explicit management decision.": {
+    "fr": "Un examen par la direction est recommandé. Une exclusion exige une décision explicite.",
+    "rw": "Ubuyobozi busabwe kubisuzuma. Guhagarika umunyeshuri bisaba icyemezo cy’ubuyobozi."
+  },
+  "Management role required to export the school backup.": {
+    "fr": "Seule la direction peut exporter la sauvegarde.",
+    "rw": "Ubuyobozi ni bwo bwonyine bushobora gukuramo amakuru yose."
+  },
+  "Management role required.": {
+    "fr": "Rôle de direction requis.",
+    "rw": "Bisaba ubuyobozi."
+  },
+  "Mark signed": {
+    "fr": "Marquer comme signé",
+    "rw": "Emeza ko byasinywe"
+  },
+  "Marks (used only when recording)": {
+    "fr": "Points (si l’incident est consigné)",
+    "rw": "Amanota (akoreshwa iyo ikosa ryanditswe)"
+  },
+  "Marks to deduct": {
+    "fr": "Points à retirer",
+    "rw": "Amanota akurwaho"
+  },
+  "Maximum marks this officer can deduct or acknowledge (blank = no additional cap)": {
+    "fr": "Retrait ou validation maximal par cet agent (vide = sans plafond supplémentaire)",
+    "rw": "Amanota menshi uyu mukozi yakuraho cyangwa yemeza (ubusa = nta yindi ntarengwa)"
+  },
+  "Message templates": {
+    "fr": "Modèles de messages",
+    "rw": "Ingero z’ubutumwa"
+  },
+  "More from your school": {
+    "fr": "Autres services de l’école",
+    "rw": "Ibindi by’ikigo"
+  },
+  "Movement date": {
+    "fr": "Date du mouvement",
+    "rw": "Itariki y’iyimurwa"
+  },
+  "My incident reports": {
+    "fr": "Mes signalements d’incidents",
+    "rw": "Raporo z’amakosa natanze"
+  },
+  "Name, code and class are required.": {
+    "fr": "Nom, code et classe obligatoires.",
+    "rw": "Amazina, kode n’ishuri birakenewe."
+  },
+  "Needs support at or below remaining %": {
+    "fr": "Accompagnement si le pourcentage restant est inférieur ou égal à",
+    "rw": "Ubufasha iyo ijanisha risigaye ringana cyangwa riri munsi ya"
+  },
+  "New academic year": {
+    "fr": "Nouvelle année scolaire",
+    "rw": "Umwaka mushya w’amashuri"
+  },
+  "New classes:": {
+    "fr": "Nouvelles classes :",
+    "rw": "Amashuri mashya:"
+  },
+  "New term maximum": {
+    "fr": "Maximum du nouveau trimestre",
+    "rw": "Amanota ntarengwa y’igihembwe gishya"
+  },
+  "No incidents are available to comment on.": {
+    "fr": "Aucun incident à commenter.",
+    "rw": "Nta kosa rihari watangaho igitekerezo."
+  },
+  "No incidents this term.": {
+    "fr": "Aucun incident ce trimestre.",
+    "rw": "Nta makosa muri iki gihembwe."
+  },
+  "No incidents to comment on.": {
+    "fr": "Aucun incident à commenter.",
+    "rw": "Nta kosa ryo gutangaho igitekerezo."
+  },
+  "No linked students": {
+    "fr": "Aucun élève lié",
+    "rw": "Nta banyeshuri bahujwe"
+  },
+  "Offense analysis": {
+    "fr": "Analyse des infractions",
+    "rw": "Isesengura ry’amakosa"
+  },
+  "Offense defaults": {
+    "fr": "Valeurs par défaut des infractions",
+    "rw": "Ibigenderwaho ku makosa"
+  },
+  "PDF report": {
+    "fr": "Rapport PDF",
+    "rw": "Raporo ya PDF"
+  },
+  "Parent notices": {
+    "fr": "Messages aux parents",
+    "rw": "Ubutumwa bw’ababyeyi"
+  },
+  "Parent phone must contain 8–15 digits and may start with +.": {
+    "fr": "Le téléphone doit contenir de 8 à 15 chiffres et peut commencer par +.",
+    "rw": "Telefoni y’umubyeyi igomba kugira imibare 8 kugeza kuri 15 kandi ishobora gutangirwa na +."
+  },
+  "Past incidents · all terms": {
+    "fr": "Incidents passés · tous les trimestres",
+    "rw": "Amakosa yabanje · ibihembwe byose"
+  },
+  "Prepare a report": {
+    "fr": "Préparer un rapport",
+    "rw": "Tegura raporo"
+  },
+  "Prepared for": {
+    "fr": "Préparé pour",
+    "rw": "Yateguriwe"
+  },
+  "Preview deduction": {
+    "fr": "Prévisualiser le retrait",
+    "rw": "Banza urebe amanota akurwaho"
+  },
+  "Preview only. Select Save review to record the incident.": {
+    "fr": "Aperçu uniquement. Enregistrez l’examen pour consigner l’incident.",
+    "rw": "Ni ukureba gusa. Bika isuzuma kugira ngo ikosa ryandikwe."
+  },
+  "Previous scans": {
+    "fr": "Scans précédents",
+    "rw": "Isikana ryabanje"
+  },
+  "Priority / suspension review at or below remaining %": {
+    "fr": "Examen prioritaire / exclusion si le pourcentage restant est inférieur ou égal à",
+    "rw": "Isuzuma ryihutirwa / guhagarikwa iyo ijanisha risigaye ringana cyangwa riri munsi ya"
+  },
+  "Promote a whole year in one go.": {
+    "fr": "Passez toute une année en une opération.",
+    "rw": "Imurira abanyeshuri bose icyarimwe."
+  },
+  "Punishment / disciplinary response": {
+    "fr": "Sanction / mesure disciplinaire",
+    "rw": "Igihano / igikorwa cy’imyitwarire"
+  },
+  "READY FOR THE NEXT YEAR?": {
+    "fr": "PRÊT POUR L’ANNÉE SUIVANTE ?",
+    "rw": "MWITEGUYE UMWAKA UKURIKIRA?"
+  },
+  "Recent incidents": {
+    "fr": "Incidents récents",
+    "rw": "Amakosa aheruka"
+  },
+  "Recent submissions": {
+    "fr": "Signalements récents",
+    "rw": "Raporo ziheruka"
+  },
+  "Record incident and deduct marks": {
+    "fr": "Consigner l’incident et retirer les points",
+    "rw": "Andika ikosa ukureho amanota"
+  },
+  "Record management action": {
+    "fr": "Consigner une décision de la direction",
+    "rw": "Andika icyemezo cy’ubuyobozi"
+  },
+  "Record only an action approved through your school’s disciplinary process. This does not automatically send a parent message.": {
+    "fr": "Consignez uniquement une mesure approuvée par votre école. Aucun message n’est envoyé automatiquement.",
+    "rw": "Andika gusa igikorwa cyemejwe n’ikigo. Ibi ntibyohereza ubutumwa ku mubyeyi byikora."
+  },
+  "Recorded by": {
+    "fr": "Consigné par",
+    "rw": "Byanditswe na"
+  },
+  "Registered offenses": {
+    "fr": "Infractions enregistrées",
+    "rw": "Amakosa yanditswe"
+  },
+  "Repeat incidents by student": {
+    "fr": "Récidives par élève",
+    "rw": "Amakosa asubirwamo kuri buri munyeshuri"
+  },
+  "Repeated incident count for support": {
+    "fr": "Nombre de récidives déclenchant l’accompagnement",
+    "rw": "Umubare w’amakosa asubirwamo usaba ubufasha"
+  },
+  "Report an observed incident to the discipline office. Parent conversations and private conduct records are restricted.": {
+    "fr": "Signalez un incident observé. Les conversations familiales et les dossiers privés sont restreints.",
+    "rw": "Tanga raporo y’ikosa wabonye. Ibiganiro by’ababyeyi n’inyandiko bwite birarinzwe."
+  },
+  "Report tracker": {
+    "fr": "Suivi des signalements",
+    "rw": "Gukurikirana raporo"
+  },
+  "Report type": {
+    "fr": "Type de rapport",
+    "rw": "Ubwoko bwa raporo"
+  },
+  "Reports & downloads": {
+    "fr": "Rapports et téléchargements",
+    "rw": "Raporo no gukuramo dosiye"
+  },
+  "Reports and term exports": {
+    "fr": "Rapports et exports du trimestre",
+    "rw": "Raporo n’amakuru y’igihembwe"
+  },
+  "Required columns: Code, Subject, Assessment, Score, Maximum.": {
+    "fr": "Colonnes obligatoires : Code, Subject, Assessment, Score, Maximum.",
+    "rw": "Inkingi zikenewe: Code, Subject, Assessment, Score, Maximum."
+  },
+  "Response to the family (optional)": {
+    "fr": "Réponse à la famille (facultatif)",
+    "rw": "Igisubizo ku muryango (si ngombwa)"
+  },
+  "Review / decision note": {
+    "fr": "Note d’examen / de décision",
+    "rw": "Icyitonderwa cy’isuzuma / icyemezo"
+  },
+  "Review a workbook first.": {
+    "fr": "Vérifiez d’abord un classeur.",
+    "rw": "Banza usuzume dosiye."
+  },
+  "Review import": {
+    "fr": "Vérifier l’importation",
+    "rw": "Suzuma ibigiye kwinjizwa"
+  },
+  "Review promotion": {
+    "fr": "Vérifier le passage de classe",
+    "rw": "Suzuma iyimuka"
+  },
+  "Review promotion first.": {
+    "fr": "Vérifiez d’abord le passage de classe.",
+    "rw": "Banza usuzume iyimuka."
+  },
+  "Review student import": {
+    "fr": "Vérifier l’importation des élèves",
+    "rw": "Suzuma iyinjizwa ry’abanyeshuri"
+  },
+  "Review student registration": {
+    "fr": "Vérifier les inscriptions",
+    "rw": "Suzuma iyandikisha ry’abanyeshuri"
+  },
+  "Review the workbook again before importing.": {
+    "fr": "Vérifiez à nouveau le classeur avant l’importation.",
+    "rw": "Ongera usuzume dosiye mbere yo kuyinjiza."
+  },
+  "Review the workbook first.": {
+    "fr": "Vérifiez d’abord le classeur.",
+    "rw": "Banza usuzume dosiye."
+  },
+  "SCHOOL RULES": {
+    "fr": "RÈGLEMENT SCOLAIRE",
+    "rw": "AMATEGEKO Y’IKIGO"
+  },
+  "STUDENT SUPPORT": {
+    "fr": "ACCOMPAGNEMENT DES ÉLÈVES",
+    "rw": "UBUFASHA KU BANYESHURI"
+  },
+  "Saved defaults guide staff. The deduction can still be adjusted when recording an incident.": {
+    "fr": "Les valeurs enregistrées guident le personnel. Le retrait reste ajustable.",
+    "rw": "Ibigenderwaho byabitswe biyobora abakozi. Amanota akurwaho ashobora guhindurwa."
+  },
+  "Saving archives the current term and starts the new term. Review every destination before continuing.": {
+    "fr": "L’enregistrement archive le trimestre actuel et ouvre le nouveau. Vérifiez les destinations.",
+    "rw": "Kubika bibika igihembwe kiriho bigafungura igishya. Suzuma amashuri bajyamo mbere yo gukomeza."
+  },
+  "Scan a card or enter the student code to review their past incidents across all terms and current marks before recording a new incident.": {
+    "fr": "Scannez la carte ou saisissez le code pour consulter l’historique et les points avant un nouvel incident.",
+    "rw": "Sikana ikarita cyangwa wandike kode urebe amakosa yabanje n’amanota mbere yo kwandika ikosa rishya."
+  },
+  "School average": {
+    "fr": "Moyenne de l’école",
+    "rw": "Impuzandengo y’ikigo"
+  },
+  "School codebook": {
+    "fr": "Règlement de l’école",
+    "rw": "Amategeko y’ikigo"
+  },
+  "School discipline codebook": {
+    "fr": "Règlement de discipline de l’école",
+    "rw": "Amategeko y’imyitwarire y’ikigo"
+  },
+  "School settings": {
+    "fr": "Paramètres de l’école",
+    "rw": "Igenamiterere ry’ikigo"
+  },
+  "Search name / code": {
+    "fr": "Rechercher un nom / code",
+    "rw": "Shakisha izina / kode"
+  },
+  "Select exceptions": {
+    "fr": "Choisir les exceptions",
+    "rw": "Hitamo abihariye"
+  },
+  "Select students or a source class and enter the destination.": {
+    "fr": "Choisissez des élèves ou une classe d’origine et indiquez la destination.",
+    "rw": "Hitamo abanyeshuri cyangwa ishuri bavuyemo, wandike iryo bajyamo."
+  },
+  "Select the current open term to make this change.": {
+    "fr": "Choisissez le trimestre ouvert pour cette modification.",
+    "rw": "Hitamo igihembwe kiri gukoreshwa kugira ngo uhindure ibi."
+  },
+  "Select the students this parent or family member may view. Links only apply to accounts with the Parent role.": {
+    "fr": "Choisissez les élèves accessibles à ce parent. Les liens s’appliquent aux comptes Parent.",
+    "rw": "Hitamo abanyeshuri uyu mubyeyi yemerewe kureba. Bireba konti zifite inshingano y’Umubyeyi."
+  },
+  "Select the students to move. Their recorded incidents and academic results are retained. Conduct balances use the destination class baseline.": {
+    "fr": "Choisissez les élèves à transférer. Leur historique est conservé. Le solde utilise les points initiaux de la classe de destination.",
+    "rw": "Hitamo abanyeshuri bimurwa. Amakosa n’amanota yabo birabikwa. Imyitwarire ibarwa hashingiwe ku manota y’ishuri bajyamo."
+  },
+  "Showing the first 30 rows.": {
+    "fr": "Affichage des 30 premières lignes.",
+    "rw": "Herekanwa imirongo 30 ya mbere."
+  },
+  "Showing the first 30 students.": {
+    "fr": "Affichage des 30 premiers élèves.",
+    "rw": "Herekanwa abanyeshuri 30 ba mbere."
+  },
+  "Staff & performance": {
+    "fr": "Personnel et activité",
+    "rw": "Abakozi n’ibikorwa"
+  },
+  "Staff member": {
+    "fr": "Membre du personnel",
+    "rw": "Umukozi"
+  },
+  "Staff performance": {
+    "fr": "Activité du personnel",
+    "rw": "Ibikorwa by’abakozi"
+  },
+  "Staff performance report for": {
+    "fr": "Rapport d’activité du personnel pour",
+    "rw": "Raporo y’ibikorwa by’abakozi ya"
+  },
+  "Start date": {
+    "fr": "Date de début",
+    "rw": "Itariki yo gutangira"
+  },
+  "Start date must come before end date.": {
+    "fr": "La date de début doit précéder la date de fin.",
+    "rw": "Itariki yo gutangira igomba kubanziriza iyo kurangira."
+  },
+  "Starting term": {
+    "fr": "Trimestre de départ",
+    "rw": "Igihembwe cyo gutangira"
+  },
+  "Student / family": {
+    "fr": "Élève / famille",
+    "rw": "Umunyeshuri / umuryango"
+  },
+  "Student code / SDMS ID": {
+    "fr": "Code élève / identifiant SDMS",
+    "rw": "Kode y’umunyeshuri / SDMS ID"
+  },
+  "Student directory": {
+    "fr": "Répertoire des élèves",
+    "rw": "Urutonde rw’abanyeshuri"
+  },
+  "Student name": {
+    "fr": "Nom de l’élève",
+    "rw": "Izina ry’umunyeshuri"
+  },
+  "Student not found.": {
+    "fr": "Élève introuvable.",
+    "rw": "Umunyeshuri ntiyabonetse."
+  },
+  "Student scores / bulletin": {
+    "fr": "Notes des élèves / bulletin",
+    "rw": "Amanota y’abanyeshuri / indangamanota"
+  },
+  "Students (optional)": {
+    "fr": "Élèves (facultatif)",
+    "rw": "Abanyeshuri (si ngombwa)"
+  },
+  "Suggested deductions can be adjusted for the circumstances. “Other” covers incidents that need an individual decision.": {
+    "fr": "Les retraits suggérés sont ajustables. « Autre » permet une décision au cas par cas.",
+    "rw": "Amanota ateganyijwe ashobora guhindurwa. “Ikindi” gikoreshwa ku makosa asaba icyemezo cyihariye."
+  },
+  "Suggested marks (blank means case-by-case)": {
+    "fr": "Points suggérés (vide : au cas par cas)",
+    "rw": "Amanota ateganyijwe (ubusa: hakurikijwe uko byagenze)"
+  },
+  "Suggested next classes are filled in. Missing classes will be created automatically. Keep a destination unchanged to leave that class in place.": {
+    "fr": "Les destinations sont préremplies. Les classes manquantes seront créées. Conservez la destination pour garder une classe en place.",
+    "rw": "Amashuri bajyamo arateganyijwe. Atariho azafungurwa. Reka iryo bajyamo ridahindutse niba batimuka."
+  },
+  "System-generated": {
+    "fr": "Généré par le système",
+    "rw": "Byakozwe na sisitemu"
+  },
+  "System-generated by Imyitwarire": {
+    "fr": "Généré par Imyitwarire",
+    "rw": "Byakozwe na Imyitwarire"
+  },
+  "Teacher reports and family comments that need follow-up.": {
+    "fr": "Signalements et commentaires nécessitant un suivi.",
+    "rw": "Raporo z’abarimu n’ibitekerezo by’imiryango bikeneye gukurikiranwa."
+  },
+  "Team Excel": {
+    "fr": "Excel de l’équipe",
+    "rw": "Excel y’itsinda"
+  },
+  "Team activity": {
+    "fr": "Activité de l’équipe",
+    "rw": "Ibikorwa by’itsinda"
+  },
+  "Term": {
+    "fr": "Trimestre",
+    "rw": "Igihembwe"
+  },
+  "Term configuration": {
+    "fr": "Configuration du trimestre",
+    "rw": "Igenamiterere ry’igihembwe"
+  },
+  "Term setup, year-end promotions and conduct policy remain with school management.": {
+    "fr": "La direction gère les trimestres, les passages de classe et la politique de conduite.",
+    "rw": "Ubuyobozi bugena ibihembwe, iyimuka ry’umwaka n’amategeko y’imyitwarire."
+  },
+  "That student code is already registered.": {
+    "fr": "Ce code élève est déjà inscrit.",
+    "rw": "Iyi kode y’umunyeshuri isanzwe yanditswe."
+  },
+  "That term already exists.": {
+    "fr": "Ce trimestre existe déjà.",
+    "rw": "Iki gihembwe gisanzwe kiriho."
+  },
+  "The assessment can be re-entered if needed.": {
+    "fr": "L’évaluation peut être saisie à nouveau.",
+    "rw": "Isuzuma rishobora kongera kwandikwa bibaye ngombwa."
+  },
+  "The current term will be archived with its original roster and scores. New term scores start fresh.": {
+    "fr": "Le trimestre actuel est archivé avec ses élèves et points. Le nouveau commence sans retraits.",
+    "rw": "Igihembwe kiriho kibikwa n’abanyeshuri n’amanota byacyo. Igishya gitangira nta manota yakuweho."
+  },
+  "The maximum must cover existing class marks and recorded deductions.": {
+    "fr": "Le maximum doit couvrir les points et retraits existants.",
+    "rw": "Amanota ntarengwa agomba kubarirwamo ay’amashuri n’ayakuweho asanzwe."
+  },
+  "This action requires a school management role.": {
+    "fr": "Cette action nécessite un rôle de direction.",
+    "rw": "Iki gikorwa gisaba ubuyobozi bw’ikigo."
+  },
+  "This action requires the Headmaster or Head of discipline.": {
+    "fr": "Cette action nécessite le directeur ou le responsable de discipline.",
+    "rw": "Iki gikorwa gisaba umuyobozi cyangwa ushinzwe imyitwarire."
+  },
+  "This change requires a school management role.": {
+    "fr": "Cette modification nécessite un rôle de direction.",
+    "rw": "Iyi mpinduka isaba ubuyobozi bw’ikigo."
+  },
+  "This closes your report before discipline review. No marks will be deducted by this action. The report remains in your history.": {
+    "fr": "Cela clôt votre signalement avant examen, sans retrait de points. Il reste dans l’historique.",
+    "rw": "Ibi bifunga raporo mbere y’isuzuma nta manota akuweho. Iguma mu mateka yawe."
+  },
+  "This offense already exists. Use Edit in the codebook.": {
+    "fr": "Cette infraction existe déjà. Modifiez-la dans le règlement.",
+    "rw": "Iri kosa risanzwe rihari. Koresha Hindura mu Mategeko."
+  },
+  "To date": {
+    "fr": "Date de fin",
+    "rw": "Kugeza ku itariki"
+  },
+  "Transfers, repeats and promotions": {
+    "fr": "Transferts, redoublements et passages de classe",
+    "rw": "Kwimurwa, gusibira no kwimuka"
+  },
+  "Use the first worksheet with Name, Code, Class and Parent phone columns. Classes must already exist. A preview checks every row before registering students.": {
+    "fr": "Utilisez la première feuille avec Name, Code, Class et Parent phone. Créez les classes avant l’importation. Chaque ligne est vérifiée.",
+    "rw": "Koresha urupapuro rwa mbere rufite Name, Code, Class na Parent phone. Amashuri agomba kuba asanzwe ariho. Buri murongo urasuzumwa."
+  },
+  "Use the first worksheet. Required columns are Name, Code and Class. Store Parent phone as text to retain the + or leading zeros.": {
+    "fr": "Utilisez la première feuille avec Name, Code et Class. Conservez Parent phone comme texte pour garder + et les zéros.",
+    "rw": "Koresha urupapuro rwa mbere rufite Name, Code na Class. Bika Parent phone nk’inyandiko kugira ngo + na zeru zibanza bitavaho."
+  },
+  "Viewing student": {
+    "fr": "Élève affiché",
+    "rw": "Umunyeshuri ureba"
+  },
+  "When": {
+    "fr": "Quand",
+    "rw": "Igihe"
+  },
+  "Where should each class go?": {
+    "fr": "Où doit aller chaque classe ?",
+    "rw": "Buri shuri rijya he?"
+  },
+  "Whole class": {
+    "fr": "Classe entière",
+    "rw": "Ishuri ryose"
+  },
+  "Workbook must contain Name, Code and Class columns; Parent phone is optional.": {
+    "fr": "Le classeur doit contenir Name, Code et Class ; Parent phone est facultatif.",
+    "rw": "Dosiye igomba kugira Name, Code na Class; Parent phone si ngombwa."
+  },
+  "Write a comment": {
+    "fr": "Écrire un commentaire",
+    "rw": "Andika igitekerezo"
+  },
+  "YOUR TEAM": {
+    "fr": "VOTRE ÉQUIPE",
+    "rw": "ITSINDA RYAWE"
+  },
+  "Your authorized deduction limit applies. Reports in archived terms can be closed without deduction.": {
+    "fr": "Votre plafond autorisé s’applique. Les signalements archivés peuvent être clos sans retrait.",
+    "rw": "Amanota wemerewe gukuraho arubahirizwa. Raporo z’ibihembwe byashize zishobora gufungwa nta gukuraho amanota."
+  },
+  "Your comment": {
+    "fr": "Votre commentaire",
+    "rw": "Igitekerezo cyawe"
+  },
+  "Your comment is shared with discipline staff. It does not change marks or acknowledgment status.": {
+    "fr": "Votre commentaire est partagé avec l’équipe de discipline. Il ne modifie ni les points ni l’accusé de réception.",
+    "rw": "Igitekerezo cyawe gisangizwa abashinzwe imyitwarire. Ntigihindura amanota cyangwa ibyemezo."
+  },
+  "Your reports go directly to the discipline office. Track the review status and decision note in My reports.": {
+    "fr": "Vos signalements vont au bureau de discipline. Suivez leur statut dans Mes signalements.",
+    "rw": "Raporo zawe zijya mu biro by’imyitwarire. Kurikirana uko zisuzumwa muri Raporo zanjye."
+  },
+  "Your response is visible to family accounts linked to this student. Reviewing a comment does not change marks.": {
+    "fr": "Votre réponse est visible aux familles liées à cet élève. L’examen ne modifie pas les points.",
+    "rw": "Igisubizo cyawe kibonwa n’imiryango ihujwe n’uyu munyeshuri. Gusuzuma igitekerezo ntibihindura amanota."
+  },
+  "Inbox": {
+    "fr": "Boîte de réception",
+    "rw": "Ubutumwa"
+  },
+  "Main navigation": {
+    "fr": "Navigation principale",
+    "rw": "Ibice by’ingenzi"
+  },
+  "Academic period": {
+    "fr": "Période scolaire",
+    "rw": "Igihe cy’amashuri"
+  },
+  "Academic year and term": {
+    "fr": "Année scolaire et trimestre",
+    "rw": "Umwaka n’igihembwe"
+  },
+  "Review": {
+    "fr": "Examiner",
+    "rw": "Suzuma"
+  },
+  "Save review": {
+    "fr": "Enregistrer l’examen",
+    "rw": "Bika isuzuma"
+  },
+  "Send comment": {
+    "fr": "Envoyer le commentaire",
+    "rw": "Ohereza igitekerezo"
+  },
+  "Send": {
+    "fr": "Envoyer",
+    "rw": "Ohereza"
+  },
+  "Filter": {
+    "fr": "Filtrer",
+    "rw": "Shungura"
+  },
+  "Download": {
+    "fr": "Télécharger",
+    "rw": "Kuramo"
+  },
+  "Print": {
+    "fr": "Imprimer",
+    "rw": "Sohora ku rupapuro"
+  },
+  "Set up your school": {
+    "fr": "Configurer votre école",
+    "rw": "Tegura ikigo cyawe"
+  },
+  "Save your school details, then create classes, add staff and register students.": {
+    "fr": "Enregistrez votre école, puis créez les classes, le personnel et les élèves.",
+    "rw": "Bika amakuru y’ikigo, hanyuma ufungure amashuri, wongeremo abakozi n’abanyeshuri."
+  },
+  "Remove demo setup": {
+    "fr": "Retirer la configuration de démonstration",
+    "rw": "Kuraho amakuru y’igerageza"
+  },
+  "Update your own email in My account before retiring demo accounts.": {
+    "fr": "Modifiez votre e-mail dans Mon compte avant de retirer les comptes de démonstration.",
+    "rw": "Banza uhindure imeli yawe muri Konti yanjye mbere yo guhagarika konti z’igerageza."
+  },
+  "Demo accounts retired. School records preserved.": {
+    "fr": "Comptes de démonstration désactivés. Dossiers scolaires conservés.",
+    "rw": "Konti z’igerageza zahagaritswe. Inyandiko z’ikigo zabitswe."
+  },
+  "Sample records have been changed or have history. Automatic removal stopped to preserve school records.": {
+    "fr": "Les exemples ont été modifiés ou ont un historique. Le retrait automatique est interrompu pour préserver les dossiers.",
+    "rw": "Amakuru y’igerageza yarahinduwe cyangwa afite amateka. Kuyakuraho byahagaritswe kugira ngo inyandiko zibungabungwe."
+  },
+  "Upload an Excel report with Code and one column per subject, or use Code, Subject, Assessment, Score, Maximum. Review all results before saving.": {
+    "fr": "Importez un rapport Excel avec Code et une colonne par matière, ou Code, Subject, Assessment, Score, Maximum. Vérifiez avant d’enregistrer.",
+    "rw": "Shyiramo raporo ya Excel ifite Code n’inkingi ya buri somo, cyangwa Code, Subject, Assessment, Score, Maximum. Banza usuzume mbere yo kubika."
+  },
+  "Assessment for subject-column reports": {
+    "fr": "Évaluation pour les rapports par matière",
+    "rw": "Isuzuma rya raporo zifite inkingi z’amasomo"
+  },
+  "Maximum for subject-column reports": {
+    "fr": "Maximum pour les rapports par matière",
+    "rw": "Amanota ntarengwa ya raporo zifite inkingi z’amasomo"
+  },
+  "Subject-column reports use the same assessment and maximum for all subjects. Blank scores are skipped. Student codes must already be registered.": {
+    "fr": "Les rapports par matière partagent la même évaluation et le même maximum. Les notes vides sont ignorées. Les codes doivent être inscrits.",
+    "rw": "Raporo z’inkingi z’amasomo zikoresha isuzuma n’amanota ntarengwa bimwe. Ahari ubusa ntihabikwa. Kode zigomba kuba zaranditswe."
+  },
+  "For a subject-column report, enter an assessment name and maximum.": {
+    "fr": "Pour un rapport par matière, saisissez le nom de l’évaluation et le maximum.",
+    "rw": "Kuri raporo y’inkingi z’amasomo, andika izina ry’isuzuma n’amanota ntarengwa."
+  },
+  "The workbook must contain headers and at least one student row.": {
+    "fr": "Le classeur doit contenir des en-têtes et au moins un élève.",
+    "rw": "Dosiye igomba kugira imitwe y’inkingi n’umurongo nibura umwe w’umunyeshuri."
+  },
+  "Include a Code column containing registered student codes.": {
+    "fr": "Ajoutez une colonne Code avec les codes des élèves inscrits.",
+    "rw": "Ongeramo inkingi ya Code ifite kode z’abanyeshuri banditswe."
+  },
+  "Add at least one subject column.": {
+    "fr": "Ajoutez au moins une colonne de matière.",
+    "rw": "Ongeramo nibura inkingi imwe y’isomo."
+  },
+  "Import at most 2,000 assessment scores at a time.": {
+    "fr": "Importez au maximum 2 000 notes à la fois.",
+    "rw": "Injiza amanota atarenze 2.000 icyarimwe."
+  },
+  "Academic marks saved.": {
+    "fr": "Notes scolaires enregistrées.",
+    "rw": "Amanota y’amasomo yabitswe."
+  },
+  "Academic marks": {
+    "fr": "Notes scolaires",
+    "rw": "Amanota y’amasomo"
+  },
+  "Conduct balance": {
+    "fr": "Solde de conduite",
+    "rw": "Amanota y’imyitwarire asigaye"
+  },
+  "Conduct marks": {
+    "fr": "Points de conduite",
+    "rw": "Amanota y’imyitwarire"
+  },
+  "Student scores": {
+    "fr": "Notes des élèves",
+    "rw": "Amanota y’abanyeshuri"
+  },
+  "Student moves": {
+    "fr": "Mouvements des élèves",
+    "rw": "Iyimurwa ry’abanyeshuri"
+  },
+  "Student average": {
+    "fr": "Moyenne des élèves",
+    "rw": "Impuzandengo y’abanyeshuri"
+  },
+  "Shared marks": {
+    "fr": "Points communs",
+    "rw": "Amanota rusange"
+  },
+  "Shared balance": {
+    "fr": "Solde commun",
+    "rw": "Amanota rusange asigaye"
+  },
+  "Average marks": {
+    "fr": "Moyenne des points",
+    "rw": "Impuzandengo y’amanota"
+  },
+  "Officer": {
+    "fr": "Agent",
+    "rw": "Umukozi"
+  },
+  "Details": {
+    "fr": "Détails",
+    "rw": "Ibisobanuro"
+  },
+  "Discipline response": {
+    "fr": "Réponse de la discipline",
+    "rw": "Igisubizo cy’abashinzwe imyitwarire"
+  },
+  "Transfers": {
+    "fr": "Transferts",
+    "rw": "Iyimurwa"
+  },
+  "Type": {
+    "fr": "Type",
+    "rw": "Ubwoko"
+  },
+  "Message": {
+    "fr": "Message",
+    "rw": "Ubutumwa"
+  },
+  "Family member": {
+    "fr": "Membre de la famille",
+    "rw": "Uwo mu muryango"
+  },
+  "Comment": {
+    "fr": "Commentaire",
+    "rw": "Igitekerezo"
+  },
+  "Staff response": {
+    "fr": "Réponse du personnel",
+    "rw": "Igisubizo cy’umukozi"
+  },
+  "Report details": {
+    "fr": "Détails du rapport",
+    "rw": "Ibisobanuro bya raporo"
+  },
+  "Report": {
+    "fr": "Rapport",
+    "rw": "Raporo"
+  },
+  "Any": {
+    "fr": "Tous",
+    "rw": "Ibyo ari byo byose"
+  },
+  "All permitted": {
+    "fr": "Tous les éléments autorisés",
+    "rw": "Ibyemewe byose"
+  },
+  "Academic period · Archived": {
+    "fr": "Période scolaire · Archivée",
+    "rw": "Igihe cy’amashuri · Cyabitswe"
+  },
+  "Archived": {
+    "fr": "Archivé",
+    "rw": "Cyabitswe"
+  },
+  "All my children": {
+    "fr": "Tous mes enfants",
+    "rw": "Abana banjye bose"
+  },
+  "Select linked student": {
+    "fr": "Choisir un élève lié",
+    "rw": "Hitamo umunyeshuri uhujwe"
+  },
+  "Conduct marks out of {n}": {
+    "fr": "Points de conduite sur {n}",
+    "rw": "Amanota y’imyitwarire kuri {n}"
+  },
+  "out of {n}": {
+    "fr": "sur {n}",
+    "rw": "kuri {n}"
+  },
+  "{n} pending acknowledgments": {
+    "fr": "{n} accusés de réception en attente",
+    "rw": "Ibyemezo {n} bitegerejwe"
+  },
+  "{n} signed · {n} pending": {
+    "fr": "{n} signés · {n} en attente",
+    "rw": "{n} byasinywe · {n} bitegereje"
+  },
+  "{n} of {n} cases signed": {
+    "fr": "{n} dossiers signés sur {n}",
+    "rw": "Amakosa {n} muri {n} yarasinywe"
+  },
+  "{n} marks": {
+    "fr": "{n} points",
+    "rw": "Amanota {n}"
+  },
+  "Save all {n} marks": {
+    "fr": "Enregistrer les {n} notes",
+    "rw": "Bika amanota yose {n}"
+  },
+  "{n} rows ready. Existing matching assessments will be replaced with these scores.": {
+    "fr": "{n} lignes prêtes. Les évaluations correspondantes seront remplacées.",
+    "rw": "Imirongo {n} irateguye. Amasuzuma ahuye azasimbuzwa aya manota."
+  },
+  "Register {n} students": {
+    "fr": "Inscrire {n} élèves",
+    "rw": "Andikisha abanyeshuri {n}"
+  },
+  "{n} students validated. Existing codes will not be overwritten.": {
+    "fr": "{n} élèves validés. Les codes existants ne seront pas remplacés.",
+    "rw": "Abanyeshuri {n} basuzumwe. Kode zisanzwe ntizisimbuzwa."
+  },
+  "Scan card": {
+    "fr": "Scanner la carte",
+    "rw": "Sikana ikarita"
+  },
+  "Upload Excel": {
+    "fr": "Importer un fichier Excel",
+    "rw": "Shyiramo Excel"
+  },
+  "Search name, code, class or phone": {
+    "fr": "Rechercher nom, code, classe ou téléphone",
+    "rw": "Shakisha izina, kode, ishuri cyangwa telefoni"
+  },
+  "Search name or student code": {
+    "fr": "Rechercher un nom ou code élève",
+    "rw": "Shakisha izina cyangwa kode y’umunyeshuri"
+  },
+  "No past incidents recorded in the selected term.": {
+    "fr": "Aucun incident enregistré ce trimestre.",
+    "rw": "Nta makosa yabanje yanditswe muri iki gihembwe."
+  },
+  "No past incidents recorded across any term.": {
+    "fr": "Aucun incident enregistré.",
+    "rw": "Nta makosa yabanje yanditswe mu bihembwe byose."
+  },
+  "More: classes, codebook, staff and school": {
+    "fr": "Plus : classes, règlement, personnel et école",
+    "rw": "Ibindi: amashuri, amategeko, abakozi n’ikigo"
+  },
+  "School rules and disciplinary responses": {
+    "fr": "Règlement et mesures disciplinaires",
+    "rw": "Amategeko n’ibikorwa by’imyitwarire"
+  },
+  "Complete term export": {
+    "fr": "Export complet du trimestre",
+    "rw": "Amakuru y’igihembwe cyose"
+  },
+  "Default marks deducted": {
+    "fr": "Retrait de points par défaut",
+    "rw": "Amanota akurwaho ateganyijwe"
+  },
+  "Determined by the discipline office": {
+    "fr": "Déterminé par le bureau de discipline",
+    "rw": "Bigenwa n’ibiro by’imyitwarire"
+  },
+  "At-risk students": {
+    "fr": "Élèves nécessitant un suivi",
+    "rw": "Abanyeshuri bakeneye gukurikiranwa"
+  },
+  "Repeat incidents": {
+    "fr": "Récidives",
+    "rw": "Amakosa asubirwamo"
+  },
+  "Staff activity": {
+    "fr": "Activité du personnel",
+    "rw": "Ibikorwa by’abakozi"
+  },
+  "Weekend suspension": {
+    "fr": "Exclusion du week-end",
+    "rw": "Guhagarikwa mu mpera z’icyumweru"
+  },
+  "Suspension": {
+    "fr": "Exclusion temporaire",
+    "rw": "Guhagarikwa by’agateganyo"
+  },
+  "Comment on conduct marks": {
+    "fr": "Commenter les points de conduite",
+    "rw": "Tanga igitekerezo ku manota y’imyitwarire"
+  },
+  "Review family comment": {
+    "fr": "Examiner le commentaire familial",
+    "rw": "Suzuma igitekerezo cy’umuryango"
+  },
+  "Mark reviewed": {
+    "fr": "Marquer comme examiné",
+    "rw": "Emeza ko byasuzumwe"
+  },
+  "Review teacher report": {
+    "fr": "Examiner le signalement enseignant",
+    "rw": "Suzuma raporo y’umwarimu"
+  },
+  "Support and management thresholds": {
+    "fr": "Seuils d’accompagnement et de direction",
+    "rw": "Ibipimo by’ubufasha n’ubuyobozi"
+  },
+  "Management action": {
+    "fr": "Décision de la direction",
+    "rw": "Icyemezo cy’ubuyobozi"
+  },
+  "Record action": {
+    "fr": "Enregistrer la décision",
+    "rw": "Bika icyemezo"
+  },
+  "Submitted this term": {
+    "fr": "Signalés ce trimestre",
+    "rw": "Raporo zatanzwe muri iki gihembwe"
+  },
+  "Closed without deduction": {
+    "fr": "Clos sans retrait",
+    "rw": "Byafunzwe nta gukuraho amanota"
+  },
+  "Awaiting discipline review": {
+    "fr": "En attente d’examen disciplinaire",
+    "rw": "Bitegereje isuzuma ry’imyitwarire"
+  },
+  "Incidents recorded": {
+    "fr": "Incidents consignés",
+    "rw": "Amakosa yanditswe"
+  },
+  "Track my reports": {
+    "fr": "Suivre mes signalements",
+    "rw": "Kurikirana raporo zanjye"
+  },
+  "Search offenses": {
+    "fr": "Rechercher des infractions",
+    "rw": "Shakisha amakosa"
+  },
+  "Search students and records": {
+    "fr": "Rechercher élèves et dossiers",
+    "rw": "Shakisha abanyeshuri n’inyandiko"
+  },
+  "A management role is required for promotion.": {
+    "fr": "La direction doit effectuer le passage de classe.",
+    "rw": "Iyimuka risaba ubuyobozi."
+  },
+  "A management role is required to view staff performance.": {
+    "fr": "La direction seule peut voir l’activité du personnel.",
+    "rw": "Ubuyobozi ni bwo bushobora kureba ibikorwa by’abakozi."
+  },
+  "A management role is required.": {
+    "fr": "Un rôle de direction est requis.",
+    "rw": "Bisaba ubuyobozi."
+  },
+  "A repeating student is not enrolled.": {
+    "fr": "Un redoublant n’est pas inscrit.",
+    "rw": "Umunyeshuri usibira ntiyanditswe."
+  },
+  "ACADEMIC OFFICE": {
+    "fr": "BUREAU DES ÉTUDES",
+    "rw": "IBIRO BY’AMASOMO"
+  },
+  "Acknowledgment recorded.": {
+    "fr": "Accusé de réception enregistré.",
+    "rw": "Icyemezo cyabitswe."
+  },
+  "Active accounts": {
+    "fr": "Comptes actifs",
+    "rw": "Konti zikora"
+  },
+  "Add class": {
+    "fr": "Ajouter une classe",
+    "rw": "Ongeramo ishuri"
+  },
+  "Add staff member": {
+    "fr": "Ajouter un membre du personnel",
+    "rw": "Ongeramo umukozi"
+  },
+  "Add students before promoting a year.": {
+    "fr": "Inscrivez les élèves avant le passage de classe.",
+    "rw": "Banza wandikishe abanyeshuri mbere yo kubimura."
+  },
+  "Affected student codes": {
+    "fr": "Codes des élèves concernés",
+    "rw": "Kode z’abanyeshuri bireba"
+  },
+  "All permitted classes": {
+    "fr": "Toutes les classes autorisées",
+    "rw": "Amashuri yose yemerewe"
+  },
+  "All permitted students": {
+    "fr": "Tous les élèves autorisés",
+    "rw": "Abanyeshuri bose bemerewe"
+  },
+  "All statuses": {
+    "fr": "Tous les statuts",
+    "rw": "Uko bihagaze kose"
+  },
+  "Archive must preserve term marks.": {
+    "fr": "L’archive doit conserver les points du trimestre.",
+    "rw": "Kubika igihembwe bigomba kugumana amanota yacyo."
+  },
+  "Archive must preserve the previous roster.": {
+    "fr": "L’archive doit conserver l’effectif précédent.",
+    "rw": "Kubika igihembwe bigomba kugumana abanyeshuri bacyo."
+  },
+  "Archived terms cannot be changed.": {
+    "fr": "Les trimestres archivés ne sont pas modifiables.",
+    "rw": "Ibihembwe byashize byabitswe ntibihindurwa."
+  },
+  "Ask the Headmaster to link your children to this account.": {
+    "fr": "Demandez au directeur de lier vos enfants à ce compte.",
+    "rw": "Saba umuyobozi guhuza abana bawe n’iyi konti."
+  },
+  "Average student marks": {
+    "fr": "Moyenne des points des élèves",
+    "rw": "Impuzandengo y’amanota y’abanyeshuri"
+  },
+  "Both message templates are required.": {
+    "fr": "Les deux modèles de messages sont requis.",
+    "rw": "Ingero z’ubutumwa zombi zirakenewe."
+  },
+  "Choose a valid account role.": {
+    "fr": "Choisissez un rôle de compte valide.",
+    "rw": "Hitamo inshingano za konti zemewe."
+  },
+  "Choose a valid date range.": {
+    "fr": "Choisissez une période valide.",
+    "rw": "Hitamo amatariki yemewe."
+  },
+  "Choose an enrolled student or class.": {
+    "fr": "Choisissez un élève ou une classe inscrit(e).",
+    "rw": "Hitamo umunyeshuri cyangwa ishuri ryanditswe."
+  },
+  "Choose destination classes and repeaters.": {
+    "fr": "Choisissez les destinations et les redoublants.",
+    "rw": "Hitamo amashuri bajyamo n’abasibira."
+  },
+  "Choose the open term to manage enrollment.": {
+    "fr": "Choisissez le trimestre ouvert pour les inscriptions.",
+    "rw": "Hitamo igihembwe kiriho kugira ngo ucunge iyandikisha."
+  },
+  "Class marks must be within the term maximum.": {
+    "fr": "Les points de classe ne doivent pas dépasser le maximum.",
+    "rw": "Amanota y’ishuri ntashobora kurenga ay’igihembwe."
+  },
+  "Comment sent for review.": {
+    "fr": "Commentaire envoyé pour examen.",
+    "rw": "Igitekerezo cyoherejwe gusuzumwa."
+  },
+  "Confirm promotion": {
+    "fr": "Confirmer le passage de classe",
+    "rw": "Emeza iyimuka"
+  },
+  "Could not create PDF.": {
+    "fr": "Impossible de créer le PDF.",
+    "rw": "Gukora PDF ntibyakunze."
+  },
+  "Create a class first if the destination is missing.": {
+    "fr": "Créez d’abord la classe de destination manquante.",
+    "rw": "Banza ufungure ishuri bajyamo niba ritariho."
+  },
+  "Cross-origin request rejected.": {
+    "fr": "Requête d’origine différente rejetée.",
+    "rw": "Igikorwa kivuye ku yindi aderesi cyanzwe."
+  },
+  "Current shared marks": {
+    "fr": "Points communs actuels",
+    "rw": "Amanota rusange ariho"
+  },
+  "Decision note": {
+    "fr": "Note de décision",
+    "rw": "Icyitonderwa cy’icyemezo"
+  },
+  "Deduction exceeds remaining class marks.": {
+    "fr": "Le retrait dépasse les points restants de la classe.",
+    "rw": "Amanota akurwaho arenze ayo ishuri risigaranye."
+  },
+  "Deduction exceeds remaining student marks.": {
+    "fr": "Le retrait dépasse les points restants de l’élève.",
+    "rw": "Amanota akurwaho arenze ayo umunyeshuri asigaranye."
+  },
+  "Default deduction": {
+    "fr": "Retrait par défaut",
+    "rw": "Amanota akurwaho ateganyijwe"
+  },
+  "Default marks": {
+    "fr": "Points par défaut",
+    "rw": "Amanota ateganyijwe"
+  },
+  "Describe the incident and set an appropriate deduction.": {
+    "fr": "Décrivez l’incident et fixez le retrait approprié.",
+    "rw": "Sobanura ikosa ushyireho amanota akwiriye gukurwaho."
+  },
+  "Download codebook PDF": {
+    "fr": "Télécharger le règlement PDF",
+    "rw": "Kuramo amategeko muri PDF"
+  },
+  "Download template": {
+    "fr": "Télécharger le modèle",
+    "rw": "Kuramo icyitegererezo"
+  },
+  "Duplicate class name.": {
+    "fr": "Nom de classe en double.",
+    "rw": "Izina ry’ishuri rirasubiwemo."
+  },
+  "Duplicate incident.": {
+    "fr": "Incident en double.",
+    "rw": "Ikosa rirasubiwemo."
+  },
+  "Duplicate student code.": {
+    "fr": "Code élève en double.",
+    "rw": "Kode y’umunyeshuri irasubiwemo."
+  },
+  "Duplicate term.": {
+    "fr": "Trimestre en double.",
+    "rw": "Igihembwe kirasubiwemo."
+  },
+  "Each source class needs one valid destination.": {
+    "fr": "Chaque classe d’origine doit avoir une destination valide.",
+    "rw": "Buri shuri rivuyemo rigomba kugira iryo rijyamo ryemewe."
+  },
+  "Edit templates": {
+    "fr": "Modifier les modèles",
+    "rw": "Hindura ingero"
+  },
+  "Enter your current password to save account changes.": {
+    "fr": "Saisissez votre mot de passe actuel pour enregistrer.",
+    "rw": "Andika ijambo ry’ibanga risanzwe kugira ngo ubike impinduka za konti."
+  },
+  "Entered at recording": {
+    "fr": "Saisi à l’enregistrement",
+    "rw": "Byandikwa mu kubika"
+  },
+  "Exactly one term must remain open.": {
+    "fr": "Un seul trimestre doit rester ouvert.",
+    "rw": "Igihembwe kimwe gusa ni cyo kigomba kuguma gifunguye."
+  },
+  "Existing class names cannot be changed.": {
+    "fr": "Les noms de classes existantes ne peuvent pas être modifiés.",
+    "rw": "Amazina y’amashuri asanzwe ntashobora guhindurwa."
+  },
+  "Existing terms cannot be deleted.": {
+    "fr": "Les trimestres existants ne peuvent pas être supprimés.",
+    "rw": "Ibihembwe bisanzwe ntibishobora gusibwa."
+  },
+  "Export the records your account is permitted to view.": {
+    "fr": "Exportez les dossiers autorisés pour votre compte.",
+    "rw": "Kuramo inyandiko konti yawe yemerewe kureba."
+  },
+  "Family comment reviewed.": {
+    "fr": "Commentaire familial examiné.",
+    "rw": "Igitekerezo cy’umuryango cyasuzumwe."
+  },
+  "Find a student and submit an incident for discipline review.": {
+    "fr": "Trouvez un élève et signalez un incident à examiner.",
+    "rw": "Shakisha umunyeshuri utange raporo y’ikosa kugira ngo isuzumwe."
+  },
+  "Find student": {
+    "fr": "Trouver un élève",
+    "rw": "Shakisha umunyeshuri"
+  },
+  "Incident recorded": {
+    "fr": "Incident consigné",
+    "rw": "Ikosa ryanditswe"
+  },
+  "Incident reference unavailable": {
+    "fr": "Référence d’incident indisponible",
+    "rw": "Inyandiko y’ikosa ntiboneka"
+  },
+  "Incidents cannot be deleted.": {
+    "fr": "Les incidents ne peuvent pas être supprimés.",
+    "rw": "Amakosa yanditswe ntashobora gusibwa."
+  },
+  "Incidents in range": {
+    "fr": "Incidents dans la période",
+    "rw": "Amakosa muri aya matariki"
+  },
+  "Invalid class.": {
+    "fr": "Classe invalide.",
+    "rw": "Ishuri ntiryemewe."
+  },
+  "Invalid incident date.": {
+    "fr": "Date d’incident invalide.",
+    "rw": "Itariki y’ikosa ntiyemewe."
+  },
+  "Invalid incident or deduction.": {
+    "fr": "Incident ou retrait invalide.",
+    "rw": "Ikosa cyangwa amanota akurwaho ntibyemewe."
+  },
+  "Invalid movement.": {
+    "fr": "Mouvement invalide.",
+    "rw": "Iyimurwa ntiryemewe."
+  },
+  "Invalid offense or punishment.": {
+    "fr": "Infraction ou sanction invalide.",
+    "rw": "Ikosa cyangwa igihano ntibyemewe."
+  },
+  "Invalid school profile.": {
+    "fr": "Profil de l’école invalide.",
+    "rw": "Umwirondoro w’ikigo ntiwemewe."
+  },
+  "Invalid support thresholds.": {
+    "fr": "Seuils d’accompagnement invalides.",
+    "rw": "Ibipimo by’ubufasha ntibyemewe."
+  },
+  "Invalid term or maximum.": {
+    "fr": "Trimestre ou maximum invalide.",
+    "rw": "Igihembwe cyangwa amanota ntarengwa ntibyemewe."
+  },
+  "Last activity": {
+    "fr": "Dernière activité",
+    "rw": "Igikorwa giheruka"
+  },
+  "Last incident": {
+    "fr": "Dernier incident",
+    "rw": "Ikosa riheruka"
+  },
+  "Last incident: None": {
+    "fr": "Dernier incident : aucun",
+    "rw": "Ikosa riheruka: nta rihari"
+  },
+  "Load the inbox to see comments.": {
+    "fr": "Chargez la boîte de réception pour voir les commentaires.",
+    "rw": "Fungura ubutumwa kugira ngo urebe ibitekerezo."
+  },
+  "Manage offenses": {
+    "fr": "Gérer les infractions",
+    "rw": "Cunga amakosa"
+  },
+  "Manage your school team and review staff activity.": {
+    "fr": "Gérez votre équipe et examinez l’activité du personnel.",
+    "rw": "Cunga itsinda ry’ikigo urebe ibikorwa by’abakozi."
+  },
+  "Marks deducted": {
+    "fr": "Points retirés",
+    "rw": "Amanota yakuwemo"
+  },
+  "Marks may be adjusted to the circumstances.": {
+    "fr": "Les points peuvent être adaptés aux circonstances.",
+    "rw": "Amanota ashobora guhindurwa hakurikijwe uko byagenze."
+  },
+  "Message submitted to provider.": {
+    "fr": "Message soumis au prestataire.",
+    "rw": "Ubutumwa bwoherejwe ku mutanga serivisi."
+  },
+  "Monitor and manage patrons and matrons.": {
+    "fr": "Supervisez et gérez les encadreurs et encadreuses.",
+    "rw": "Kurikirana kandi ucunge abapaturo n’abamataro."
+  },
+  "Movement history cannot be changed.": {
+    "fr": "L’historique des mouvements ne peut pas être modifié.",
+    "rw": "Amateka y’iyimurwa ntashobora guhindurwa."
+  },
+  "New term": {
+    "fr": "Nouveau trimestre",
+    "rw": "Igihembwe gishya"
+  },
+  "No activity": {
+    "fr": "Aucune activité",
+    "rw": "Nta gikorwa"
+  },
+  "No configured support threshold has been reached.": {
+    "fr": "Aucun seuil d’accompagnement n’est atteint.",
+    "rw": "Nta gipimo cy’ubufasha cyagezweho."
+  },
+  "No open term found.": {
+    "fr": "Aucun trimestre ouvert trouvé.",
+    "rw": "Nta gihembwe gifunguye cyabonetse."
+  },
+  "Offense names must be unique.": {
+    "fr": "Les noms des infractions doivent être uniques.",
+    "rw": "Amazina y’amakosa ntagomba gusubirwamo."
+  },
+  "Officer decides": {
+    "fr": "Décidé par l’agent",
+    "rw": "Umukozi ni we ugena"
+  },
+  "One student": {
+    "fr": "Un élève",
+    "rw": "Umunyeshuri umwe"
+  },
+  "Only discipline staff can change school discipline records.": {
+    "fr": "Seul le personnel de discipline peut modifier ces dossiers.",
+    "rw": "Abashinzwe imyitwarire bonyine ni bo bashobora guhindura izi nyandiko."
+  },
+  "Only open-term acknowledgments can be changed.": {
+    "fr": "Seuls les accusés du trimestre ouvert peuvent être modifiés.",
+    "rw": "Ibyemezo by’igihembwe kiriho gusa ni byo bihindurwa."
+  },
+  "Only reports in the open term can become deductions.": {
+    "fr": "Seuls les signalements du trimestre ouvert peuvent entraîner un retrait.",
+    "rw": "Raporo z’igihembwe kiriho gusa ni zo zishobora gukurwaho amanota."
+  },
+  "Pending report corrected.": {
+    "fr": "Signalement en attente corrigé.",
+    "rw": "Raporo itarasuzumwa yakosowe."
+  },
+  "Promote students": {
+    "fr": "Passer les élèves en classe supérieure",
+    "rw": "Imura abanyeshuri"
+  },
+  "Record one incident at a time.": {
+    "fr": "Consignez un incident à la fois.",
+    "rw": "Andika ikosa rimwe icyarimwe."
+  },
+  "Recorded incidents": {
+    "fr": "Incidents consignés",
+    "rw": "Amakosa yanditswe"
+  },
+  "Recorded incidents cannot be edited.": {
+    "fr": "Les incidents consignés ne sont pas modifiables.",
+    "rw": "Amakosa yabitswe ntashobora guhindurwa."
+  },
+  "Refer to discipline staff": {
+    "fr": "Adresser au personnel de discipline",
+    "rw": "Byohereze ku bashinzwe imyitwarire"
+  },
+  "Remaining marks meet the management review threshold.": {
+    "fr": "Les points restants atteignent le seuil d’examen par la direction.",
+    "rw": "Amanota asigaye ageze ku gipimo gisaba isuzuma ry’ubuyobozi."
+  },
+  "Remaining marks meet the support threshold.": {
+    "fr": "Les points restants atteignent le seuil d’accompagnement.",
+    "rw": "Amanota asigaye ageze ku gipimo gisaba ubufasha."
+  },
+  "Repeated incidents in this term need follow-up.": {
+    "fr": "Les récidives ce trimestre nécessitent un suivi.",
+    "rw": "Amakosa asubirwamo muri iki gihembwe akeneye gukurikiranwa."
+  },
+  "Report failed.": {
+    "fr": "Échec du rapport.",
+    "rw": "Raporo ntiyakunze."
+  },
+  "Report submitted to discipline staff.": {
+    "fr": "Signalement transmis à l’équipe de discipline.",
+    "rw": "Raporo yoherejwe ku bashinzwe imyitwarire."
+  },
+  "Review students": {
+    "fr": "Vérifier les élèves",
+    "rw": "Suzuma abanyeshuri"
+  },
+  "Save deduction": {
+    "fr": "Enregistrer le retrait",
+    "rw": "Bika amanota akurwaho"
+  },
+  "Select Send to submit a draft to your messaging provider.": {
+    "fr": "Choisissez Envoyer pour transmettre le brouillon au prestataire.",
+    "rw": "Hitamo Ohereza kugira ngo wohereze ubutumwa ku mutanga serivisi."
+  },
+  "Select a destination for every enrolled class.": {
+    "fr": "Choisissez une destination pour chaque classe inscrite.",
+    "rw": "Hitamo aho buri shuri ryanditswe rijya."
+  },
+  "Select a student": {
+    "fr": "Choisir un élève",
+    "rw": "Hitamo umunyeshuri"
+  },
+  "Select a valid term.": {
+    "fr": "Choisissez un trimestre valide.",
+    "rw": "Hitamo igihembwe cyemewe."
+  },
+  "Select registered students for the parent account.": {
+    "fr": "Choisissez les élèves inscrits pour le compte parent.",
+    "rw": "Hitamo abanyeshuri banditswe ku konti y’umubyeyi."
+  },
+  "Set class marks": {
+    "fr": "Définir les points de classe",
+    "rw": "Shyiraho amanota y’ishuri"
+  },
+  "Staff account created.": {
+    "fr": "Compte du personnel créé.",
+    "rw": "Konti y’umukozi yafunguwe."
+  },
+  "Staff account updated.": {
+    "fr": "Compte du personnel modifié.",
+    "rw": "Konti y’umukozi yahinduwe."
+  },
+  "Start date must precede end date.": {
+    "fr": "La date de début doit précéder la date de fin.",
+    "rw": "Itariki yo gutangira igomba kubanziriza iyo kurangira."
+  },
+  "Staying in place": {
+    "fr": "Classe inchangée",
+    "rw": "Aguma aho ari"
+  },
+  "Student codes cannot be changed.": {
+    "fr": "Les codes élèves ne peuvent pas être modifiés.",
+    "rw": "Kode z’abanyeshuri ntizihindurwa."
+  },
+  "Student count": {
+    "fr": "Nombre d’élèves",
+    "rw": "Umubare w’abanyeshuri"
+  },
+  "Student history cannot be deleted.": {
+    "fr": "L’historique des élèves ne peut pas être supprimé.",
+    "rw": "Amateka y’umunyeshuri ntashobora gusibwa."
+  },
+  "Student no longer enrolled.": {
+    "fr": "Élève non inscrit.",
+    "rw": "Umunyeshuri ntiyanditswe."
+  },
+  "Student record unavailable": {
+    "fr": "Dossier élève indisponible",
+    "rw": "Inyandiko y’umunyeshuri ntiboneka"
+  },
+  "Students involved": {
+    "fr": "Élèves concernés",
+    "rw": "Abanyeshuri bireba"
+  },
+  "Subject code or class": {
+    "fr": "Code élève ou classe",
+    "rw": "Kode y’umunyeshuri cyangwa ishuri"
+  },
+  "Support thresholds saved.": {
+    "fr": "Seuils d’accompagnement enregistrés.",
+    "rw": "Ibipimo by’ubufasha byabitswe."
+  },
+  "Teacher report reviewed.": {
+    "fr": "Signalement enseignant examiné.",
+    "rw": "Raporo y’umwarimu yasuzumwe."
+  },
+  "Team members": {
+    "fr": "Membres de l’équipe",
+    "rw": "Abagize itsinda"
+  },
+  "Term score": {
+    "fr": "Points du trimestre",
+    "rw": "Amanota y’igihembwe"
+  },
+  "That academic year and term already exist.": {
+    "fr": "Cette année et ce trimestre existent déjà.",
+    "rw": "Uyu mwaka n’iki gihembwe bisanzwe bihari."
+  },
+  "This account does not have permission for this action.": {
+    "fr": "Ce compte n’est pas autorisé à effectuer cette action.",
+    "rw": "Iyi konti ntiyemerewe iki gikorwa."
+  },
+  "This report has already been reviewed.": {
+    "fr": "Ce signalement a déjà été examiné.",
+    "rw": "Iyi raporo yamaze gusuzumwa."
+  },
+  "This student code is already registered.": {
+    "fr": "Ce code élève est déjà inscrit.",
+    "rw": "Iyi kode y’umunyeshuri isanzwe yanditswe."
+  },
+  "This term is archived": {
+    "fr": "Ce trimestre est archivé",
+    "rw": "Iki gihembwe cyarabitswe"
+  },
+  "Total deductions": {
+    "fr": "Total des points retirés",
+    "rw": "Igiteranyo cy’amanota yakuwemo"
+  },
+  "Unknown enrollment operation.": {
+    "fr": "Opération d’inscription inconnue.",
+    "rw": "Igikorwa cy’iyandikisha ntikizwi."
+  },
+  "Unknown report type.": {
+    "fr": "Type de rapport inconnu.",
+    "rw": "Ubwoko bwa raporo ntibuzwi."
+  },
+  "Unknown student.": {
+    "fr": "Élève inconnu.",
+    "rw": "Umunyeshuri ntazwi."
+  },
+  "Unknown term": {
+    "fr": "Trimestre inconnu",
+    "rw": "Igihembwe ntikizwi"
+  },
+  "Use Transfer students to change an existing class.": {
+    "fr": "Utilisez Transférer des élèves pour changer la classe.",
+    "rw": "Koresha Hindurira abanyeshuri amashuri kugira ngo uhindure ishuri."
+  },
+  "Use an appropriate response for the circumstances.": {
+    "fr": "Adaptez la réponse aux circonstances.",
+    "rw": "Koresha igikorwa gikwiriye uko byagenze."
+  },
+  "Use the registered rules to describe incidents consistently.": {
+    "fr": "Utilisez le règlement enregistré pour décrire les incidents.",
+    "rw": "Koresha amategeko yanditswe kugira ngo usobanure amakosa kimwe."
+  },
+  "View students": {
+    "fr": "Voir les élèves",
+    "rw": "Reba abanyeshuri"
+  },
+  "Withdraw pending report": {
+    "fr": "Retirer le signalement en attente",
+    "rw": "Kuraho raporo itarasuzumwa"
+  },
+  "Withdraw report": {
+    "fr": "Retirer le signalement",
+    "rw": "Kuraho raporo"
+  },
+  "Register students, maintain contact details and manage enrollment.": {
+    "fr": "Inscrivez les élèves, mettez à jour les contacts et gérez les inscriptions.",
+    "rw": "Andikisha abanyeshuri, vugurura aho babarizwa kandi ucunge iyandikisha."
+  },
+  "Report what happened. Follow the discipline team’s response.": {
+    "fr": "Signalez les faits et suivez la réponse de l’équipe de discipline.",
+    "rw": "Tanga raporo y’ibyabaye ukurikirane igisubizo cy’abashinzwe imyitwarire."
+  },
+  "Stay close to your child’s learning, conduct and school support.": {
+    "fr": "Suivez les apprentissages, la conduite et l’accompagnement de votre enfant.",
+    "rw": "Kurikirana amasomo, imyitwarire n’ubufasha bw’umwana wawe."
+  },
+  "Search student name or code": {
+    "fr": "Rechercher un nom ou un code élève",
+    "rw": "Shakisha izina cyangwa kode y’umunyeshuri"
+  },
+  "Browse the school codebook and suggested responses.": {
+    "fr": "Consultez le règlement scolaire et les réponses suggérées.",
+    "rw": "Reba amategeko y’ikigo n’ibikorwa biteganyijwe."
+  },
+  "Students · selected term": {
+    "fr": "Élèves · trimestre choisi",
+    "rw": "Abanyeshuri · igihembwe cyatoranyijwe"
+  },
+  "A clearer view of enrollment, assessments and student progress.": {
+    "fr": "Une vue claire des inscriptions, évaluations et progrès des élèves.",
+    "rw": "Reba neza iyandikisha, amasuzuma n’iterambere ry’abanyeshuri."
+  },
+  "Account changed. Sign in and try again.": {
+    "fr": "Le compte a changé. Reconnectez-vous et réessayez.",
+    "rw": "Konti yahindutse. Ongera winjire ugerageze."
+  },
+  "Account updated. Sign in again.": {
+    "fr": "Compte modifié. Reconnectez-vous.",
+    "rw": "Konti yahinduwe. Ongera winjire."
+  },
+  "Acknowledged %": {
+    "fr": "Accusés de réception %",
+    "rw": "Ijanisha ry’ibyemejwe"
+  },
+  "Add a review note of at most 1,000 characters.": {
+    "fr": "Ajoutez une note de 1 000 caractères maximum.",
+    "rw": "Andika icyitonderwa kitarenze inyuguti 1.000."
+  },
+  "Add a review note.": {
+    "fr": "Ajoutez une note d’examen.",
+    "rw": "Andika icyitonderwa cy’isuzuma."
+  },
+  "Assessment no longer exists. Refresh the portal.": {
+    "fr": "Cette évaluation n’existe plus. Actualisez le portail.",
+    "rw": "Iri suzuma ntirikiriho. Vugurura urubuga."
+  },
+  "Check student name, code, registered class and parent phone (8–15 digits).": {
+    "fr": "Vérifiez nom, code, classe et téléphone du parent (8 à 15 chiffres).",
+    "rw": "Reba izina, kode, ishuri na telefoni y’umubyeyi (imibare 8 kugeza kuri 15)."
+  },
+  "Choose a student, action, valid dates and a management decision note.": {
+    "fr": "Choisissez un élève, une mesure, des dates valides et une note de décision.",
+    "rw": "Hitamo umunyeshuri, igikorwa, amatariki yemewe n’icyitonderwa cy’ubuyobozi."
+  },
+  "Choose a student, incident type, valid date and notes.": {
+    "fr": "Choisissez un élève, un type d’incident, une date et des notes valides.",
+    "rw": "Hitamo umunyeshuri, ubwoko bw’ikosa, itariki n’ibisobanuro byemewe."
+  },
+  "Choose a valid movement date, up to today.": {
+    "fr": "Choisissez une date de mouvement valide, au plus tard aujourd’hui.",
+    "rw": "Hitamo itariki y’iyimurwa yemewe itarenze uyu munsi."
+  },
+  "Choose an incident belonging to your linked student and enter a comment.": {
+    "fr": "Choisissez un incident de votre enfant lié et commentez.",
+    "rw": "Hitamo ikosa ry’umunyeshuri uhujwe na konti yawe wandike igitekerezo."
+  },
+  "Choose between 1 and 2,000 students.": {
+    "fr": "Choisissez de 1 à 2 000 élèves.",
+    "rw": "Hitamo umunyeshuri 1 kugeza kuri 2.000."
+  },
+  "Comment / incident": {
+    "fr": "Commentaire / incident",
+    "rw": "Igitekerezo / ikosa"
+  },
+  "Comment has already been reviewed.": {
+    "fr": "Ce commentaire a déjà été examiné.",
+    "rw": "Iki gitekerezo cyamaze gusuzumwa."
+  },
+  "DATABASE_URL is not configured.": {
+    "fr": "DATABASE_URL n’est pas configuré.",
+    "rw": "DATABASE_URL ntiyashyizweho."
+  },
+  "Database unavailable. Check server configuration and run npm run seed.": {
+    "fr": "Base de données indisponible. Vérifiez le serveur et exécutez npm run seed.",
+    "rw": "Ububiko bw’amakuru ntibuboneka. Reba igenamiterere rya seriveri ukoreshe npm run seed."
+  },
+  "Date / status": {
+    "fr": "Date / statut",
+    "rw": "Itariki / uko bihagaze"
+  },
+  "Deduction exceeds your authorized mark limit. Refer it to management.": {
+    "fr": "Le retrait dépasse votre plafond. Adressez-le à la direction.",
+    "rw": "Amanota akurwaho arenze ayo wemerewe. Byohereze ku buyobozi."
+  },
+  "Deduction saved. Parent previews are available for students with a phone number.": {
+    "fr": "Retrait enregistré. Les brouillons sont disponibles pour les parents avec téléphone.",
+    "rw": "Amanota akurwaho yabitswe. Ubutumwa bw’agateganyo burahari ku babyeyi bafite telefoni."
+  },
+  "Discipline staff only.": {
+    "fr": "Réservé au personnel de discipline.",
+    "rw": "Abashinzwe imyitwarire gusa."
+  },
+  "Email and password required.": {
+    "fr": "E-mail et mot de passe requis.",
+    "rw": "Imeli n’ijambo ry’ibanga birakenewe."
+  },
+  "Enter a class name, level and valid staff assignment.": {
+    "fr": "Saisissez le nom, le niveau et l’encadrement de la classe.",
+    "rw": "Andika izina ry’ishuri, umwaka n’umukozi urishinzwe byemewe."
+  },
+  "Enter a name, email and password of 12–128 characters.": {
+    "fr": "Saisissez nom, e-mail et mot de passe de 12 à 128 caractères.",
+    "rw": "Andika izina, imeli n’ijambo ry’ibanga ry’inyuguti 12 kugeza kuri 128."
+  },
+  "Enter a staff name and account status.": {
+    "fr": "Saisissez le nom du membre du personnel et le statut du compte.",
+    "rw": "Andika izina ry’umukozi n’uko konti ihagaze."
+  },
+  "Enter an academic year, term name and positive maximum.": {
+    "fr": "Saisissez l’année, le trimestre et un maximum positif.",
+    "rw": "Andika umwaka, izina ry’igihembwe n’amanota ntarengwa aruta zeru."
+  },
+  "Enter your full name (up to 120 characters).": {
+    "fr": "Saisissez votre nom complet (120 caractères maximum).",
+    "rw": "Andika amazina yawe yose (inyuguti zitarenze 120)."
+  },
+  "Follow each submission from review to the discipline office’s decision.": {
+    "fr": "Suivez chaque signalement jusqu’à la décision du bureau de discipline.",
+    "rw": "Kurikirana buri raporo kuva ku isuzuma kugeza ku cyemezo cy’ibiro by’imyitwarire."
+  },
+  "Headmaster required.": {
+    "fr": "Directeur requis.",
+    "rw": "Bisaba umuyobozi w’ikigo."
+  },
+  "Import between 1 and 2,000 rows at a time.": {
+    "fr": "Importez de 1 à 2 000 lignes à la fois.",
+    "rw": "Injiza imirongo 1 kugeza kuri 2.000 icyarimwe."
+  },
+  "Incident / notes": {
+    "fr": "Incident / notes",
+    "rw": "Ikosa / ibisobanuro"
+  },
+  "Includes linked students’ academic records, all-term conduct history and family conversations. Dates filter conduct and conversations; academic records cover the selected term.": {
+    "fr": "Dossiers scolaires des enfants liés, conduite et conversations. Les dates filtrent conduite et conversations ; les notes couvrent le trimestre choisi.",
+    "rw": "Harimo amanota y’abana bahujwe, amateka y’imyitwarire n’ibiganiro. Amatariki ashungura imyitwarire n’ibiganiro; amanota ni ay’igihembwe cyatoranyijwe."
+  },
+  "Includes only reports you submitted in the selected term. Dates filter incident dates.": {
+    "fr": "Inclut uniquement vos signalements du trimestre choisi. Les dates filtrent les incidents.",
+    "rw": "Harimo gusa raporo watanze mu gihembwe cyatoranyijwe. Amatariki ashungura amatariki y’amakosa."
+  },
+  "Includes students, academic assessments and enrollment transfers. Dates filter transfers; academic records cover the selected term.": {
+    "fr": "Inclut élèves, évaluations et transferts. Les dates filtrent les transferts ; les notes couvrent le trimestre choisi.",
+    "rw": "Harimo abanyeshuri, amasuzuma n’iyimurwa. Amatariki ashungura iyimurwa; amanota ni ay’igihembwe cyatoranyijwe."
+  },
+  "Invalid student, class or parent phone.": {
+    "fr": "Élève, classe ou téléphone du parent invalide.",
+    "rw": "Umunyeshuri, ishuri cyangwa telefoni y’umubyeyi ntibyemewe."
+  },
+  "Keep existing Headmaster accounts active.": {
+    "fr": "Conservez les comptes Directeur existants actifs.",
+    "rw": "Konti z’abayobozi zisanzwe zigomba kuguma zikora."
+  },
+  "Manage / report": {
+    "fr": "Gestion / rapport",
+    "rw": "Gucunga / raporo"
+  },
+  "Management action recorded. Scan the student to view it.": {
+    "fr": "Décision enregistrée. Scannez l’élève pour la consulter.",
+    "rw": "Icyemezo cy’ubuyobozi cyabitswe. Sikana umunyeshuri kugira ngo ukirebe."
+  },
+  "Mark limit must be positive, or blank for no additional limit.": {
+    "fr": "Le plafond doit être positif ou vide pour aucun plafond supplémentaire.",
+    "rw": "Amanota ntarengwa agomba kuruta zeru, cyangwa hasigare ubusa niba nta yindi ntarengwa."
+  },
+  "Messages are drafts. Configure SMS / WhatsApp provider credentials on the server to send.": {
+    "fr": "Les messages sont des brouillons. Configurez le prestataire SMS / WhatsApp sur le serveur pour envoyer.",
+    "rw": "Ubutumwa ni ubw’agateganyo. Shyiraho amakuru ya SMS / WhatsApp kuri seriveri kugira ngo wohereze."
+  },
+  "No patron / matron assigned": {
+    "fr": "Aucun encadreur affecté",
+    "rw": "Nta paturo / mataro wabishinzwe"
+  },
+  "Only the Headmaster can appoint other account roles.": {
+    "fr": "Seul le directeur peut attribuer les autres rôles.",
+    "rw": "Umuyobozi w’ikigo wenyine ni we ushobora gutanga izindi nshingano."
+  },
+  "Only the Headmaster can edit school management.": {
+    "fr": "Seul le directeur peut modifier la direction.",
+    "rw": "Umuyobozi w’ikigo wenyine ni we ushobora guhindura ubuyobozi."
+  },
+  "Only your own pending reports can be edited.": {
+    "fr": "Seuls vos signalements en attente sont modifiables.",
+    "rw": "Raporo zawe bwite zitarasuzumwa gusa ni zo ushobora guhindura."
+  },
+  "Only your own pending reports can be withdrawn.": {
+    "fr": "Seuls vos signalements en attente peuvent être retirés.",
+    "rw": "Raporo zawe bwite zitarasuzumwa gusa ni zo ushobora gukuraho."
+  },
+  "Organize classes, assign a patron or matron and record student transfers.": {
+    "fr": "Organisez les classes, affectez l’encadrement et consignez les transferts.",
+    "rw": "Tunganya amashuri, shyiraho paturo cyangwa mataro wandike iyimurwa."
+  },
+  "Password must contain 12–128 characters.": {
+    "fr": "Le mot de passe doit contenir de 12 à 128 caractères.",
+    "rw": "Ijambo ry’ibanga rigomba kugira inyuguti 12 kugeza kuri 128."
+  },
+  "Patron / matron": {
+    "fr": "Encadreur / encadreuse",
+    "rw": "Paturo / mataro"
+  },
+  "Promotion complete. Previous term records are preserved.": {
+    "fr": "Passage terminé. Les dossiers précédents sont conservés.",
+    "rw": "Iyimuka ryarangiye. Inyandiko z’igihembwe cyashize zabitswe."
+  },
+  "Records changed. Reload before reviewing.": {
+    "fr": "Les dossiers ont changé. Actualisez avant l’examen.",
+    "rw": "Inyandiko zahindutse. Banza uvugurure mbere yo gusuzuma."
+  },
+  "Reply must be at most 1,000 characters.": {
+    "fr": "La réponse doit contenir au maximum 1 000 caractères.",
+    "rw": "Igisubizo ntikigomba kurenza inyuguti 1.000."
+  },
+  "Report already reviewed.": {
+    "fr": "Signalement déjà examiné.",
+    "rw": "Raporo yamaze gusuzumwa."
+  },
+  "Request too large.": {
+    "fr": "Requête trop volumineuse.",
+    "rw": "Amakuru yoherejwe ni menshi cyane."
+  },
+  "Response / guidance": {
+    "fr": "Réponse / conseils",
+    "rw": "Igikorwa / inama"
+  },
+  "Review deductions, acknowledgments and the support your child may need.": {
+    "fr": "Consultez les retraits, accusés et besoins d’accompagnement de votre enfant.",
+    "rw": "Reba amanota yakuwemo, ibyemezo n’ubufasha umwana wawe akeneye."
+  },
+  "SCHOOL & FAMILY": {
+    "fr": "ÉCOLE ET FAMILLE",
+    "rw": "IKIGO N’UMURYANGO"
+  },
+  "School records changed. Reload and review again.": {
+    "fr": "Les dossiers ont changé. Actualisez et vérifiez à nouveau.",
+    "rw": "Inyandiko z’ikigo zahindutse. Vugurura wongere usuzume."
+  },
+  "Search student, incident or notes": {
+    "fr": "Rechercher élève, incident ou notes",
+    "rw": "Shakisha umunyeshuri, ikosa cyangwa ibisobanuro"
+  },
+  "Select students, a destination class and a transfer reason.": {
+    "fr": "Choisissez les élèves, la destination et le motif du transfert.",
+    "rw": "Hitamo abanyeshuri, ishuri bajyamo n’impamvu y’iyimurwa."
+  },
+  "Send context about an incident and read the discipline team’s response.": {
+    "fr": "Précisez le contexte d’un incident et lisez la réponse de la discipline.",
+    "rw": "Tanga ibisobanuro by’ikosa usome igisubizo cy’abashinzwe imyitwarire."
+  },
+  "Staff & accounts": {
+    "fr": "Personnel et comptes",
+    "rw": "Abakozi na konti"
+  },
+  "Staff account not found.": {
+    "fr": "Compte du personnel introuvable.",
+    "rw": "Konti y’umukozi ntiyabonetse."
+  },
+  "Status / response": {
+    "fr": "Statut / réponse",
+    "rw": "Uko bihagaze / igisubizo"
+  },
+  "Student codes preserve history. Use Classes & enrollment to transfer this student.": {
+    "fr": "Les codes conservent l’historique. Utilisez Classes et inscriptions pour le transfert.",
+    "rw": "Kode zibika amateka. Koresha Amashuri n’iyandikisha kugira ngo wimure uyu munyeshuri."
+  },
+  "Student not enrolled in the selected term.": {
+    "fr": "Élève non inscrit au trimestre choisi.",
+    "rw": "Umunyeshuri ntiyanditswe mu gihembwe cyatoranyijwe."
+  },
+  "Suggested deductions may be adjusted for individual circumstances.": {
+    "fr": "Les retraits suggérés peuvent être adaptés aux circonstances.",
+    "rw": "Amanota ateganyijwe gukurwaho ashobora guhindurwa hakurikijwe uko byagenze."
+  },
+  "TEACHING & STUDENT SUPPORT": {
+    "fr": "ENSEIGNEMENT ET ACCOMPAGNEMENT",
+    "rw": "KWIGISHA NO GUFASHA ABANYESHURI"
+  },
+  "Teacher & family inbox": {
+    "fr": "Boîte de réception enseignants et familles",
+    "rw": "Ubutumwa bw’abarimu n’imiryango"
+  },
+  "Term not found.": {
+    "fr": "Trimestre introuvable.",
+    "rw": "Igihembwe nticyabonetse."
+  },
+  "That email is already registered.": {
+    "fr": "Cet e-mail est déjà inscrit.",
+    "rw": "Iyi meli isanzwe yanditswe."
+  },
+  "This incident exceeds your authorized mark limit. Refer it to management.": {
+    "fr": "Cet incident dépasse votre plafond autorisé. Adressez-le à la direction.",
+    "rw": "Amanota y’iri kosa arenze ayo wemerewe. Byohereze ku buyobozi."
+  },
+  "Too many attempts. Try again in 15 minutes.": {
+    "fr": "Trop de tentatives. Réessayez dans 15 minutes.",
+    "rw": "Wagerageje kenshi cyane. Ongera ugerageze nyuma y’iminota 15."
+  },
+  "Unknown portal action.": {
+    "fr": "Action de portail inconnue.",
+    "rw": "Igikorwa cy’urubuga ntikizwi."
+  },
+  "Your current account must stay active with its current role.": {
+    "fr": "Votre compte doit rester actif avec son rôle actuel.",
+    "rw": "Konti yawe igomba kuguma ikora ifite inshingano isanzwe."
+  },
+  "/ {n} conduct marks": {
+    "fr": "/ {n} points de conduite",
+    "rw": "/ amanota {n} y’imyitwarire"
+  },
+  "Page": {
+    "fr": "Page",
+    "rw": "Urupapuro"
+  },
+  "of": {
+    "fr": "sur",
+    "rw": "kuri"
+  },
+  "Marks out of": {
+    "fr": "Points sur",
+    "rw": "Amanota kuri"
+  },
+  "Prepared by": {
+    "fr": "Préparé par",
+    "rw": "Yateguwe na"
+  }
+}

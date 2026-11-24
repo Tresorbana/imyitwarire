@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 function workspace(){
  const node={addEventListener(){}};
  const ctx=vm.createContext({document:{querySelector:()=>node,addEventListener(){}},xmlText:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),Intl});

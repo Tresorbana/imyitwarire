@@ -4,7 +4,7 @@ Next.js App Router with authenticated API routes and Neon PostgreSQL persistence
 
 ## Run
 
-Use Node.js 22 or newer. Credentials are stored in ignored `.env.local`, never in browser code. For a fresh installation copy `.env.example` to `.env.local`, set `DATABASE_URL` and a seed password of at least 12 characters, then:
+Use Node.js 22 or newer. Copy `.env.example` to `.env.local`, configure `DATABASE_URL` and the initial administrator's `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (12 to 128 characters), then run:
 
 ```powershell
 npm install
@@ -12,20 +12,15 @@ npm run seed
 npm run dev
 ```
 
-Open http://localhost:3000. For production use `npm run build` then `npm start` on a Node-capable host with the environment variables configured. This app has not been deployed. Its Next.js Node server requires compatible hosting; it is not a static Sites bundle.
+Setup creates one administrator and no sample students or classes. School environment variables are optional: the first administrator signs in and completes **Set up your school**, including school identity, contacts, academic year, term name and maximum conduct marks. All these settings remain editable under **School**. Use **Edit term marks** to rename the open term, edit its academic year or change its maximum. Archived terms preserve their history.
 
-## Mock sign-in
+Open http://localhost:3000. Production uses `npm run build` and `npm start` on a Node-capable host with the environment variables configured. This app has not been deployed.
 
-Seed creates accounts without overwriting existing records. In this workspace their initial password is `Imyitwarire26!`.
+Choose English, French (fr) or Ikinyarwanda using the language selector, including on the sign-in screen. The choice persists in this browser. The shared catalog in `public/translations.json` covers interface labels, dialogs, instructions, validation messages and report headings. User-authored names, notes and message templates remain school data. Excel import templates keep canonical column names; academic imports also recognize French and Kinyarwanda headings.
 
-| Email | Role |
-| --- | --- |
-| headmaster@demo.school | Headmaster |
-| discipline@demo.school | Head of discipline |
-| patron@demo.school | Patron |
-| matron@demo.school | Matron |
+**My account** edits your name, email and password. Saving requires the current password and revokes sessions on all devices. Management controls role assignments, permissions and family links through Staff.
 
-Use **School → Manage staff** to create multiple patrons/matrons, reset passwords and disable staff. Change mock passwords before using real student records. Only the Headmaster can appoint management roles. Existing Headmasters remain active. Staff updates invalidate their sessions. All four roles can record deductions and acknowledgments. Public registration is disabled.
+For an existing demonstration installation, first change the administrator email in **My account**. Then use **School > Remove demo setup**. This disables `@demo.school` accounts, revokes their sessions and unlinks their family access. It removes the exact original sample roster only if no school or portal history has been recorded. If sample records have changed or have history, removal stops rather than deleting that history. Existing real records are preserved. No database cleanup is run automatically during deployment.
 
 ## Managing the school
 
@@ -41,9 +36,9 @@ The expanded portals have dedicated navigation, dashboards, searchable records a
 
 Archived-term enrollment and academic records are read-only. School enrollment writes check the school revision and append audit entries. Student registration previews do not save records. Parent account links must still be configured by the Headmaster.
 
-Sign in as `dos@demo.school`, `teacher@demo.school` or `parent@demo.school` with the configured demo seed password. Running `npm run seed` applies the additive portal tables and role/mark-limit migration while preserving existing records. The demo parent is linked only to sample student RCA-26031 if that student exists. The Headmaster creates real accounts in Staff and selects the students a Parent/family account may access; a family member uses the Parent role. Account edits revoke active sessions.
+The Headmaster creates DOS, Teacher and Parent accounts in **Staff**, and selects the students a Parent/family account may access. Account edits revoke active sessions.
 
-- **Dean of studies:** import `.xlsx` marks using the first worksheet and columns `Code`, `Subject`, `Assessment`, `Score`, `Maximum`. Use registered student codes. Preview validates all rows; saving updates matching student/term/subject/assessment records atomically. Different assessments can have different maxima. Up to 2,000 rows per workbook import; academic and disciplinary marks are separate. The Headmaster can also import from the discipline inbox.
+- **Dean of studies:** enter a class assessment in **Academics > Class marks sheet**, with any subject and maximum, then review and save the whole class. Import `.xlsx` reports using either `Code`, `Subject`, `Assessment`, `Score`, `Maximum` rows or `Code` plus one column per subject. For subject-column reports specify the assessment name and shared maximum; blank scores are skipped. Import previews are validated server-side before saving. PDF/image report extraction is not supported. Use registered student codes. Preview validates all rows; saving updates matching student/term/subject/assessment records atomically. Different assessments can have different maxima. Up to 2,000 rows per workbook import; academic and disciplinary marks are separate. The Headmaster can also import from the discipline inbox.
 - **Teacher:** report an incident using student, category, date and notes. Teachers can see the status and review note on their own reports. They cannot scan students, deduct conduct marks, view family data or use the discipline dashboard. Discipline staff use **Inbox** to close the report without deduction or record it as a deduction under their own authorization. A report can be reviewed once; a report from an archived term cannot become a new deduction.
 - **Review follow-up:** Overview shows pending teacher/family item counts when the workspace refreshes or loads. Teacher report review offers a non-saving deduction preview with the resulting conduct balance, support indicator and number of parent drafts. Saving checks authorization and revision again and commits the school change, resolved report and audit entry atomically. Family comments can receive an optional discipline response, visible only to accounts linked to that student; reviewed comments cannot be overwritten by another review action.
 - **Parent/family:** view only linked students, their selected-term academic/conduct marks and incident history. Comments can be added to signed or pending incidents. Comments do not change marks or sign an acknowledgment; discipline staff review them in Inbox. Parent accounts have no school-wide search or scanning access.
@@ -98,3 +93,21 @@ npm run build
 ```
 
 Tests cover decimal baselines, adjustable scales, historical membership, server roles, overspending, immutable incidents, acknowledgments, archived rosters and report filters. Old browser-local prototype records are not automatically uploaded to Neon.
+
+
+Student photos and parent access:
+- Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET for photo uploads. Student forms also accept HTTPS Cloudinary image upload URLs. Excel imports accept an optional Photo URL column and display photos in the review before saving.
+- Run `npm run seed` after updating to add the parent temporary-password columns without overwriting school records.
+- The Headmaster creates a Parent account in Staff, selects that parent's children and supplies a temporary password of at least 12 characters. Share credentials privately. Temporary passwords expire after seven days; parents must replace them before viewing records. Reset an expired password through Edit account; that issues another seven-day temporary password and revokes existing sessions.
+- Incident responses can be Deduction, Incident only or Warning. The latter two record zero deductions, retain history and create notices explicitly stating no marks were deducted. Repeated incidents can still trigger support indicators.
+- Student directory class folders support name/code/class/phone search, conduct and attendance filters, and sorting. Active dated suspension decisions override attendance while their dates are current. An expired suspension automatically ceases to show as active.
+- Photo upload follows Cloudinary's server-side authenticated upload API: https://cloudinary.com/documentation/image_upload_api_reference
+
+
+Nurse visits and home leave:
+- Run `npm run migrate:care` once on an existing installation (or `npm run seed` for setup). This adds the care register and Nurse account role without changing student conduct or academic records.
+- The Headmaster creates a staff account with role Nurse. Nurses sign in to their own visit and home-leave portal. They cannot change conduct marks, academic results or student enrollment.
+- Discipline staff open Nurse & home leave to book visits or request home leave. The nurse marks arrival and confirms a completed visit with an outcome; the digital confirmation names the nurse and time, replacing a paper attendance slip. Both offices can see the history; clinical notes should remain outside this attendance register.
+- Home leave needs discipline approval. Staff record who collected the student, departure and actual return. Requests can be approved, declined or cancelled; an approved request alone does not mark the student away. Home leave never deducts conduct marks.
+- The register highlights pending approvals, due nurse appointments, students away and overdue returns. Counts update every minute while open; these are in-app reminders, not SMS or background notifications. Search by student name/code/class or reference, filter by status/type/class, and export the register and action history to Excel.
+- Open a student profile for their all-term nurse and leave history. Completed visits remain available as digital proof.

@@ -10,19 +10,20 @@ import {persistSchool} from '../../../lib/persist.mjs';
 const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
 async function context(req){const u=await user();if(!u)throw Error('Sign in required.');const sql=db(),[school]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;return {u,sql,...school}}
 async function linked(sql,u,code){if(u.role!=='Parent')return false;const rows=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id} AND student_code=${code}`;return rows.length>0}
-function publicIncident(c,data){const t=data.terms.find(t=>t.id===c.term);return {id:c.id,term:c.term,termName:t?t.year+' · '+t.name:'Unknown term',category:c.category,notes:c.notes,points:c.points,maximum:t?.max,date:c.date,signed:c.signed,scope:c.scope,officer:c.officer}}
+function publicIncident(c,data){const t=data.terms.find(t=>t.id===c.term);return {id:c.id,term:c.term,termName:t?t.year+' · '+t.name:'Unknown term',category:c.category,notes:c.notes,points:c.points,response:c.response,maximum:t?.max,date:c.date,signed:c.signed,scope:c.scope,officer:c.officer}}
 export async function GET(req){try{
  const {u,sql,data,revision}=await context(req),url=new URL(req.url),termId=url.searchParams.get('termId')||data.active,t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  const terms=data.terms.map(({id,name,year,max,roster})=>({id,name,year,max,archived:!!roster}));
  if(url.searchParams.get('counts')==='1'){requireRole(isDiscipline(u));const [reports]=await sql`SELECT count(*)::int AS pending FROM imy_teacher_reports WHERE status='pending'`;const [comments]=await sql`SELECT count(*)::int AS pending FROM imy_parent_comments WHERE reviewed_by IS NULL`;return Response.json({reports:reports.pending,comments:comments.pending});}
  if(url.searchParams.get('export')==='1'){
-  requireRole(isManager(u));const [academics,scans,teacherReports,parentComments,sanctions,familyLinks]=await Promise.all([sql`SELECT * FROM imy_academics`,sql`SELECT * FROM imy_scans`,sql`SELECT * FROM imy_teacher_reports`,sql`SELECT * FROM imy_parent_comments`,sql`SELECT * FROM imy_sanctions`,sql`SELECT * FROM imy_family_links`]);return Response.json({academics,scans,teacherReports,parentComments,sanctions,familyLinks});
+  requireRole(isManager(u));const [academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare]=await Promise.all([sql`SELECT * FROM imy_academics`,sql`SELECT * FROM imy_scans`,sql`SELECT * FROM imy_teacher_reports`,sql`SELECT * FROM imy_parent_comments`,sql`SELECT * FROM imy_sanctions`,sql`SELECT * FROM imy_family_links`,sql`SELECT * FROM imy_student_care`]);return Response.json({academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare});
  }
  if(u.role==='Parent'){
   const links=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id}`;const codes=links.map(l=>l.student_code),students=data.students.filter(s=>codes.includes(s.code));
+  const attendance=await sql`SELECT student_code,kind FROM imy_sanctions WHERE student_code=ANY(${codes}::text[]) AND start_date <= (now() AT TIME ZONE 'Africa/Kigali')::date AND end_date >= (now() AT TIME ZONE 'Africa/Kigali')::date AND kind IN ('Suspension','Weekend suspension','Absent') ORDER BY CASE WHEN kind='Absent' THEN 1 ELSE 0 END`;
   const marks=await sql`SELECT student_code,term_id,subject,assessment,score,maximum FROM imy_academics WHERE student_code=ANY(${codes}::text[]) AND term_id=${t.id} ORDER BY subject,assessment`;
   const comments=await sql`SELECT c.id,c.student_code,c.incident_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id WHERE c.student_code=ANY(${codes}::text[]) ORDER BY c.created_at DESC`;
-  return Response.json({school:data.school,terms,active:t.id,students:students.map(s=>({code:s.code,name:s.name,className:(t.roster||data.students).find(p=>p.code===s.code)?.className||s.className,summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data))})),marks,comments});
+  return Response.json({school:data.school,terms,active:t.id,students:students.map(s=>({photoUrl:s.photoUrl||'',attendance:attendance.some(a=>a.student_code===s.code&&a.kind!=='Absent')?'Suspended':attendance.some(a=>a.student_code===s.code)?'Absent':s.attendance||'At school',code:s.code,name:s.name,className:(t.roster||data.students).find(p=>p.code===s.code)?.className||s.className,summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data))})),marks,comments});
  }
  requireRole(isDiscipline(u)||['Teacher','Dean of studies'].includes(u.role));
  const students=(t.roster||data.students).map(({code,name,className})=>({code,name,className}));
@@ -31,7 +32,7 @@ export async function GET(req){try{
   return Response.json({school:data.school,terms,active:t.id,students,reports:reports.filter(r=>r.term_id===t.id),offenses:data.offenses});
  }
  const marks=await sql`SELECT student_code,term_id,subject,assessment,score,maximum,updated_at FROM imy_academics WHERE term_id=${t.id} ORDER BY student_code,subject,assessment`;
- if(u.role==='Dean of studies')return Response.json({school:data.school,terms,active:t.id,revision,classes:data.classes,students:(t.roster||data.students).map(s=>({...s,summary:studentSummary(data,t,s)})),marks,moves:data.moves.filter(m=>m.term===t.id),offenses:data.offenses});
+ if(u.role==='Dean of studies')return Response.json({school:data.school,terms,active:t.id,revision,classes:data.classes,students:(t.roster||data.students).map(s=>({...s,summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data))})),marks,moves:data.moves.filter(m=>m.term===t.id),offenses:data.offenses});
  const reports=await sql`SELECT r.*,u.name AS teacher FROM imy_teacher_reports r JOIN imy_staff u ON u.id=r.teacher_id ORDER BY r.created_at DESC`;
  const comments=await sql`SELECT c.id,c.student_code,c.incident_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id ORDER BY c.created_at DESC`;
  return Response.json({school:data.school,terms,active:t.id,students,marks,reports,comments,revision,policy:data.disciplinePolicy||defaultPolicy});
@@ -58,7 +59,7 @@ export async function POST(req){try{
   const scanId=randomUUID();await sql`INSERT INTO imy_scans(id,student_code,term_id,staff_id) VALUES (${scanId},${s.code},${t.id},${u.id})`;
   const marks=await sql`SELECT subject,assessment,score,maximum,term_id FROM imy_academics WHERE student_code=${s.code} AND term_id=${t.id} ORDER BY subject,assessment`;
   const sanctions=await sql`SELECT kind,start_date,end_date,notes FROM imy_sanctions WHERE student_code=${s.code} ORDER BY created_at DESC`;
-  return Response.json({scanId,student:{code:s.code,name:s.name,className:s.className},summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data)),marks,scans,sanctions,terms:data.terms.map(({id,name,year})=>({id,name,year}))});
+  return Response.json({scanId,student:{...s},summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data)),marks,scans,sanctions,terms:data.terms.map(({id,name,year})=>({id,name,year}))});
  }
  if(f.action==='academicPreview'||f.action==='academicImport'){
   requireRole(canAcademics(u));if(t.roster)throw Error('Archived academic records cannot be changed.');const rows=validateAcademicRows(f.rows,data,t.id);
@@ -99,7 +100,8 @@ export async function POST(req){try{
   requireRole(isDiscipline(u));if(f.reply!==undefined&&(typeof f.reply!=='string'||f.reply.length>1000))throw Error('Reply must be at most 1,000 characters.');const changed=await sql`UPDATE imy_parent_comments SET reviewed_by=${u.id},reply=${f.reply?.trim()||null} WHERE id=${f.id} AND reviewed_by IS NULL RETURNING id`;if(!changed.length)throw Error('Comment has already been reviewed.');return Response.json({ok:true});
  }
  if(f.action==='sanction'){
-  requireRole(isManager(u));if(!data.students.some(s=>s.code===f.code)||!['Weekend suspension','Suspension','Guidance meeting'].includes(f.kind)||!clean(f.notes,1000)||!/^\d{4}-\d{2}-\d{2}$/.test(f.start)||!/^\d{4}-\d{2}-\d{2}$/.test(f.end)||f.start>f.end)throw Error('Choose a student, action, valid dates and a management decision note.');
+  requireRole(isManager(u));if(t.roster)throw Error('Management actions must be recorded in the open term.');
+  if(!data.students.some(s=>s.code===f.code)||!['Weekend suspension','Suspension','Guidance meeting','Absent'].includes(f.kind)||!clean(f.notes,1000)||!/^\d{4}-\d{2}-\d{2}$/.test(f.start)||!/^\d{4}-\d{2}-\d{2}$/.test(f.end)||!Number.isFinite(Date.parse(f.start))||!Number.isFinite(Date.parse(f.end))||new Date(f.start).toISOString().slice(0,10)!==f.start||new Date(f.end).toISOString().slice(0,10)!==f.end||f.start>f.end)throw Error('Choose a student, action, valid dates and a management decision note.');
   await sql`INSERT INTO imy_sanctions(id,student_code,term_id,kind,start_date,end_date,notes,staff_id) VALUES (${randomUUID()},${f.code},${t.id},${f.kind},${f.start},${f.end},${f.notes.trim()},${u.id})`;return Response.json({ok:true});
  }
  throw Error('Unknown portal action.');

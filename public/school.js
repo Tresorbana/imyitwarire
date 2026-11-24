@@ -1,8 +1,8 @@
 const main=document.querySelector('#main'),modal=document.querySelector('#modal'),toast=document.querySelector('#toast');
 const esc=xmlText;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-let data, revision, deliveries=[], providerConfigured=false,staffRows=[],staffFilters={},promotionDraft;
-async function loadData(){const result=await api('/api/state');data=result.data;revision=result.revision;await Promise.all([loadDeliveries(),loadInboxCounts(),...(manage()?[refreshStaff()]:[])])}
+let studentCarePresence=[],studentSanctions=[], directoryFilters={className:'',status:'',sort:'name'}, data, revision, deliveries=[], providerConfigured=false,staffRows=[],staffFilters={},promotionDraft;
+async function loadData(){const result=await api('/api/state');data=result.data;studentSanctions=result.sanctions||[];studentCarePresence=result.carePresence||[];revision=result.revision;await Promise.all([loadDeliveries(),loadInboxCounts(),...(manage()?[refreshStaff()]:[])])}
 async function refreshStaff(){staffRows=await api('/api/staff?'+new URLSearchParams({termId:data.active,...staffFilters}))}
 async function loadDeliveries(){try{const result=await api('/api/notices');deliveries=result.deliveries;providerConfigured=result.configured}catch{}}
 async function save(){const viewing=data.active;try{const result=await api('/api/state',{method:'PUT',body:JSON.stringify({data,revision})});data=result.data;revision=result.revision;data.active=viewing}catch(e){await loadData();render();throw e}}
@@ -35,7 +35,7 @@ function show(html){
  stopCamera();modal.classList.remove('wide-dialog','student-scan');modal.innerHTML=`<div class="dialog-top">${button('close','<span class="sr-only">Close</span>','','close')}</div>`+html;if(!modal.open)modal.showModal();
 }
 function setNav(){
- const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],['classes','Classes'],['codebook','Codebook'],['notifications','Notices'],['inbox','Inbox'],['reports','Reports'],...(manage()?[['staff','Staff']]:[]),['settings','School']];
+ const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],['classes','Classes'],['codebook','Codebook'],['notifications','Notices'],['inbox','Inbox'],['care','Nurse & home leave'],['reports','Reports'],...(manage()?[['staff','Staff']]:[]),['settings','School']];
  const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(id==='settings'?'account':id)}<span>${label}</span></button>`;
  document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div><nav class="desktop-nav" aria-label="Main navigation">${links.map(navButton).join('')}</nav><button class="account-button" data-auth="profile" aria-label="My account">${icon('account')}</button>`;
  let tabs=document.querySelector('.mobile-tabs');if(!tabs){tabs=document.createElement('nav');tabs.className='mobile-tabs';tabs.setAttribute('aria-label','Main navigation');document.querySelector('.shell').append(tabs)}
@@ -46,8 +46,10 @@ function render(){
  setNav();
  const t=term();
  main.innerHTML=`<div class="school-strip"><div class="school-context"><strong>${esc(data.school.name)}</strong><small>${esc(role())}</small></div><label class="term-switch">${icon('calendar')}<span><small>Academic period${t.roster?' · Archived':''}</small><select id="termSelect" aria-label="Academic year and term">${opts(data.terms.map(t=>[t.id,t.year+' · '+t.name]),t.id)}</select></span></label></div>`;
- const screens={overview,students,cases,notifications,reports,settings,classes,codebook,staff:staffPage,inbox};
- main.insertAdjacentHTML('beforeend',screens[page]());
+ const screens={overview,students,cases,notifications,reports,settings,classes,codebook,staff:staffPage,inbox,care:careWorkspace};
+ main.insertAdjacentHTML('beforeend',screens[page]());if(page==='care')refreshCare().catch(e=>{const target=document.querySelector('#careRecords');if(target)target.textContent=e.message});
+ const crumb=document.querySelector('#crumb');if(crumb)crumb.textContent=({overview:'Overview',students:'Students',cases:'Incidents',notifications:'Notices',reports:'Reports',settings:'School',classes:'Classes',codebook:'Codebook',staff:'Staff',inbox:'Inbox'})[page]||'School';
+ const chip=document.querySelector('header .chip');if(chip)chip.textContent=t.year+' · '+t.name;
 }
 function overview(){
  const list=termCases(), signed=list.filter(c=>c.signed).length;
@@ -63,10 +65,14 @@ function overview(){
  <section class="panel conduct-panel"><h2>Conduct scores</h2><div class="conduct-score"><div class="ring" style="--part:${100*mean/term().max}%"><div><strong>${mean}</strong><span>out of ${term().max}</span></div></div><div class="conduct-caption"><strong>${round(100*mean/term().max)}%</strong><span>School average</span><small>${roster().length} students · ${esc(term().name)}</small></div></div></section></div>`;
 }
 function students(){
- return panel('Student directory',`<div class="line"><input id="studentSearch" aria-label="Search students" placeholder="Search name, code, class or phone"><div class="toolbar">${button('scan','Scan card','','scan')}${manage()?button('student','Add student','primary','plus')+button('import','Upload Excel','','reports')+button('move','Move students'):''}</div></div><div id="studentList">${studentTable('')}</div>`);
+ return panel('Student directory',`<div class="line"><input id="studentSearch" aria-label="Search students" placeholder="Search name, code, class or phone"><div class="toolbar">${button('scan','Scan card','','scan')}${manage()?button('student','Add student','primary','plus')+button('import','Upload Excel','','reports')+button('move','Move students'):''}</div></div><div class="form-grid"><label>Class folder<select id="directoryClass">${opts([['','All classes'],...classNames()],directoryFilters.className)}</select></label><label>Status<select id="directoryStatus">${opts([['','All statuses'],'Good standing','Needs support','Priority review','Suspended','Absent','Left school','Home leave','Overdue return','With nurse'],directoryFilters.status)}</select></label><label>Sort<select id="directorySort">${opts([['name','Name A-Z'],['marks','Lowest conduct marks'],['incidents','Most incidents'],['className','Class']],directoryFilters.sort)}</select></label></div><div id="studentList">${studentTable('')}</div>`);
 }
+function attendanceStatus(s){const home=studentCarePresence.find(r=>r.code===s.code&&r.kind==='home'&&r.status==='departed');if(home)return new Date(home.expectedReturn)<new Date()?'Overdue return':'Home leave';if(studentCarePresence.some(r=>r.code===s.code&&r.kind==='visit'&&r.status==='arrived'))return 'With nurse';const active=studentSanctions.find(r=>r.student_code===s.code&&String(r.start_date).slice(0,10)<=today()&&String(r.end_date).slice(0,10)>=today()&&['Suspension','Weekend suspension','Absent'].includes(r.kind));return active?(active.kind==='Absent'?'Absent':'Suspended'):(s.attendance||'At school')}
+function conductStatus(s){const p=data.disciplinePolicy||{warningPct:50,reviewPct:25,repeatCount:3},pct=score(s)/term().max*100;return pct<=p.reviewPct?'Priority review':pct<=p.warningPct||termCases().filter(c=>c.members.includes(s.code)).length>=p.repeatCount?'Needs support':'Good standing'}
+function studentPhoto(s){return s.photoUrl&&/^https:\/\/res\.cloudinary\.com\//.test(s.photoUrl)?`<img class="student-photo" src="${esc(s.photoUrl)}" alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="student-avatar">${esc(s.name[0]||'?')}</span>`}
 function studentTable(query){
- return table(['Student','Class','Parent phone','Marks','Support indicator'],roster().filter(s=>[s.name,s.code,s.className,s.phone].join(' ').toLowerCase().includes(query.toLowerCase())).map(s=>[profileButton(s),esc(s.className),esc(s.phone||'—'),score(s)+'/'+term().max,studentIndicator(s)]));
+ const rows=roster().filter(s=>query.toLowerCase().split(/\s+/).every(q=>[s.name,s.code,s.className,s.phone].join(' ').toLowerCase().includes(q))&&(!directoryFilters.className||s.className===directoryFilters.className)&&(!directoryFilters.status||[attendanceStatus(s),conductStatus(s)].includes(directoryFilters.status))).sort((a,b)=>directoryFilters.sort==='marks'?score(a)-score(b):directoryFilters.sort==='incidents'?termCases().filter(c=>c.members.includes(b.code)).length-termCases().filter(c=>c.members.includes(a.code)).length:String(a[directoryFilters.sort]).localeCompare(String(b[directoryFilters.sort])));
+ return `<p class="muted">${rows.length} students found</p>`+classNames().filter(k=>!directoryFilters.className||k===directoryFilters.className).map(k=>{const group=rows.filter(s=>s.className===k);return `<details class="class-folder" open><summary>${esc(k)} - ${group.length} students</summary>${table(['Student','Parent phone','Marks','Support indicator','School status'],group.map(s=>[studentPhoto(s)+profileButton(s),esc(s.phone||'?'),score(s)+'/'+term().max,studentIndicator(s),esc(attendanceStatus(s))]))}</details>`}).join('');
 }
 function cases(){
  return panel('Incident register',`<div class="line"><input id="caseSearch" aria-label="Search incidents" placeholder="Search student, class, offense or staff"><div class="toolbar">${button('incident','Record incident','primary','plus')}</div></div><div id="caseList">${caseTable()}</div>`);
@@ -75,7 +81,7 @@ function caseTable(query=''){
  return table(['Subject','Incident','Marks','Date','Recorded by','Acknowledgment'],termCases().filter(c=>[c.target,find(c.target)?.name,c.category,c.className,c.officer,c.notes,c.date].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>[
  c.scope==='student'&&find(c.target)?profileButton(find(c.target)):esc(c.target)+' <small>Whole class</small>',
  esc(c.category)+(c.notes?`<br><small class="case-notes">${esc(c.notes)}</small>`:''),
- `<span class="bad">−${c.points}</span>`,esc(c.date),esc(c.officer),
+ `<span class="${c.points?'bad':'chip'}">${c.points?'Deducted '+c.points:esc(c.response||'Incident only')+' - no marks deducted'}</span>`,esc(c.date),esc(c.officer),
  c.signed?'<span class="chip green">Signed</span>':`<button class="chip amber" data-sign="${esc(c.id)}">Mark signed</button>`
  ]));
 }
@@ -99,19 +105,19 @@ function settings(){
  const t=term();
  return panel('School settings',`<p class="muted">Headmaster → Head of discipline → Patrons and matrons. All four roles can record deductions.</p>
  <div class="toolbar">${manage()?button('term','New term','primary','plus')+button('scale','Edit term marks')+button('classmark','Set class marks')+button('offense','Manage offenses')+button('templates','Message templates'):''}</div>
- <h3>School identity</h3><p><strong>${esc(data.school.name)}</strong><br>${esc(data.school.location)}<br>${esc(data.school.phone)} · ${esc(data.school.email)}</p><div class="toolbar">${manage()?button('school','Edit school profile')+button('staffList','Manage staff'):''}${manage()?button('backup','Export complete school data'):''}</div><h3>Term marks</h3><p>${esc(t.year)} · ${esc(t.name)} · ${t.max} maximum marks${t.roster?' · Archived roster':''}</p>
+ <h3>School identity</h3><p><strong>${esc(data.school.name)}</strong><br>${esc(data.school.location)}<br>${esc(data.school.phone)} · ${esc(data.school.email)}</p><div class="toolbar">${manage()?button('school','Edit school profile')+button('staffList','Manage staff')+(identity.role==='Headmaster'?'<button data-production="retire">Remove demo setup</button>':''):''}${manage()?button('backup','Export complete school data'):''}</div><h3>Term marks</h3><p>${esc(t.year)} · ${esc(t.name)} · ${t.max} maximum marks${t.roster?' · Archived roster':''}</p>
  <h3>Offense defaults</h3>${table(['Offense','Default deduction'],data.offenses.map(o=>[esc(o.name),o.points??'Entered at recording']))}`);
 }
 function profile(code){
  const s=roster().find(s=>s.code===code)||find(code);
  if(!s){notice('Student record unavailable');return}
- show(`<h2>${esc(s.name)}</h2><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance · ${esc(term().name)}</strong><span class="chip">${score(s)}/${term().max}</span></div><section class="student-history"><div class="line"><h3>Past incidents</h3><label class="history-filter">Show<select id="historyScope" data-code="${esc(code)}" aria-label="Incident history period"><option value="all">All terms</option><option value="current">Selected term</option></select></label></div><div id="studentHistory">${studentHistory(code)}</div></section><div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${button('scan','Scan another student','','scan')}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
- modal.classList.add('wide-dialog');
+ show(`${studentPhoto(s)}<h2>${esc(s.name)}</h2>${studentIndicator(s)}<p>${esc(attendanceStatus(s))}</p><p class="notice-copy">${esc(s.supportNote||'')}</p><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance · ${esc(term().name)}</strong><span class="chip">${score(s)}/${term().max}</span></div><section class="student-history"><div class="line"><h3>Past incidents</h3><label class="history-filter">Show<select id="historyScope" data-code="${esc(code)}" aria-label="Incident history period"><option value="all">All terms</option><option value="current">Selected term</option></select></label></div><div id="studentHistory">${studentHistory(code)}</div></section><h3>Nurse visits &amp; home leave</h3><div id="profileCareHistory" data-code="${esc(code)}">Loading visit and leave history...</div><div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${manage()&&!term().roster?`<button data-portal="sanction" data-code="${esc(code)}">Record management action</button>`:''}<button data-profile-details="${esc(code)}">Academic marks &amp; management actions</button>${button('scan','Scan another student','','scan')}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
+ modal.classList.add('wide-dialog');careProfileHistory(code);
 }
 function studentHistory(code,scope='all'){
  const records=data.incidents.filter(c=>c.members.includes(code)&&(scope!=='current'||c.term===term().id)).sort((a,b)=>b.date.localeCompare(a.date));
  if(!records.length)return '<p class="history-empty">No past incidents recorded '+(scope==='current'?'in the selected term.':'across any term.')+'</p>';
- return `<p class="muted">${records.length} incident${records.length===1?'':'s'} · Newest first. Includes whole-class incidents affecting this student.</p>`+table(['Date / term','Incident / notes','Deduction','Recorded by','Acknowledgment'],records.map(c=>{const t=data.terms.find(t=>t.id===c.term);return [esc(c.date)+`<br><small>${esc(t?t.year+' · '+t.name:'Unknown term')} · ${esc(c.className)}</small>`,`<strong>${esc(c.category)}</strong>${c.scope==='class'?'<br><span class="chip">Whole class</span>':''}<br><span class="notice-copy">${esc(c.notes||'')}</span>`,`<span class="bad">−${c.points}</span><br><small>Term maximum: ${esc(t?.max??'—')}</small>`,esc(c.officer),c.signed?'<span class="chip green">Signed</span>':'<span class="chip amber">Pending</span>']}));
+ return `<p class="muted">${records.length} incident${records.length===1?'':'s'} · Newest first. Includes whole-class incidents affecting this student.</p>`+table(['Date / term','Incident / notes','Deduction','Recorded by','Acknowledgment'],records.map(c=>{const t=data.terms.find(t=>t.id===c.term);return [esc(c.date)+`<br><small>${esc(t?t.year+' · '+t.name:'Unknown term')} · ${esc(c.className)}</small>`,`<strong>${esc(c.category)}</strong>${c.scope==='class'?'<br><span class="chip">Whole class</span>':''}<br><span class="notice-copy">${esc(c.notes||'')}</span>`,`<span class="${c.points?'bad':'chip'}">${c.points?'Deducted '+c.points:esc(c.response||'Incident only')+' - no marks deducted'}</span><br><small>Term maximum: ${esc(t?.max??'—')}</small>`,esc(c.officer),c.signed?'<span class="chip green">Signed</span>':'<span class="chip amber">Pending</span>']}));
 }
 function dialogForm(id,title,contents,label='Save'){
  show(`<h2>${title}</h2><form id="${id}">${contents}<p id="formStatus" role="status"></p><button class="primary">${label}</button></form>`);
@@ -122,7 +128,7 @@ function field(label,name,value='',type='text',attrs='required'){
 function incident(code=''){
  if(term().roster){notice('This term is archived');return}
  dialogForm('incidentForm','Record incident',`
- <div class="form-grid"><label>Apply deduction to<select name="scope">${opts([['student','One student'],['class','Whole class']])}</select></label>
+ <div class="form-grid"><label>Response<select name="response">${opts(['Deduction','Incident only','Warning'])}</select></label><label>Apply to<select name="scope">${opts([['student','One student'],['class','Whole class']])}</select></label>
  <label id="studentTarget">Student<select name="student">${opts([['','Select a student'],...data.students.map(s=>[s.code,s.name+' · '+s.className])],code)}</select></label>
  <label id="classTarget" hidden>Class<select name="className">${opts(classNames())}</select></label>
  <label>Offense<select name="category">${opts(data.offenses.map(o=>o.name))}</select></label>
@@ -130,7 +136,7 @@ function incident(code=''){
  ${field('Marks to deduct','points',data.offenses[0].points,'number','required min="0.01" step="0.01"')}
  ${field('Incident date','date',today(),'date','required max="'+today()+'"')}</div>
  <label>Incident notes<textarea name="notes" rows="3" maxlength="500" required></textarea></label>
- <small>Change the suggested deduction if the incident calls for a different amount.</small><section class="student-history" id="incidentStudentHistory" ${code?'':'hidden'}><h3>Past incidents · all terms</h3><div id="incidentHistoryContent">${code?studentHistory(code):''}</div></section>`,'Save deduction');
+ <small>Change the suggested deduction if the incident calls for a different amount.</small><section class="student-history" id="incidentStudentHistory" ${code?'':'hidden'}><h3>Past incidents · all terms</h3><div id="incidentHistoryContent">${code?studentHistory(code):''}</div></section>`,'Save incident');
 }
 function studentForm(code=''){
  const s=find(code)||{};
@@ -138,13 +144,13 @@ function studentForm(code=''){
  <input type="hidden" name="original" value="${esc(code)}">
  ${field('Student name','name',s.name)}${field('Student code / SDMS ID','code',s.code,'text',code?'required readonly':'required maxlength="40"')}
  ${field('Class','className',s.className,'text',code?'required readonly':'required maxlength="30"')}
- ${field('Parent phone','phone',s.phone,'tel','placeholder="+250..."')}`);
+ ${field('Parent phone','phone',s.phone,'tel','placeholder="+250..."')}${studentDetailFields(s)}`);
 }
 function scan(){
- dialogForm('scanForm','Scan student card',`<p class="muted">Scan a card or enter the student code to review their past incidents across all terms and current marks before recording a new incident.</p>${field('Card code','code','','text','required autofocus placeholder="RCA-26031"')}
+ dialogForm('scanForm','Scan student card',`<p class="muted">Scan a card or search by student name, code or class to review their past incidents across all terms and current marks before recording a new incident.</p>${field('Name, code or class','code','','text','required autofocus ')}
  <button type="button" data-action="camera">${icon('camera')} Use camera</button><video id="video" hidden muted playsinline></video>`,'Find student');
 }
-async function lookup(code){if(!portalRole()){const viewing=data.active;await loadData();if(data.terms.some(t=>t.id===viewing))data.active=viewing;}await showScannedStudent(code)}
+async function lookup(code){if(!portalRole()){const viewing=data.active;await loadData();if(data.terms.some(t=>t.id===viewing))data.active=viewing;}const people=portalRole()?portalData.students:roster(),exact=people.find(s=>s.code===code.trim().toUpperCase());if(exact){await showScannedStudent(exact.code);return}const words=code.trim().toLowerCase().split(/\s+/),matches=people.filter(s=>words.every(w=>[s.name,s.code,s.className].join(' ').toLowerCase().includes(w)));if(!matches.length)throw Error('No student matches this name, code or class.');if(matches.length===1){await showScannedStudent(matches[0].code);return}show('<h2>Select a student</h2>'+table(['Name','Class','Code','Open'],matches.map(s=>[esc(s.name),esc(s.className),esc(s.code),`<button data-lookup="${esc(s.code)}">View student</button>`])))}
 async function startCamera(){
  if(!window.BarcodeDetector||!navigator.mediaDevices?.getUserMedia)throw Error('Camera QR scanning is unavailable in this browser. Enter the card code instead.');
  stopCamera();const attempt=cameraRun,detector=new BarcodeDetector({formats:['qr_code']});
@@ -168,14 +174,14 @@ function admin(action){
  if(action==='school')schoolForm();
  if(action==='class')classForm();
  if(action==='staff')staffForm();
- if(action==='term')dialogForm('termForm','Create term',`<p class="muted">Creating a term archives the current open term and snapshots its roster. New term marks start at the configured maximum.</p>${field('Academic year','year',t.year)}${field('Term name','name','Term '+(data.terms.length+1))}${field('Maximum marks','max',40,'number','required min="0.01" step="0.01"')}`);
- if(action==='scale')dialogForm('scaleForm','Edit term marks',field('Maximum marks','max',t.max,'number','required min="0.01" step="0.01"'));
+ if(action==='term')dialogForm('termForm','Create term',`<p class="muted">Creating a term archives the current open term and snapshots its roster. New term marks start at the configured maximum.</p>${field('Academic year','year',t.year)}${field('Term name','name','Term '+(data.terms.length+1))}${field('Maximum marks','max',t.max,'number','required min="0.01" step="0.01"')}`);
+ if(action==='scale')dialogForm('scaleForm','Edit term marks',field('Academic year','year',t.year)+field('Term name','name',t.name)+field('Maximum marks','max',t.max,'number','required min="0.01" step="0.01"'));
  if(action==='classmark')dialogForm('classmarkForm','Set class opening marks',`<p class="muted">Enter the class baseline before deductions recorded in this term.</p><label>Class<select name="className" required>${opts(classNames())}</select></label>${field('Opening marks','marks',base(classNames()[0]),'number','required min="0" step="0.01"')}`);
  if(action==='offense')offenseForm();
  if(action==='templates')dialogForm('templatesForm','Parent message templates',`<p class="muted">Fields you can insert: {student}, {class}, {points}, {incident}, {score}, {maximum}, {date}.</p>${Object.entries(data.templates).map(([channel,body])=>`<label>${channel}<textarea name="${channel}" required rows="4" maxlength="1000">${esc(body)}</textarea></label>`).join('')}`);
  if(action==='import'){
    importPlan=null;
-   show(`<h2>Import students from Excel</h2><p class="muted">Use the first worksheet. Required columns are Name, Code and Class. Store Parent phone as text to retain the + or leading zeros.</p>${button('template','Download Excel template','','reports')}<form id="importForm"><label>Excel workbook<input type="file" name="file" accept=".xlsx" required></label><p id="formStatus" role="status"></p><button class="primary">Review import</button></form>`);
+   show(`<h2>Import students from Excel</h2><p class="muted">Use the first worksheet. Required columns are Name, Code and Class. Photo URL is optional; use a Cloudinary image upload URL and check the preview. Store Parent phone as text to retain the + or leading zeros.</p>${button('template','Download Excel template','','reports')}<form id="importForm"><label>Excel workbook<input type="file" name="file" accept=".xlsx" required></label><p id="formStatus" role="status"></p><button class="primary">Review import</button></form>`);
  }
  if(action==='move')dialogForm('moveForm','Move students',`<p class="muted">Choose students, or leave the selection empty and pick a source class. For year-end moves, archive the previous term by creating the new term first.</p><label>Students (optional)<select name="codes" multiple size="5">${opts(data.students.map(s=>[s.code,s.name+' · '+s.className]))}</select></label><div class="form-grid"><label>Source class<select name="source"><option value="">Choose class</option>${opts([...new Set(data.students.map(s=>s.className))])}</select></label><label>Move type<select name="type">${opts(['Class transfer','Promotion','Repeat year'])}</select></label>${field('Destination class','destination')}${field('Effective date','date',today(),'date','required max="'+today()+'"')}</div>`,'Save movement');
 }
@@ -193,15 +199,16 @@ function parentDrafts(c,members){
  }
 }
 function studentValues(raw){
+ const photoUrl=String(raw.photoUrl||'').trim(),attendance=raw.attendance||'At school',supportNote=raw.supportNote||'';if(photoUrl&&!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(photoUrl))throw Error('Use a Cloudinary image upload URL.');
  const name=String(raw.name??'').trim(),code=String(raw.code??'').trim().toUpperCase(),className=String(raw.className??'').trim().toUpperCase(),phone=String(raw.phone??'').trim().replace(/[ ()-]/g,'');
  if(!name||!code||!className)throw Error('Name, code and class are required.');
  if(phone&&!/^\+?\d{8,15}$/.test(phone))throw Error('Parent phone must contain 8–15 digits and may start with +.');
- return {name,code,className,phone};
+ return {name,code,className,phone,photoUrl,attendance,supportNote};
 }
 async function reviewImport(file){
  const rows=await readWorkbook(file);
  const header=(rows.shift()||[]).map(s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,''));
- const aliases={name:['name','fullname','studentname','names'],code:['code','studentcode','sdmsid','sdmscode'],className:['class','classname'],phone:['parentphone','parentphonenumber','phone','guardianphone']};
+ const aliases={name:['name','fullname','studentname','names'],code:['code','studentcode','sdmsid','sdmscode'],className:['class','classname'],photoUrl:['photourl','photo','cloudinaryurl'],phone:['parentphone','parentphonenumber','phone','guardianphone']};
  const columns=Object.fromEntries(Object.entries(aliases).map(([key,names])=>[key,header.findIndex(h=>names.includes(h))]));
  if(['name','code','className'].some(k=>columns[k]<0))throw Error('Add Name, Code and Class headers in the first row.');
  const plan=[], errors=[], seen=new Set();
@@ -215,7 +222,7 @@ async function reviewImport(file){
    }catch(e){errors.push('Row '+(i+2)+': '+e.message)}
  });
  importPlan=plan;
- show(`<h2>Review student import</h2><p>${plan.length} ready to add · ${errors.length} skipped</p>${errors.length?`<ul>${errors.slice(0,20).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}${table(['Name','Code','Class','Parent phone'],plan.slice(0,12).map(s=>[s.name,s.code,s.className,s.phone].map(esc)))}${plan.length?button('commitImport','Import '+plan.length+' students','primary'):''}`);
+ show(`<h2>Review student import</h2><p>${plan.length} ready to add · ${errors.length} skipped</p>${errors.length?`<ul>${errors.slice(0,20).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}${table(['Name','Code','Class','Parent phone','Photo'],plan.slice(0,12).map(s=>[...[s.name,s.code,s.className,s.phone].map(esc),studentPhoto(s)]))}${plan.length?button('commitImport','Import '+plan.length+' students','primary'):''}`);
 }
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -250,7 +257,7 @@ async function runReport(format,values){
  else if(values.type!=='term'){const title=titles[values.type];sheets={[title]:sheets[title]}}else{sheets['Term configuration']=[['Academic year','Term','Maximum'],[t.year,t.name,t.max]];sheets['Offense defaults']=[['Offense','Default marks','Punishment','Guidance'],...data.offenses.map(o=>[o.name,o.points??'Adjustable',o.punishment||'',o.description||''])];sheets['Message templates']=[['Channel','Template'],...Object.entries(data.templates)];}
  const metadata=[['School',data.school.name],['Location',data.school.location],['Contacts',data.school.phone+' · '+data.school.email],['Imyitwarire discipline report'],['System-generated'],['Academic year',t.year],['Term',t.name],['Maximum marks',t.max],['Generated on',today()],['Generated by',identity.name]];
  if(values.type!=='term')metadata.push(['From',values.from||'Any'],['To',values.to||'Any'],['Class',values.className||'All'],['Offense',values.category||'All'],['Staff',values.officer||'All'],['Acknowledgment',values.ack||'Any'],['Search',values.q||'']);
- if(format==='excel'){download(workbook({Report:metadata,...sheets}),'imyitwarire-'+values.type+'-'+today()+'.xlsx');return}
+ if(format==='excel'){download(workbook({Report:metadata,...sheets},{localize:true}),'imyitwarire-'+values.type+'-'+today()+'.xlsx');return}
  const html=`<div class="report-letterhead"><span class="report-seal">${icon('brand')}</span><div><h2>${esc(data.school.name)}</h2><p>${esc(data.school.location)} · ${esc(data.school.phone)}<br>${esc(data.school.email)}</p></div></div>`+metadata.map(([k,v])=>`<div><strong>${esc(k)}</strong> ${esc(v||'')}</div>`).join('')+Object.entries(sheets).map(([title,[headers,...rows]])=>`<h3>${esc(title)}</h3>`+table(headers,rows.map(row=>row.map(esc)))).join('');
  const preview=document.querySelector('#reportPreview');
  if(preview)preview.innerHTML=html;
@@ -260,17 +267,17 @@ function saveIncident(f){
  requireOpen();
  const scope=f.scope, subject=scope==='student'?find(f.student):null;
  const members=scope==='class'?data.students.filter(s=>s.className===f.className):subject?[subject]:[];
- const points=round(Number(f.points)), category=f.category==='Other'?f.custom.trim():f.category;
+ const points=f.response&&f.response!=='Deduction'?0:round(Number(f.points)), category=f.category==='Other'?f.custom.trim():f.category;
  if(!members.length||!category||!f.notes.trim())throw Error('Choose a subject, enter an offense and add incident notes.');
- if(!Number.isFinite(points)||points<=0||points>term().max)throw Error('Enter a deduction between 0.01 and '+term().max+'.');
+ if(!Number.isFinite(points)||points<0||points>term().max)throw Error('Enter marks between 0 and '+term().max+'.');
  if(scope==='class'&&points>classScore(f.className))throw Error('Deduction exceeds the remaining shared class marks.');
  if(scope==='student'&&points>score(subject))throw Error('Deduction exceeds the student’s remaining marks.');
- const c={id:crypto.randomUUID(),term:term().id,scope,target:subject?.code||f.className,className:subject?.className||f.className,category,points,date:f.date,signed:false,notes:f.notes.trim(),officer:identity.name,members:members.map(s=>s.code)};
+ const c={id:crypto.randomUUID(),term:term().id,scope,target:subject?.code||f.className,className:subject?.className||f.className,category,response:f.response||'Deduction',points,date:f.date,signed:false,notes:f.notes.trim(),officer:identity.name,members:members.map(s=>s.code)};
  data.incidents.unshift(c);parentDrafts(c,members);
 }
 function persistForm(id,f,form){
  if(id==='incidentForm'){saveIncident(f);return}
- if(id==='schoolForm'){if(!manage())throw Error('Management role required.');data.school=Object.fromEntries(['name','location','phone','email','motto'].map(k=>[k,f[k].trim()]));return}
+ if(id==='schoolForm'){if(!manage())throw Error('Management role required.');if(f.year!==undefined){const t=term();if(t.roster)throw Error('Choose the current open term.');if(!f.year.trim()||!f.termName.trim()||!Number.isFinite(Number(f.max))||Number(f.max)<=0)throw Error('Enter a term name, academic year and positive maximum.');Object.assign(t,{year:f.year.trim(),name:f.termName.trim(),max:Number(f.max)})}data.school=Object.fromEntries(['name','location','phone','email','motto'].map(k=>[k,f[k].trim()]));return}
  if(id==='classForm'){if(!manage())throw Error('Management role required.');requireOpen();const name=f.name.trim().toUpperCase();if(data.classes.some(c=>c.name===name))throw Error('Class already exists.');data.classes.push({name,level:f.level.trim(),patron:f.patron.trim()});return}
  if(id==='classEditForm'){if(!manage())throw Error('Management role required.');requireOpen();Object.assign(data.classes.find(c=>c.name===f.name),{level:f.level.trim(),patron:f.patron.trim()});return}
  if(!manage())throw Error('This change requires a school management role.');
@@ -291,6 +298,7 @@ function persistForm(id,f,form){
    data.terms.push(t);data.active=t.id;
  }
  if(id==='scaleForm'){
+  if(!f.name?.trim()||!f.year?.trim())throw Error('Enter a term name, academic year and positive maximum.');term().name=f.name.trim();term().year=f.year.trim();
    const max=Number(f.max);
    if(!Number.isFinite(max)||max<=0||Object.values(term().bases).some(n=>n>max)||termCases().some(c=>c.points>max))throw Error('The maximum must cover existing class marks and recorded deductions.');
    term().max=max;
@@ -357,7 +365,7 @@ document.addEventListener('click',async e=>{
    if(action==='scan'){scan();return}
    if(action==='camera'){await startCamera();return}
    if(action==='template'){
-     download(workbook({Students:[['Name','Code','Class','Parent phone'],['Sample Student','NEW-001','S1A','+250780000001']]}),'student-import-template.xlsx');return;
+     download(workbook({Students:[['Name','Code','Class','Parent phone','Photo URL']]}),'student-import-template.xlsx');return;
    }
    if(action==='commitImport'){
      requireOpen();
@@ -396,7 +404,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
  const form=e.target;
- if(form.getAttribute('id')==='authForm'||form.getAttribute('id').startsWith('portal'))return;
+ if(!form.id||form.id==='authForm'||form.id==='selfProfile'||form.id.startsWith('care')||form.id.startsWith('marksGrid')||form.id.startsWith('portal'))return;
  e.preventDefault();
  const f=Object.fromEntries(new FormData(form));
  try{
@@ -408,24 +416,25 @@ document.addEventListener('submit',async e=>{
    if(form.getAttribute('id')==='staffEditForm'){await api('/api/staff/'+encodeURIComponent(f.id),{method:'PATCH',body:JSON.stringify({...f,studentCodes:new FormData(form).getAll('studentCodes'),active:f.active==='true'})});modal.close();if(f.id===identity.id){await api('/api/auth',{method:'DELETE'});auth();notice('Account updated. Sign in again.')}else{await showStaff();notice('Staff account updated.')}return}
    if(form.getAttribute('id')==='staffForm'){await api('/api/staff',{method:'POST',body:JSON.stringify({...f,studentCodes:new FormData(form).getAll('studentCodes')})});modal.close();await showStaff();notice('Staff account created.');return}
    persistForm(form.getAttribute('id'),f,form);await save();modal.close();render();
-   notice(form.getAttribute('id')==='incidentForm'?'Deduction saved. Parent previews are available for students with a phone number.':'Changes saved.');
+   notice(form.getAttribute('id')==='incidentForm'?'Incident saved. Parent previews are available for students with a phone number.':'Changes saved.');
  }catch(error){message(error.message,form)}
 });
 function classes(){
  const t=term();return `${manage()?`<section class="promotion-callout"><div><span class="eyebrow">READY FOR THE NEXT YEAR?</span><h2>Promote a whole year in one go.</h2><p>Choose destination classes, mark repeaters and review. We preserve the old term for you.</p></div>${button('promotion','Start promotion','primary','promotion')}</section>`:''}`+panel('Classes & enrollment',`<div class="line"><p class="muted">Classes, staff assignments and opening marks.</p><div class="toolbar">${manage()&&!t.roster?button('class','Add class','primary','plus')+button('classmark','Set class marks')+button('move','Transfer students'):''}</div></div>${table(['Class','Level','Patron / matron','Students','Opening marks','Shared balance','Manage'],classNames().map(k=>{const c=data.classes.find(c=>c.name===k)||{};return [esc(k),esc(c.level||'—'),esc(c.patron||'Unassigned'),roster().filter(s=>s.className===k).length,base(k)+'/'+t.max,classScore(k)+'/'+t.max,manage()&&!t.roster?`<button data-classedit="${esc(k)}">Edit</button>`:'—']}))}`)
 }
-function schoolForm(){dialogForm('schoolForm','School profile',field('School name','name',data.school.name)+field('Location / address','location',data.school.location)+field('School phone','phone',data.school.phone,'tel','maxlength="200"')+field('School email','email',data.school.email,'email','maxlength="200"')+field('Motto','motto',data.school.motto,'text','maxlength="200"'))}
-function classForm(name=''){const c=data.classes.find(c=>c.name===name)||{};dialogForm(name?'classEditForm':'classForm',name?'Edit class':'Create class',field('Class name','name',c.name||'','text','required maxlength="30" '+(name?'readonly':''))+field('Level','level',c.level||'Senior 1','text','maxlength="80"')+field('Assigned patron / matron','patron',c.patron||'','text','maxlength="120"'))}
-function staffForm(){dialogForm('staffForm','Create account',field('Full name','name')+field('Email address','email','','email')+`<label>Role<select name="role">${opts(accountRoleChoices())}</select></label>`+accountExtraFields()+field('Temporary password','password','','password','required minlength="12" maxlength="128" autocomplete="new-password"'))}
+function schoolForm(){const setup=!data.school.name;dialogForm('schoolForm',setup?'Set up your school':'School profile',field('School name','name',data.school.name,'text','required maxlength="160"')+field('Location / address','location',data.school.location,'text','maxlength="200"')+field('School phone','phone',data.school.phone,'tel','maxlength="200"')+field('School email','email',data.school.email,'email','maxlength="200"')+field('Motto','motto',data.school.motto,'text','maxlength="200"')+(setup?'<h3>Term configuration</h3>'+field('Academic year','year',term().year,'text','required maxlength="40"')+field('Term name','termName',term().name,'text','required maxlength="80"')+field('Maximum marks','max',term().max,'number','required min="0.01" max="10000" step="0.01"')+'<p>Save your school details, then create classes, add staff and register students.</p>':''))}
+
+function classForm(name=''){const c=data.classes.find(c=>c.name===name)||{};dialogForm(name?'classEditForm':'classForm',name?'Edit class':'Create class',field('Class name','name',c.name||'','text','required maxlength="30" '+(name?'readonly':''))+field('Level','level',c.level||'','text','maxlength="80"')+field('Assigned patron / matron','patron',c.patron||'','text','maxlength="120"'))}
+function staffForm(){dialogForm('staffForm','Create account',field('Full name','name')+field('Email address','email','','email')+`<label>Role<select name="role">${opts(accountRoleChoices())}</select></label>`+accountExtraFields()+'<p class="muted">For parents, link only their children below. Share the email and temporary password privately. The password expires after 7 days and must be replaced at first sign-in.</p>'+field('Temporary password','password','','password','required minlength="12" maxlength="128" autocomplete="new-password"'))}
 async function showStaff(){await refreshStaff();page='staff';if(modal.open)modal.close();render()}
 async function editStaff(id){const staff=await api('/api/staff'),u=staff.find(u=>u.id===id);dialogForm('staffEditForm','Edit account',`<input type="hidden" name="id" value="${esc(id)}">`+field('Full name','name',u.name)+`<label>Role<select name="role">${opts(accountRoleChoices(),u.role)}</select></label><label>Account status<select name="active">${opts([['true','Active'],['false','Disabled']],String(u.active))}</select></label>`+accountExtraFields(u)+field('New password (leave blank to keep current)','password','','password','minlength="12" maxlength="128" autocomplete="new-password"')+'<p class="muted">Updating an account signs that staff member out of all devices.</p>')}
 async function exportPdf(sheets,metadata,values){
- const response=await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:values.type,filters:values,termId:term().id})});
+ const response=await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json','X-App-Language':window.imyLanguage?.()||'en'},body:JSON.stringify({type:values.type,filters:values,termId:term().id})});
  if(!response.ok){const result=await response.json();throw Error(result.error||'Could not create PDF.');}
  download(await response.blob(),'conduct-'+values.type+'-'+today()+'.pdf');
 }
 
-function moreNavigation(){show(`<h2>More from your school</h2><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
+function moreNavigation(){show(`<h2>More from your school</h2><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],['care','Nurse & home leave'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
 function offenseForm(name=''){
  const o=data.offenses.find(o=>o.name===name)||{};
  dialogForm('offenseForm',name?'Edit offense':'Add offense',`<input name="original" type="hidden" value="${esc(name)}">`+field('Offense name','name',o.name||'','text',`required maxlength="80" ${name?'readonly':''}`)+field('Suggested marks (blank means case-by-case)','points',o.points??'','number',`min="0.01" step="0.01" ${name==='Other'?'disabled':''}`)+`<label>Punishment / disciplinary response<textarea name="punishment" rows="2" maxlength="500" placeholder="e.g. Written warning and guidance">${esc(o.punishment||'')}</textarea></label><label>Guidance / circumstances<textarea name="description" rows="3" maxlength="1000" placeholder="Explain how this rule is applied">${esc(o.description||'')}</textarea></label><p class="muted">Saved defaults guide staff. The deduction can still be adjusted when recording an incident.</p>`);
@@ -453,3 +462,12 @@ function buttonMarkup(action,label,style=''){return `<button data-action="${acti
 async function commitPromotion(b){if(!promotionDraft)throw Error('Review promotion first.');b.disabled=true;try{const result=await api('/api/promotions',{method:'POST',body:JSON.stringify({...promotionDraft,mode:'commit'})});data=result.data;revision=result.revision;promotionDraft=null;await refreshStaff();modal.close();page='classes';render();notice('Promotion complete. Previous term records are preserved.')}finally{b.disabled=false}}
 
 window.__imyReady=startAccount();
+
+function studentDetailFields(s){return `<div>${studentPhoto({...s,name:s.name||'Student'})}<label>Upload student photo<input type="file" data-photo-upload accept="image/jpeg,image/png,image/webp"></label><small data-photo-status role="status">JPG, PNG or WebP, up to 5 MB.</small></div>`+field('Cloudinary photo URL','photoUrl',s.photoUrl||'','url','maxlength="1000" placeholder="https://res.cloudinary.com/.../image/upload/..."')+`<label>School status<select name="attendance">${opts(['At school','Absent','Left school'],s.attendance||'At school')}</select></label><label>Support / follow-up notes<textarea name="supportNote" maxlength="1000">${esc(s.supportNote||'')}</textarea></label>`}
+document.addEventListener('change',e=>{const key={directoryClass:'className',directoryStatus:'status',directorySort:'sort'}[e.target.id];if(key){directoryFilters[key]=e.target.value;document.querySelector('#studentList').innerHTML=studentTable(document.querySelector('#studentSearch').value)}if(e.target.name==='response'&&e.target.form?.id==='incidentForm'){const input=e.target.form.elements.points;input.disabled=e.target.value!=='Deduction';input.required=!input.disabled;}});
+
+document.addEventListener('change',async e=>{if(!e.target.matches('[data-photo-upload]')||!e.target.files[0])return;const form=e.target.form,status=form.querySelector('[data-photo-status]'),button=form.querySelector('button.primary');button.disabled=true;status.textContent='Uploading photo...';try{const body=new FormData();body.set('file',e.target.files[0]);const response=await fetch('/api/student-photo',{method:'POST',body});const result=await response.json();if(!response.ok)throw Error(result.error||'Upload failed.');form.elements.photoUrl.value=result.photoUrl;const preview=form.querySelector('.student-photo,.student-avatar');preview.outerHTML=studentPhoto({photoUrl:result.photoUrl,name:form.elements.name.value||'Student'});status.textContent='Photo uploaded. Save the student to attach it.';}catch(error){status.textContent=error.message}finally{button.disabled=false}});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-profile-details]');if(!b)return;try{await showScannedStudent(b.dataset.profileDetails)}catch(error){notice(error.message)}});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lookup]');if(!b)return;try{await lookup(b.dataset.lookup)}catch(error){notice(error.message)}});

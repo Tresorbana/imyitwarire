@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 import {studentSummary,validateAcademicRows} from '../lib/student-summary.mjs';
 import {validateChange} from '../lib/domain.mjs';
 import {canScan,canAcademics,isDiscipline} from '../lib/access.mjs';

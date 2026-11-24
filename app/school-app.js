@@ -9,7 +9,7 @@ export default function SchoolApp({markup}){
   if(!window.__imyHost){const host=document.createElement('div');host.innerHTML=markup;window.__imyHost=host;}
   root.current.replaceChildren(window.__imyHost);
   if(!window.__imyBoot)window.__imyBoot=(async()=>{
-   for(const src of ['/workbook.js','/account.js','/portals.js','/portal-workspace.js','/school.js'])await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Unable to load the school workspace. Refresh to retry.'));document.body.append(script)});
+   for(const src of ['/i18n.js','/workbook.js','/account.js','/portals.js','/portal-workspace.js','/student-care.js','/school.js','/marks-grid.js'])await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Unable to load the school workspace. Refresh to retry.'));document.body.append(script)});
    await window.__imyReady;
   })();
   let mounted=true;

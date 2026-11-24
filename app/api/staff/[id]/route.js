@@ -11,7 +11,7 @@ export async function PATCH(req,{params}){try{
  if(target.role==='Headmaster'&&(f.role!=='Headmaster'||!f.active))throw Error('Keep existing Headmaster accounts active.');
  if(f.password&&(typeof f.password!=='string'||f.password.length<12||f.password.length>128))throw Error('Password must contain 12–128 characters.');
  await sql.transaction([
- sql`UPDATE imy_staff SET name=${f.name.trim()},role=${f.role},active=${f.active},password=${f.password?hash(f.password):target.password},deduction_limit=${fields.deductionLimit} WHERE id=${id}`,
+ sql`UPDATE imy_staff SET name=${f.name.trim()},role=${f.role},active=${f.active},password=${f.password?hash(f.password):target.password},deduction_limit=${fields.deductionLimit},must_change_password=${f.role==='Parent'&&(!!f.password||target.must_change_password)},temporary_password_expires=${f.role==='Parent'?(f.password?new Date(Date.now()+7*86400000).toISOString():target.temporary_password_expires):null} WHERE id=${id}`,
  sql`DELETE FROM imy_family_links WHERE staff_id=${id}`,
  ...fields.studentCodes.map(code=>sql`INSERT INTO imy_family_links(staff_id,student_code) VALUES (${id},${code})`),
  sql`DELETE FROM imy_sessions WHERE staff_id=${id}`,

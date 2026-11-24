@@ -23,7 +23,8 @@ function makeZip(files){
 const sheetNamespace='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const relNamespace='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const packageNamespace='http://schemas.openxmlformats.org/package/2006/relationships';
-function workbook(sheets){
+function workbook(sheets,{localize=false}={}){
+ if(localize&&window.imyTranslate){const t=window.imyTranslate;sheets=Object.fromEntries(Object.entries(sheets).map(([name,rows])=>[t(name).slice(0,31),rows.map((row,i)=>row.map((cell,j)=>i===0||j===0&&['Report','Report details'].includes(name)?t(cell):cell))]));}
  const files={}, names=Object.keys(sheets);
  files['[Content_Types].xml']='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
  files['_rels/.rels']='<Relationships xmlns="'+packageNamespace+'"><Relationship Id="rId1" Type="'+relNamespace+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';

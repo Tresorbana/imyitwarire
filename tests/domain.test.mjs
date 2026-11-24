@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 import {validateChange,score} from '../lib/domain.mjs';
 import {reportSheets} from '../lib/reports.mjs';
 const manager={id:'manager',name:'Headmaster',role:'Headmaster'},patron={id:'patron',name:'Patron',role:'Patron'};

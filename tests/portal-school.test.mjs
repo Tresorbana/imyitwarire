@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {seed} from '../lib/seed.mjs';
+import {seed} from './fixtures/school.mjs';
 import {prepareEnrollment} from '../lib/portal-school.mjs';
 import {portalSheets} from '../lib/portal-reports.mjs';
 const dos={id:'dos',name:'Dean',role:'Dean of studies'},student={code:'NEW-001',name:'New student',className:'S1A',phone:'+250780000001'};
 test('DOS registration accepts explicit fields and preserves discipline records',()=>{
  const before=structuredClone(seed),next=prepareEnrollment(before,{action:'studentSave',termId:'term1',student,incidents:[{points:99}],school:{name:'Forged'}},dos);
- assert.equal(next.students.length,before.students.length+1);assert.deepEqual(next.students.at(-1),student);assert.deepEqual(next.incidents,before.incidents);assert.deepEqual(next.school,before.school);assert.deepEqual(before,seed);
+ assert.equal(next.students.length,before.students.length+1);assert.deepEqual(next.students.at(-1),{...student,photoUrl:'',attendance:'At school',supportNote:''});assert.deepEqual(next.incidents,before.incidents);assert.deepEqual(next.school,before.school);assert.deepEqual(before,seed);
  for(const role of ['Parent','Teacher','Patron','Matron'])assert.throws(()=>prepareEnrollment(seed,{action:'studentSave',termId:'term1',student},{role}),/permission/);
 });
 test('imports reject duplicates, unknown classes and invalid phone numbers without partial enrollment',()=>{
