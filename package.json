@@ -1,1 +1,24 @@
-{"name":"imyitwarire","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"next dev --hostname 0.0.0.0","build":"next build","start":"next start --hostname 0.0.0.0","seed":"node --env-file=.env.local scripts/seed.mjs","test":"node --test tests/*.test.mjs","migrate:care":"node --env-file=.env.local scripts/migrate-care.mjs","migrate:workflows":"node --env-file=.env.local scripts/migrate-workflows.mjs","migrate:parent-issues":"node --env-file=.env.local scripts/migrate-parent-issues.mjs"},"dependencies":{"@neondatabase/serverless":"^1.0.0","jspdf":"^4.2.1","jspdf-autotable":"^5.0.0","next":"^16.0.0","react":"^19.0.0","react-dom":"^19.0.0"}}
+{
+  "name": "imyitwarire",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node init && next dev --hostname 0.0.0.0",
+    "build": "node init && next build",
+    "start": "node init && next start --hostname 0.0.0.0",
+    "seed": "node --env-file=.env.local scripts/seed.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "migrate:care": "node --env-file=.env.local scripts/migrate-care.mjs",
+    "migrate:workflows": "node --env-file=.env.local scripts/migrate-workflows.mjs",
+    "migrate:parent-issues": "node --env-file=.env.local scripts/migrate-parent-issues.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.0",
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
