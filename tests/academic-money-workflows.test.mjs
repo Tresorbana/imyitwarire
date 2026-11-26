@@ -31,6 +31,17 @@ test('teacher workbooks resolve student names in class and preserve zero while s
  assert.equal(parseAcademicWorkbook([['Name','Class','Score'],['Uwase Ariane','S1A',5]],{students:duplicate,subject:'Math',assessment:'Quiz',maximum:20})[0].studentCode,seed.students[0].code);
 });
 function wallet(){return createWallet({amount:1000,note:'Received from student',requestId:'request-001'},patron,seed.students[0],patron,'wallet','deposit-1')}
+test('withdrawals allow an omitted or blank reason while preserving balance and note validation',()=>{
+ for(const reason of [undefined,null,'','   ']){
+  const next=changeWallet(wallet(),{action:'withdraw',amount:400,note:reason,requestId:'request-002'},patron,'withdraw');
+  assert.equal(walletBalance(next),600);assert.equal(next.entries.at(-1).note,'');
+ }
+ assert.equal(changeWallet(wallet(),{action:'withdraw',amount:100,note:'  Collected  ',requestId:'request-002'},patron,'withdraw').entries.at(-1).note,'Collected');
+ assert.throws(()=>changeWallet(wallet(),{action:'withdraw',amount:1001,requestId:'request-002'},patron,'withdraw'),/balance/);
+ for(const reason of [123,'x'.repeat(1001)])assert.throws(()=>changeWallet(wallet(),{action:'withdraw',amount:1,note:reason,requestId:'request-002'},patron,'withdraw'),/reason/);
+ assert.throws(()=>changeWallet(wallet(),{action:'deposit',amount:100,requestId:'request-002'},patron,'deposit'),/note/);
+ assert.throws(()=>changeWallet(wallet(),{action:'correct',entryId:'deposit-1',amount:900,requestId:'request-002'},patron,'correct'),/note/);
+});
 test('student cash deposits and withdrawals conserve balance and retries do not duplicate money',()=>{
  const initial=wallet(),f={action:'withdraw',amount:400,note:'Student collected money',requestId:'request-002'},next=changeWallet(initial,f,patron,'withdraw-1');
  assert.equal(walletBalance(initial),1000);assert.equal(walletBalance(next),600);assert.equal(changeWallet(next,f,patron,'duplicate').entries.length,2);
