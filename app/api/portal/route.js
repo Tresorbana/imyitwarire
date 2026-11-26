@@ -1,3 +1,4 @@
+import {scopedParentComment} from '../../../lib/parent-issues.mjs';
 import {academicPerformance,authorizeAcademicRows,permitsAssessment} from '../../../lib/academics.mjs';
 import {randomUUID} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
@@ -17,9 +18,17 @@ export async function GET(req){try{
  const terms=data.terms.map(({id,name,year,max,roster})=>({id,name,year,max,archived:!!roster}));
  if(url.searchParams.get('counts')==='1'){requireRole(isDiscipline(u));const [reports]=await sql`SELECT count(*)::int AS pending FROM imy_teacher_reports WHERE status='pending'`;const [comments]=await sql`SELECT count(*)::int AS pending FROM imy_parent_comments WHERE reviewed_by IS NULL`;return Response.json({reports:reports.pending,comments:comments.pending});}
  if(url.searchParams.get('export')==='1'){
-  requireRole(isManager(u));const [academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare,teacherAssignments,studentWallets]=await Promise.all([sql`SELECT * FROM imy_academics`,sql`SELECT * FROM imy_scans`,sql`SELECT * FROM imy_teacher_reports`,sql`SELECT * FROM imy_parent_comments`,sql`SELECT * FROM imy_sanctions`,sql`SELECT * FROM imy_family_links`,sql`SELECT * FROM imy_student_care`,sql`SELECT * FROM imy_teacher_assignments`,sql`SELECT * FROM imy_student_wallets`]);return Response.json({academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare,teacherAssignments,studentWallets});
+  requireRole(isManager(u));const [academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare,teacherAssignments,studentWallets,parentIssues,parentAccess]=await Promise.all([sql`SELECT * FROM imy_academics`,sql`SELECT * FROM imy_scans`,sql`SELECT * FROM imy_teacher_reports`,sql`SELECT * FROM imy_parent_comments`,sql`SELECT * FROM imy_sanctions`,sql`SELECT * FROM imy_family_links`,sql`SELECT * FROM imy_student_care`,sql`SELECT * FROM imy_teacher_assignments`,sql`SELECT * FROM imy_student_wallets`,sql`SELECT * FROM imy_parent_issues`,sql`SELECT * FROM imy_parent_access`]);return Response.json({academics,scans,teacherReports,parentComments,sanctions,familyLinks,studentCare,teacherAssignments,studentWallets,parentIssues,parentAccess});
+ }
+ if(u.role==='Parent'&&u.parentAccess){
+  const [issue]=await sql`SELECT id,student_code,incident_id,title,message,kind,status FROM imy_parent_issues WHERE id=${u.parentAccess.issueId} AND status='open'`;if(!issue)return Response.json({error:'This issue is closed.'},{status:403});
+  const s=data.students.find(s=>s.code===issue.student_code);if(!s)throw Error('Student record unavailable.');
+  const comments=await sql`SELECT c.id,c.body,c.reply,c.created_at,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id WHERE c.issue_id=${issue.id} ORDER BY c.created_at`;
+  const incident=data.incidents.find(c=>c.id===issue.incident_id&&c.members.includes(s.code));
+  return Response.json({limitedAccess:true,school:data.school,issue,expiresAt:u.parentAccess.expiresAt,student:{name:s.name,className:s.className,photoUrl:s.photoUrl||''},incident:incident?publicIncident(incident,data):null,comments},{headers:{'Cache-Control':'no-store'}});
  }
  if(u.role==='Parent'){
+
   const links=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id}`;const codes=links.map(l=>l.student_code),students=data.students.filter(s=>codes.includes(s.code));
   const attendance=await sql`SELECT student_code,kind FROM imy_sanctions WHERE student_code=ANY(${codes}::text[]) AND start_date <= (now() AT TIME ZONE 'Africa/Kigali')::date AND end_date >= (now() AT TIME ZONE 'Africa/Kigali')::date AND kind IN ('Suspension','Weekend suspension','Absent') ORDER BY CASE WHEN kind='Absent' THEN 1 ELSE 0 END`;
   const marks=await sql`SELECT student_code,term_id,subject,assessment,score,maximum FROM imy_academics WHERE student_code=ANY(${codes}::text[]) AND term_id=${t.id} ORDER BY subject,assessment`;
@@ -98,7 +107,13 @@ export async function POST(req){try{
    sql`WITH changed AS (UPDATE imy_school SET data=${JSON.stringify(next)}::jsonb,revision=revision+1 WHERE id=1 AND revision=${revision} AND EXISTS(SELECT 1 FROM imy_teacher_reports WHERE id=${report.id} AND status='pending' AND student_code=${report.student_code} AND category=${report.category} AND notes=${report.notes} AND incident_date=${report.incident_date} FOR UPDATE) RETURNING revision), reviewed AS (UPDATE imy_teacher_reports SET status='recorded',incident_id=${id},reviewed_by=${u.id},review_note=${f.note} WHERE id=${report.id} AND status='pending' AND EXISTS(SELECT 1 FROM changed) RETURNING id) INSERT INTO imy_audit(staff_id,action,details) SELECT ${u.id},'teacher-report.recorded',${JSON.stringify({reportId:report.id,incidentId:id,points:incident.points})}::jsonb FROM reviewed RETURNING details`,
   ]);if(!result[0].length)return Response.json({error:'Records changed. Reload before reviewing.'},{status:409});return Response.json({ok:true});
  }
+ if(f.action==='parentComment'&&u.parentAccess){
+  const comment=scopedParentComment(f,u.parentAccess);
+  const rows=await sql`INSERT INTO imy_parent_comments(id,parent_id,student_code,incident_id,issue_id,body) SELECT ${randomUUID()},${u.id},i.student_code,COALESCE(i.incident_id,i.id),i.id,${comment.body} FROM imy_parent_issues i JOIN imy_parent_access a ON a.issue_id=i.id WHERE i.id=${u.parentAccess.issueId} AND i.status='open' AND a.staff_id=${u.id} AND a.expires_at>now() AND a.revoked_at IS NULL RETURNING id`;
+  if(!rows.length)return Response.json({error:'This invitation has expired or the issue was resolved.'},{status:403});return Response.json({ok:true});
+ }
  if(f.action==='parentComment'){
+
   requireRole(await linked(sql,u,f.code));if(!clean(f.body,1500)||!data.incidents.some(c=>c.id===f.incidentId&&c.members.includes(f.code)))throw Error('Choose an incident belonging to your linked student and enter a comment.');
   await sql`INSERT INTO imy_parent_comments(id,parent_id,student_code,incident_id,body) VALUES (${randomUUID()},${u.id},${f.code},${f.incidentId},${f.body.trim()})`;return Response.json({ok:true});
  }

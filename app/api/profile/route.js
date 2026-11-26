@@ -3,7 +3,7 @@ import {user,verify,hash,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {profileFields} from '../../../lib/profile.mjs';
 export async function PATCH(req){try{
  originCheck(req);const u=await user(true);if(!u)return Response.json({error:'Sign in required.'},{status:401});
- const f=profileFields(await req.json()),sql=db();
+ const f=profileFields(await req.json()),sql=db();if(u.parentAccess&&f.email!==u.email)throw Error('The temporary login identifier cannot be changed. You can edit your name and password.');
  const [stored]=await sql`SELECT password FROM imy_staff WHERE id=${u.id} AND active=true`;
  if(!stored||!verify(f.currentPassword,stored.password))return Response.json({error:'Check your current password.'},{status:403});
  if(u.mustChangePassword&&(!f.password||verify(f.password,stored.password)))throw Error('Choose a new password different from your temporary password.');

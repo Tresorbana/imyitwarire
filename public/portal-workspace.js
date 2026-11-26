@@ -5,6 +5,7 @@ const pButton=(action,label,symbol='plus',extra='')=>`<button data-work="${actio
 const pTab=(id,label,symbol)=>`<button class="nav ${portalPage===id?'active':''}" data-work-page="${id}" aria-label="${esc(label)}" title="${esc(label)}" ${portalPage===id?'aria-current="page"':''}>${icon(symbol)}<span>${esc(label)}</span></button>`;
 function portalTabs(){return identity.role==='Dean of studies'?[['home','Overview','overview'],['students','Students','students'],['classes','Classes','classes'],['marks','Academics','codebook'],['performance','Class performance','overview'],['exports','Reports','reports']]:identity.role==='Teacher'?[['home','Overview','overview'],['marks','Academic marks','codebook'],['performance','Class performance','overview'],['submitted','My reports','cases'],['students','Students','students'],['rules','Codebook','codebook'],['exports','Exports','reports']]:[['home','Overview','overview'],['progress','Academics','codebook'],['conduct','Conduct','cases'],['messages','Conversations','notifications'],['exports','Reports','reports']]}
 function renderPortal(){
+ if(portalData?.limitedAccess){renderIssueParent();return}
  if(identity.role==='Nurse'){renderNursePortal();return}
  if(portalOwner!==identity.id+':'+identity.role){portalPage='home';portalOwner=identity.id+':'+identity.role;portalChild='';portalQuery='';portalClass='';portalStatus='';portalReportFilters={};}
  const family=identity.role==='Parent',dos=identity.role==='Dean of studies',title=dos?'Dean of studies':family?'Family portal':'Teacher portal',tabs=portalTabs();

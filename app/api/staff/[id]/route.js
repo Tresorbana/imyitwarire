@@ -3,11 +3,11 @@ import {user,hash,isManager,originCheck,jsonError} from '../../../../lib/auth.mj
 import {accountFields} from '../../../../lib/account-fields.mjs';
 export async function PATCH(req,{params}){try{
  originCheck(req);const u=await user();if(!u||!isManager(u))return Response.json({error:'Management role required.'},{status:403});
- const {id}=await params,f=await req.json(),sql=db();const [target]=await sql`SELECT * FROM imy_staff WHERE id=${id}`;if(!target)throw Error('Staff account not found.');
+ const {id}=await params,f=await req.json(),sql=db();const [target]=await sql`SELECT * FROM imy_staff WHERE id=${id}`;if(!target)throw Error('Staff account not found.');const scoped=await sql`SELECT id FROM imy_parent_access WHERE staff_id=${id}`;if(scoped.length)throw Error('Manage temporary parent credentials from Parent follow-up.');if(f.role==='Parent'&&target.role!=='Parent')throw Error('Issue parent credentials from Parent follow-up.');
  if(u.role!=='Headmaster'&&(!['Patron','Matron'].includes(target.role)||!['Patron','Matron'].includes(f.role)))throw Error('Only the Headmaster can edit school management.');
  const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`,fields=accountFields(f,data);
  const email=f.email===undefined?target.email:String(f.email).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>200)throw Error('Enter a valid account email.');
- if(typeof f.name!=='string'||!f.name.trim()||typeof f.active!=='boolean')throw Error('Enter a staff name and account status.');
+ if(typeof f.name!=='string'||!f.name.trim()||f.name.length>120||typeof f.active!=='boolean')throw Error('Enter a staff name and account status.');
  if(target.id===u.id&&(f.active===false||f.role!==u.role))throw Error('Your current account must stay active with its current role.');
  if(target.role==='Headmaster'&&(f.role!=='Headmaster'||!f.active))throw Error('Keep existing Headmaster accounts active.');
  if(f.password&&(typeof f.password!=='string'||f.password.length<12||f.password.length>128))throw Error('Password must contain 12–128 characters.');
@@ -20,4 +20,4 @@ export async function PATCH(req,{params}){try{
  sql`DELETE FROM imy_sessions WHERE staff_id=${id}`,
  sql`INSERT INTO imy_audit(staff_id,action,details) VALUES (${u.id},'staff.updated',${JSON.stringify({id,role:f.role,active:f.active,passwordReset:!!f.password})}::jsonb)`
  ]);return Response.json({ok:true});
- }catch(e){return jsonError(e)}}
+ }catch(e){if(e.code==='23505')return Response.json({error:'This email address is already in use.'},{status:409});return jsonError(e)}}

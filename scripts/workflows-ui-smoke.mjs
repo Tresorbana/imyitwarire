@@ -13,6 +13,14 @@ const portal={school:seed.school,active:seed.active,terms:seed.terms.map(t=>({..
 try{
  await cdp('Runtime.enable');await cdp('Page.enable');
  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('imy-language','en');window.qaSchool=${JSON.stringify(seed)};window.qaPortal=${JSON.stringify(portal)};window.qaWrites=[];const originalFetch=window.fetch;window.fetch=(url,options={})=>{if(!String(url).startsWith('/api/'))return originalFetch(url,options);const f=JSON.parse(options.body||'{}');qaWrites.push({url:String(url),f});let result={ok:true};if(url==='/api/auth')result={user:null};if(String(url).startsWith('/api/state'))result={data:qaSchool,revision:1};if(String(url).startsWith('/api/notices'))result={deliveries:[],configured:false};if(String(url).startsWith('/api/staff'))result=[];if(String(url).includes('counts=1'))result={reports:0,comments:0};else if(url==='/api/portal'&&!options.body)result=qaPortal;if(f.action==='academicPreview')result={rows:f.rows,count:f.rows.length};if(url==='/api/student-money')result=options.body?{ok:true,id:'wallet'}:window.qaMoney;if(url==='/api/reports')result={school:qaSchool.school,term:qaSchool.terms[0],sheets:{'Discipline S1A':[['Code','Name','Marks'],['RCA-26031','Uwase Ariane',32.3]]}};return Promise.resolve(new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}}));};`});
+ await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`
+ window.qaParentData={issues:[],access:[],comments:[],students:qaSchool.students,incidents:[],smsConfigured:false};window.qaStaff=[{id:'teacher',name:'Teacher',email:'teacher@school.rw',role:'Teacher',active:true,assignments:[{className:'S1A',subject:'Math'}],studentCodes:[]}];
+ const firstFetch=window.fetch;window.fetch=(url,options={})=>{const f=JSON.parse(options.body||'{}');let result;if(String(url).startsWith('/api/staff')){qaWrites.push({url:String(url),f});result=options.body?{ok:true}:qaStaff;}
+ if(url==='/api/parent-issues'){qaWrites.push({url:String(url),f});if(f.action==='create'){const expiresAt=new Date(Date.now()+Number(f.hours)*3600000).toISOString();const issue={id:'issue-test',student_code:f.code,title:f.title,message:f.message,kind:f.kind,status:'open',created_at:new Date().toISOString(),created_by_name:'Staff'};qaParentData.issues=[issue];qaParentData.access=[{id:'access-test',issue_id:issue.id,expires_at:expiresAt,name:f.recipientName,phone:f.phone,delivery_status:'manual',login:'family-test@temporary.invalid'}];result={ok:true,id:issue.id,credentials:{school:qaSchool.school.name,student:qaSchool.students.find(s=>s.code===f.code).name,login:'family-test@temporary.invalid',password:'mock-only-private-password',expiresAt},delivery:{status:'manual'}}}else if(f.action==='resolve'){qaParentData.issues[0].status='resolved';qaParentData.issues[0].resolution=f.resolution;qaParentData.access[0].revoked_at=new Date().toISOString();result={ok:true,id:f.id};}else result=qaParentData;}
+ if(url==='/api/portal'&&qaPortal.limitedAccess&&window.qaParentExpired)return Promise.resolve(new Response(JSON.stringify({error:'Sign in required.'}),{status:401,headers:{'Content-Type':'application/json'}}));
+ return result?Promise.resolve(new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}})):firstFetch(url,options);};
+ const realInterval=window.setInterval;window.setInterval=(callback,delay,...args)=>{if(delay===30000)window.qaParentPoll=callback;return realInterval(callback,delay,...args)};
+ `});
  await cdp('Page.navigate',{url:'http://127.0.0.1:3010'});
  await until("!!document.querySelector('#authForm') && typeof moneyWorkspace==='function' && typeof marksGridSetup==='function'");
  await evaluate(`identity={id:'staff',name:'Staff',email:'staff@school.rw',role:'Headmaster'};data=structuredClone(qaSchool);revision=1;accountScreen.hidden=true;appShell.hidden=false;page='students';render();window.qaDownloads=[];download=(blob,name)=>qaDownloads.push({blob,name});`);
@@ -52,6 +60,41 @@ try{
  await until("qaWrites.some(r=>r.url==='/api/student-money'&&r.f.action==='correct') && !document.querySelector('#moneyTransaction')");
  assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/student-money'&&r.f.action==='correct').f.revision"),2);
  assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/student-money'&&r.f.action==='correct').f.entryId"),'deposit');
+ // No deposit account is created merely by opening a student's profile.
+ await evaluate("modal.close();show('<button data-money-profile=\"RCA-26057\">Money</button>');modal.querySelector('[data-money-profile]').click()");
+ await until("modal.innerText.includes('No money held for this student')");
+ assert.equal(await evaluate("!!document.querySelector('#moneyTransaction')"),false);
+ // Management can edit system user profiles including class/subject assignments.
+ await evaluate("modal.close();identity.role='Headmaster';editStaff('teacher')");
+ await until("!!document.querySelector('#staffEditForm')");
+ await evaluate("modal.querySelector('[name=email]').value='updated@school.rw';modal.querySelector('form').requestSubmit()");
+ await until("qaWrites.some(r=>r.url==='/api/staff/teacher'&&r.f.email==='updated@school.rw')");
+ assert.deepEqual(await evaluate("qaWrites.findLast(r=>r.url==='/api/staff/teacher').f.assignments"),[{className:'S1A',subject:'Math'}]);
+ await evaluate("page='parentIssues';render()");
+ await until("!!document.querySelector('#parentIssuesRegister table')");
+ await evaluate("document.querySelector('[data-parent-issue=create]').click()");
+ await until("!!document.querySelector('#parentToolsCreate')");
+ await evaluate("const f=modal.querySelector('form');f.elements.code.value='RCA-26031';f.elements.code.dispatchEvent(new Event('change',{bubbles:true}));f.elements.title.value='Please add context';f.elements.message.value='A message about this issue only';f.elements.recipientName.value='Guardian';f.elements.hours.value=24;f.requestSubmit()");
+ await until("modal.innerText.includes('Temporary parent credentials')");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/parent-issues'&&r.f.action==='create').f.hours"),'24');
+ await evaluate("modal.querySelector('[data-parent-issue=view]').click()");
+ assert.equal(await evaluate("parentInvitationShown"),null);
+ await evaluate("window.qaFullPortal=qaPortal;qaPortal={limitedAccess:true,school:qaSchool.school,issue:qaParentData.issues[0],student:{name:qaSchool.students[0].name,className:'S1A'},expiresAt:qaParentData.access[0].expires_at,incident:null,comments:[]};identity={id:'family-test',role:'Parent',name:'Guardian',email:'family-test@temporary.invalid',parentAccess:{issueId:'issue-test',code:'RCA-26031',expiresAt:qaPortal.expiresAt,issueStatus:'open'}};portalData=qaPortal;modal.close();renderPortal()");
+ assert.equal(await evaluate("!!document.querySelector('[data-work-page=marks]') || !!document.querySelector('[data-work-page=exports]')"),false);
+ assert.ok(await evaluate("main.innerText.includes('Please add context') && !main.innerText.includes('Mugisha Kevin')"));
+ await evaluate("document.querySelector('[data-auth=profile]').click()");
+ assert.equal(await evaluate("modal.querySelector('[name=email]').readOnly"),true);
+ await evaluate("modal.close();document.querySelector('#parentToolsComment [name=body]').value='My context';document.querySelector('#parentToolsComment').requestSubmit()");
+ await until("qaWrites.some(r=>r.url==='/api/portal'&&r.f.action==='parentComment')");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.f.action==='parentComment').f.body"),'My context');
+ // Simulate the server rejecting a resolved or expired invitation while its page is open.
+ await evaluate("window.qaParentExpired=true;qaParentPoll()");
+ await until("identity===null && !!document.querySelector('#authForm')");
+ assert.equal(await evaluate("main.innerHTML"),'');
+ // Issue resolution remains available to discipline staff and records the note.
+ await evaluate("window.qaParentExpired=false;identity={id:'staff',name:'Staff',role:'Headmaster',email:'staff@school.rw'};qaPortal=qaFullPortal;portalData=qaPortal;appShell.hidden=false;accountScreen.hidden=true;parentIssuesData=qaParentData;parentIssueView('issue-test');modal.querySelector('[data-parent-issue=resolve]').click();modal.querySelector('[name=resolution]').value='School issue addressed';modal.querySelector('form').requestSubmit()");
+ await until("qaParentData.issues[0].status==='resolved'");
+ assert.equal(await evaluate("!!qaParentData.access[0].revoked_at"),true);
  assert.deepEqual(errors,[]);
- console.log('Browser checks passed: no card scanning, teacher assignment form, discipline Excel export, assigned class sheet, name-based Excel import, profile performance and money correction forms. All writes mocked; no school or money records changed.');
+ console.log('Browser checks passed: no card scanning, teacher assignment form, discipline Excel export, assigned class sheet, name-based Excel import, profile performance, optional money accounts, system profile editing, issue invitations and access expiry. All writes mocked; no school or money records changed.');
 }finally{ws.close()}
