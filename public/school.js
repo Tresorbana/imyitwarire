@@ -27,15 +27,13 @@ const button=(action,label,style='',symbol='')=>`<button class="${style}" data-a
 const table=(headers,rows)=>`<div class="table" tabindex="0" role="region" aria-label="Records"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${esc(headers[i])}">${v}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}">No records found.</td></tr>`}</tbody></table></div>`;
 const profileButton=s=>`<button class="link" data-student="${esc(s.code)}">${esc(s.name)}</button><br><small>${esc(s.code)}</small>`;
 const panel=(title,content)=>`<section class="panel"><h2>${title}</h2>${content}</section>`;
-let page='overview', flash, cameraStream, cameraRun=0, importPlan, filters={};
+let page='overview', flash, importPlan, filters={};
 function notice(message){clearTimeout(flash);toast.textContent=message;toast.hidden=false;flash=setTimeout(()=>toast.hidden=true,3800)}
-function stopCamera(){cameraRun++;cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null}
-modal.addEventListener('close',stopCamera);
 function show(html){
- stopCamera();modal.classList.remove('wide-dialog','student-scan');modal.innerHTML=`<div class="dialog-top">${button('close','<span class="sr-only">Close</span>','','close')}</div>`+html;if(!modal.open)modal.showModal();
+ modal.classList.remove('wide-dialog','student-details');modal.innerHTML=`<div class="dialog-top">${button('close','<span class="sr-only">Close</span>','','close')}</div>`+html;if(!modal.open)modal.showModal();
 }
 function setNav(){
- const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],['classes','Classes'],['codebook','Codebook'],['notifications','Notices'],['inbox','Inbox'],['care','Nurse & home leave'],['reports','Reports'],...(manage()?[['staff','Staff']]:[]),['settings','School']];
+ const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],['classes','Classes'],['codebook','Codebook'],['notifications','Notices'],['inbox','Inbox'],['care','Nurse & home leave'],['money','Student money'],['reports','Reports'],...(manage()?[['staff','Staff']]:[]),['settings','School']];
  const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(id==='settings'?'account':id)}<span>${label}</span></button>`;
  document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div><nav class="desktop-nav" aria-label="Main navigation">${links.map(navButton).join('')}</nav><button class="account-button" data-auth="profile" aria-label="My account">${icon('account')}</button>`;
  let tabs=document.querySelector('.mobile-tabs');if(!tabs){tabs=document.createElement('nav');tabs.className='mobile-tabs';tabs.setAttribute('aria-label','Main navigation');document.querySelector('.shell').append(tabs)}
@@ -46,8 +44,8 @@ function render(){
  setNav();
  const t=term();
  main.innerHTML=`<div class="school-strip"><div class="school-context"><strong>${esc(data.school.name)}</strong><small>${esc(role())}</small></div><label class="term-switch">${icon('calendar')}<span><small>Academic period${t.roster?' · Archived':''}</small><select id="termSelect" aria-label="Academic year and term">${opts(data.terms.map(t=>[t.id,t.year+' · '+t.name]),t.id)}</select></span></label></div>`;
- const screens={overview,students,cases,notifications,reports,settings,classes,codebook,staff:staffPage,inbox,care:careWorkspace};
- main.insertAdjacentHTML('beforeend',screens[page]());if(page==='care')refreshCare().catch(e=>{const target=document.querySelector('#careRecords');if(target)target.textContent=e.message});
+ const screens={overview,students,cases,notifications,reports,settings,classes,codebook,staff:staffPage,inbox,care:careWorkspace,money:moneyWorkspace};
+ main.insertAdjacentHTML('beforeend',screens[page]());if(page==='money')refreshMoney().catch(e=>{const target=document.querySelector('#moneyRecords');if(target)target.textContent=e.message});if(page==='care')refreshCare().catch(e=>{const target=document.querySelector('#careRecords');if(target)target.textContent=e.message});
  const crumb=document.querySelector('#crumb');if(crumb)crumb.textContent=({overview:'Overview',students:'Students',cases:'Incidents',notifications:'Notices',reports:'Reports',settings:'School',classes:'Classes',codebook:'Codebook',staff:'Staff',inbox:'Inbox'})[page]||'School';
  const chip=document.querySelector('header .chip');if(chip)chip.textContent=t.year+' · '+t.name;
 }
@@ -56,7 +54,7 @@ function overview(){
  const percentage=list.length?Math.round(signed/list.length*100):0;
  const averages=classNames().map(k=>[k,classScore(k),roster().filter(s=>s.className===k)]);
  const mean=roster().length?round(roster().reduce((n,s)=>n+score(s),0)/roster().length):0;
- return `${pendingInboxBanner()}<section class="intro"><div><h1>Discipline overview</h1><p>${esc(term().name)} · Conduct marks out of ${term().max}</p></div><div class="toolbar">${button('scan','Scan student card','scan','scan')} ${button('incident','Record incident','primary','plus')}</div></section>
+ return `${pendingInboxBanner()}<section class="intro"><div><h1>Discipline overview</h1><p>${esc(term().name)} · Conduct marks out of ${term().max}</p></div><div class="toolbar">${button('findStudent','Find student','','students')} ${button('incident','Record incident','primary','plus')}</div></section>
  <section class="summary"><div><div class="summary-labels"><span>Case acknowledgment</span><span>${signed} signed · ${list.length-signed} pending</span></div><div class="scorestrip" aria-label="${percentage}% signed"><span class="done" style="width:${percentage}%"></span><span class="pending" style="width:${list.length?100-percentage:0}%"></span></div></div><div class="stats">${[[roster().length,'Students'],[list.length,'Incidents'],[mean,'Average marks']].map(([n,s])=>`<div><b>${n}</b><small>${s}</small></div>`).join('')}</div></section>
  <div class="board school-board"><section class="panel timeline"><h2>Activity log</h2><small>Recent incidents</small>${list.slice(0,5).map(c=>`<article class="timeline-item"><time>${esc(c.date.slice(5))}</time><div><strong>${esc(c.category)}</strong><small>${esc(c.className)} · −${c.points} marks</small></div></article>`).join('')||'<p>No incidents this term.</p>'}</section>
  ${panel('Class marks',table(['Class','Shared marks','Student average'],averages.map(([k,n,m])=>[esc(k),n+'/'+term().max,m.length?round(m.reduce((a,s)=>a+score(s),0)/m.length)+'/'+term().max:'—'])))}
@@ -65,14 +63,14 @@ function overview(){
  <section class="panel conduct-panel"><h2>Conduct scores</h2><div class="conduct-score"><div class="ring" style="--part:${100*mean/term().max}%"><div><strong>${mean}</strong><span>out of ${term().max}</span></div></div><div class="conduct-caption"><strong>${round(100*mean/term().max)}%</strong><span>School average</span><small>${roster().length} students · ${esc(term().name)}</small></div></div></section></div>`;
 }
 function students(){
- return panel('Student directory',`<div class="line"><input id="studentSearch" aria-label="Search students" placeholder="Search name, code, class or phone"><div class="toolbar">${button('scan','Scan card','','scan')}${manage()?button('student','Add student','primary','plus')+button('import','Upload Excel','','reports')+button('move','Move students'):''}</div></div><div class="form-grid"><label>Class folder<select id="directoryClass">${opts([['','All classes'],...classNames()],directoryFilters.className)}</select></label><label>Status<select id="directoryStatus">${opts([['','All statuses'],'Good standing','Needs support','Priority review','Suspended','Absent','Left school','Home leave','Overdue return','With nurse'],directoryFilters.status)}</select></label><label>Sort<select id="directorySort">${opts([['name','Name A-Z'],['marks','Lowest conduct marks'],['incidents','Most incidents'],['className','Class']],directoryFilters.sort)}</select></label></div><div id="studentList">${studentTable('')}</div>`);
+ return panel('Student directory',`<div class="line"><input id="studentSearch" aria-label="Search students" placeholder="Search name, code, class or phone"><div class="toolbar">${button('findStudent','Find student','','students')}${manage()?button('student','Add student','primary','plus')+button('import','Upload Excel','','reports')+button('move','Move students'):''}</div></div><div class="form-grid"><label>Class folder<select id="directoryClass">${opts([['','All classes'],...classNames()],directoryFilters.className)}</select></label><label>Status<select id="directoryStatus">${opts([['','All statuses'],'Good standing','Needs support','Priority review','Suspended','Absent','Left school','Home leave','Overdue return','With nurse'],directoryFilters.status)}</select></label><label>Sort<select id="directorySort">${opts([['name','Name A-Z'],['marks','Lowest conduct marks'],['incidents','Most incidents'],['className','Class']],directoryFilters.sort)}</select></label></div><div id="studentList">${studentTable('')}</div>`);
 }
 function attendanceStatus(s){const home=studentCarePresence.find(r=>r.code===s.code&&r.kind==='home'&&r.status==='departed');if(home)return new Date(home.expectedReturn)<new Date()?'Overdue return':'Home leave';if(studentCarePresence.some(r=>r.code===s.code&&r.kind==='visit'&&r.status==='arrived'))return 'With nurse';const active=studentSanctions.find(r=>r.student_code===s.code&&String(r.start_date).slice(0,10)<=today()&&String(r.end_date).slice(0,10)>=today()&&['Suspension','Weekend suspension','Absent'].includes(r.kind));return active?(active.kind==='Absent'?'Absent':'Suspended'):(s.attendance||'At school')}
 function conductStatus(s){const p=data.disciplinePolicy||{warningPct:50,reviewPct:25,repeatCount:3},pct=score(s)/term().max*100;return pct<=p.reviewPct?'Priority review':pct<=p.warningPct||termCases().filter(c=>c.members.includes(s.code)).length>=p.repeatCount?'Needs support':'Good standing'}
 function studentPhoto(s){return s.photoUrl&&/^https:\/\/res\.cloudinary\.com\//.test(s.photoUrl)?`<img class="student-photo" src="${esc(s.photoUrl)}" alt="${esc(s.name)}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="student-avatar">${esc(s.name[0]||'?')}</span>`}
 function studentTable(query){
  const rows=roster().filter(s=>query.toLowerCase().split(/\s+/).every(q=>[s.name,s.code,s.className,s.phone].join(' ').toLowerCase().includes(q))&&(!directoryFilters.className||s.className===directoryFilters.className)&&(!directoryFilters.status||[attendanceStatus(s),conductStatus(s)].includes(directoryFilters.status))).sort((a,b)=>directoryFilters.sort==='marks'?score(a)-score(b):directoryFilters.sort==='incidents'?termCases().filter(c=>c.members.includes(b.code)).length-termCases().filter(c=>c.members.includes(a.code)).length:String(a[directoryFilters.sort]).localeCompare(String(b[directoryFilters.sort])));
- return `<p class="muted">${rows.length} students found</p>`+classNames().filter(k=>!directoryFilters.className||k===directoryFilters.className).map(k=>{const group=rows.filter(s=>s.className===k);return `<details class="class-folder" open><summary>${esc(k)} - ${group.length} students</summary>${table(['Student','Parent phone','Marks','Support indicator','School status'],group.map(s=>[studentPhoto(s)+profileButton(s),esc(s.phone||'?'),score(s)+'/'+term().max,studentIndicator(s),esc(attendanceStatus(s))]))}</details>`}).join('');
+ return `<p class="muted">${rows.length} students found</p>`+classNames().filter(k=>!directoryFilters.className||k===directoryFilters.className).map(k=>{const group=rows.filter(s=>s.className===k);return `<details class="class-folder" open><summary>${esc(k)} - ${group.length} students</summary><div class="toolbar"><button data-conduct-export="excel" data-class="${esc(k)}">Discipline marks Excel</button><button data-conduct-export="pdf" data-class="${esc(k)}">Discipline marks PDF</button></div>${table(['Student','Parent phone','Marks','Support indicator','School status'],group.map(s=>[studentPhoto(s)+profileButton(s),esc(s.phone||'?'),score(s)+'/'+term().max,studentIndicator(s),esc(attendanceStatus(s))]))}</details>`}).join('');
 }
 function cases(){
  return panel('Incident register',`<div class="line"><input id="caseSearch" aria-label="Search incidents" placeholder="Search student, class, offense or staff"><div class="toolbar">${button('incident','Record incident','primary','plus')}</div></div><div id="caseList">${caseTable()}</div>`);
@@ -90,7 +88,7 @@ function notifications(){
 }
 function reports(){
  const selected=(name,value)=>filters[name]===value?'selected':'';
- return panel('Reports and term exports',`<form id="reportForm"><div class="form-grid">
+ return panel('Reports and term exports',`<button data-conduct-export="excel">Export class discipline marks for Urubuto / CAMIS</button><form id="reportForm"><div class="form-grid">
  <label>Report type<select name="type"><option value="incidents">Incident register</option><option value="scores" ${selected('type','scores')}>Student scores / bulletin</option><option value="classes" ${selected('type','classes')}>Class summary</option><option value="notices" ${selected('type','notices')}>Parent notices</option><option value="moves" ${selected('type','moves')}>Transfers, repeats and promotions</option><option value="offenses" ${selected('type','offenses')}>Offense analysis</option>${manage()?`<option value="staff" ${selected('type','staff')}>Staff performance</option>`:''}<option value="codebook" ${selected('type','codebook')}>School discipline codebook</option><option value="risk" ${selected('type','risk')}>At-risk students (below 50%)</option><option value="repeat" ${selected('type','repeat')}>Repeat incidents by student</option><option value="pending" ${selected('type','pending')}>Pending acknowledgments</option><option value="term" ${selected('type','term')}>Full term workbook</option></select></label>
  <label>From date<input type="date" name="from" value="${esc(filters.from||'')}"></label><label>To date<input type="date" name="to" value="${esc(filters.to||'')}"></label>
  <label>Class<select name="className"><option value="">All classes</option>${opts(classNames(),filters.className)}</select></label>
@@ -111,8 +109,8 @@ function settings(){
 function profile(code){
  const s=roster().find(s=>s.code===code)||find(code);
  if(!s){notice('Student record unavailable');return}
- show(`${studentPhoto(s)}<h2>${esc(s.name)}</h2>${studentIndicator(s)}<p>${esc(attendanceStatus(s))}</p><p class="notice-copy">${esc(s.supportNote||'')}</p><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance · ${esc(term().name)}</strong><span class="chip">${score(s)}/${term().max}</span></div><section class="student-history"><div class="line"><h3>Past incidents</h3><label class="history-filter">Show<select id="historyScope" data-code="${esc(code)}" aria-label="Incident history period"><option value="all">All terms</option><option value="current">Selected term</option></select></label></div><div id="studentHistory">${studentHistory(code)}</div></section><h3>Nurse visits &amp; home leave</h3><div id="profileCareHistory" data-code="${esc(code)}">Loading visit and leave history...</div><div class="toolbar profile-actions">${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${manage()&&!term().roster?`<button data-portal="sanction" data-code="${esc(code)}">Record management action</button>`:''}<button data-profile-details="${esc(code)}">Academic marks &amp; management actions</button>${button('scan','Scan another student','','scan')}${manage()?'<button data-edit="'+esc(code)+'">Edit student</button>':''}</div>`);
- modal.classList.add('wide-dialog');careProfileHistory(code);
+ show(`${studentPhoto(s)}<h2>${esc(s.name)}</h2>${studentIndicator(s)}<p>${esc(attendanceStatus(s))}</p><p class="notice-copy">${esc(s.supportNote||'')}</p><p class="muted">${esc(s.code)} · ${esc(s.className)} · Parent ${esc(s.phone||'—')}</p><div class="line"><strong>Conduct balance · ${esc(term().name)}</strong><span class="chip">${score(s)}/${term().max}</span></div><section class="student-history"><div class="line"><h3>Past incidents</h3><label class="history-filter">Show<select id="historyScope" data-code="${esc(code)}" aria-label="Incident history period"><option value="all">All terms</option><option value="current">Selected term</option></select></label></div><div id="studentHistory">${studentHistory(code)}</div></section><h3>Academic performance</h3><div id="profilePerformance" data-code="${esc(code)}">Loading performance...</div><h3>Nurse visits &amp; home leave</h3><div id="profileCareHistory" data-code="${esc(code)}">Loading visit and leave history...</div><div class="toolbar profile-actions"><button data-money-profile="${esc(code)}">Student money account</button><button data-conduct-export="excel" data-code="${esc(code)}">Discipline marks Excel</button><button data-conduct-export="pdf" data-code="${esc(code)}">Discipline marks PDF</button>${!term().roster?'<button class="primary" data-incident="'+esc(code)+'">Record incident</button>':''}${manage()&&!term().roster?`<button data-portal="sanction" data-code="${esc(code)}">Record management action</button>`:''}<button data-profile-details="${esc(code)}">Academic marks &amp; management actions</button>${button('findStudent','Find another student','','students')}${manage()?'<button data-edit="'+esc(code)+'">Edit profile &amp; picture</button>':''}</div>`);
+ modal.classList.add('wide-dialog');careProfileHistory(code);loadProfilePerformance(code);
 }
 function studentHistory(code,scope='all'){
  const records=data.incidents.filter(c=>c.members.includes(code)&&(scope!=='current'||c.term===term().id)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -146,27 +144,8 @@ function studentForm(code=''){
  ${field('Class','className',s.className,'text',code?'required readonly':'required maxlength="30"')}
  ${field('Parent phone','phone',s.phone,'tel','placeholder="+250..."')}${studentDetailFields(s)}`);
 }
-function scan(){
- dialogForm('scanForm','Scan student card',`<p class="muted">Scan a card or search by student name, code or class to review their past incidents across all terms and current marks before recording a new incident.</p>${field('Name, code or class','code','','text','required autofocus ')}
- <button type="button" data-action="camera">${icon('camera')} Use camera</button><video id="video" hidden muted playsinline></video>`,'Find student');
-}
-async function lookup(code){if(!portalRole()){const viewing=data.active;await loadData();if(data.terms.some(t=>t.id===viewing))data.active=viewing;}const people=portalRole()?portalData.students:roster(),exact=people.find(s=>s.code===code.trim().toUpperCase());if(exact){await showScannedStudent(exact.code);return}const words=code.trim().toLowerCase().split(/\s+/),matches=people.filter(s=>words.every(w=>[s.name,s.code,s.className].join(' ').toLowerCase().includes(w)));if(!matches.length)throw Error('No student matches this name, code or class.');if(matches.length===1){await showScannedStudent(matches[0].code);return}show('<h2>Select a student</h2>'+table(['Name','Class','Code','Open'],matches.map(s=>[esc(s.name),esc(s.className),esc(s.code),`<button data-lookup="${esc(s.code)}">View student</button>`])))}
-async function startCamera(){
- if(!window.BarcodeDetector||!navigator.mediaDevices?.getUserMedia)throw Error('Camera QR scanning is unavailable in this browser. Enter the card code instead.');
- stopCamera();const attempt=cameraRun,detector=new BarcodeDetector({formats:['qr_code']});
- const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
- if(attempt!==cameraRun){stream.getTracks().forEach(t=>t.stop());return}
- cameraStream=stream;const video=document.querySelector('#video');video.srcObject=stream;video.hidden=false;await video.play();
- async function frame(){
-   if(attempt!==cameraRun)return;
-   let codes=[];
-   try{codes=await detector.detect(video)}catch{}
-   if(attempt!==cameraRun)return;
-   if(codes.length){stopCamera();video.hidden=true;try{await lookup(codes[0].rawValue)}catch(e){message(e.message)};return}
-   setTimeout(frame,220);
- }
- frame();
-}
+function studentLookup(){dialogForm('studentLookupForm','Find student',`<p>Search by name, code or class. Choose a matching student to open the profile.</p>${field('Name, code or class','code','','search','required autofocus')}`,'Find student')}
+async function lookup(code){if(!portalRole()){const viewing=data.active;await loadData();if(data.terms.some(t=>t.id===viewing))data.active=viewing;}const people=portalRole()?portalData.students:roster(),exact=people.find(s=>s.code===code.trim().toUpperCase());if(exact){await showStudentDetails(exact.code);return}const words=code.trim().toLowerCase().split(/\s+/),matches=people.filter(s=>words.every(w=>[s.name,s.code,s.className].join(' ').toLowerCase().includes(w)));if(!matches.length)throw Error('No student matches this name, code or class.');if(matches.length===1){await showStudentDetails(matches[0].code);return}show('<h2>Select a student</h2>'+table(['Name','Class','Code','Open'],matches.map(s=>[esc(s.name),esc(s.className),esc(s.code),`<button data-lookup="${esc(s.code)}">View student</button>`])))}
 function admin(action){
  const t=term();
  if(!manage())throw Error('This action requires the Headmaster or Head of discipline.');
@@ -362,8 +341,7 @@ document.addEventListener('click',async e=>{
    if(action==='backup'){if(!manage())throw Error('Management role required to export the school backup.');const portals=await api('/api/portal?export=1');download(new Blob([JSON.stringify({systemGenerated:true,school:data.school,exportedAt:new Date().toISOString(),data,portals},null,2)],{type:'application/json'}),'school-backup-'+today()+'.json');return}
    if(action==='close'){modal.close();return}
    if(action==='incident'){incident();return}
-   if(action==='scan'){scan();return}
-   if(action==='camera'){await startCamera();return}
+   if(action==='findStudent'){studentLookup();return}
    if(action==='template'){
      download(workbook({Students:[['Name','Code','Class','Parent phone','Photo URL']]}),'student-import-template.xlsx');return;
    }
@@ -404,17 +382,17 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
  const form=e.target;
- if(!form.id||form.id==='authForm'||form.id==='selfProfile'||form.id.startsWith('care')||form.id.startsWith('marksGrid')||form.id.startsWith('portal'))return;
+ if(!form.getAttribute('id')||form.getAttribute('id')==='authForm'||form.getAttribute('id')==='selfProfile'||form.getAttribute('id').startsWith('care')||form.getAttribute('id').startsWith('money')||form.getAttribute('id').startsWith('academicTools')||form.getAttribute('id').startsWith('marksGrid')||form.getAttribute('id').startsWith('portal'))return;
  e.preventDefault();
  const f=Object.fromEntries(new FormData(form));
  try{
-   if(form.getAttribute('id')==='scanForm'){const submit=form.querySelector('button.primary');submit.disabled=true;try{await lookup(f.code)}finally{submit.disabled=false}return}
+   if(form.getAttribute('id')==='studentLookupForm'){const submit=form.querySelector('button.primary');submit.disabled=true;try{await lookup(f.code)}finally{submit.disabled=false}return}
    if(form.getAttribute('id')==='reportForm'){await runReport(e.submitter?.value||'preview',f);return}
    if(form.getAttribute('id')==='staffFilterForm'){staffFilters={from:f.from,to:f.to};await refreshStaff();render();return}
    if(form.getAttribute('id')==='promotionForm'){await reviewPromotion(form,f);return}
    if(form.getAttribute('id')==='importForm'){requireOpen();if(!manage())throw Error('This action requires a school management role.');await reviewImport(f.file);return}
-   if(form.getAttribute('id')==='staffEditForm'){await api('/api/staff/'+encodeURIComponent(f.id),{method:'PATCH',body:JSON.stringify({...f,studentCodes:new FormData(form).getAll('studentCodes'),active:f.active==='true'})});modal.close();if(f.id===identity.id){await api('/api/auth',{method:'DELETE'});auth();notice('Account updated. Sign in again.')}else{await showStaff();notice('Staff account updated.')}return}
-   if(form.getAttribute('id')==='staffForm'){await api('/api/staff',{method:'POST',body:JSON.stringify({...f,studentCodes:new FormData(form).getAll('studentCodes')})});modal.close();await showStaff();notice('Staff account created.');return}
+   if(form.getAttribute('id')==='staffEditForm'){await api('/api/staff/'+encodeURIComponent(f.id),{method:'PATCH',body:JSON.stringify({...f,assignments:readTeachingAssignments(form),studentCodes:new FormData(form).getAll('studentCodes'),active:f.active==='true'})});modal.close();if(f.id===identity.id){await api('/api/auth',{method:'DELETE'});auth();notice('Account updated. Sign in again.')}else{await showStaff();notice('Staff account updated.')}return}
+   if(form.getAttribute('id')==='staffForm'){await api('/api/staff',{method:'POST',body:JSON.stringify({...f,assignments:readTeachingAssignments(form),studentCodes:new FormData(form).getAll('studentCodes')})});modal.close();await showStaff();notice('Staff account created.');return}
    persistForm(form.getAttribute('id'),f,form);await save();modal.close();render();
    notice(form.getAttribute('id')==='incidentForm'?'Incident saved. Parent previews are available for students with a phone number.':'Changes saved.');
  }catch(error){message(error.message,form)}
@@ -427,14 +405,14 @@ function schoolForm(){const setup=!data.school.name;dialogForm('schoolForm',setu
 function classForm(name=''){const c=data.classes.find(c=>c.name===name)||{};dialogForm(name?'classEditForm':'classForm',name?'Edit class':'Create class',field('Class name','name',c.name||'','text','required maxlength="30" '+(name?'readonly':''))+field('Level','level',c.level||'','text','maxlength="80"')+field('Assigned patron / matron','patron',c.patron||'','text','maxlength="120"'))}
 function staffForm(){dialogForm('staffForm','Create account',field('Full name','name')+field('Email address','email','','email')+`<label>Role<select name="role">${opts(accountRoleChoices())}</select></label>`+accountExtraFields()+'<p class="muted">For parents, link only their children below. Share the email and temporary password privately. The password expires after 7 days and must be replaced at first sign-in.</p>'+field('Temporary password','password','','password','required minlength="12" maxlength="128" autocomplete="new-password"'))}
 async function showStaff(){await refreshStaff();page='staff';if(modal.open)modal.close();render()}
-async function editStaff(id){const staff=await api('/api/staff'),u=staff.find(u=>u.id===id);dialogForm('staffEditForm','Edit account',`<input type="hidden" name="id" value="${esc(id)}">`+field('Full name','name',u.name)+`<label>Role<select name="role">${opts(accountRoleChoices(),u.role)}</select></label><label>Account status<select name="active">${opts([['true','Active'],['false','Disabled']],String(u.active))}</select></label>`+accountExtraFields(u)+field('New password (leave blank to keep current)','password','','password','minlength="12" maxlength="128" autocomplete="new-password"')+'<p class="muted">Updating an account signs that staff member out of all devices.</p>')}
+async function editStaff(id){const staff=await api('/api/staff'),u=staff.find(u=>u.id===id);dialogForm('staffEditForm','Edit account',`<input type="hidden" name="id" value="${esc(id)}">`+field('Full name','name',u.name)+field('Email address','email',u.email,'email')+`<label>Role<select name="role">${opts(accountRoleChoices(),u.role)}</select></label><label>Account status<select name="active">${opts([['true','Active'],['false','Disabled']],String(u.active))}</select></label>`+accountExtraFields(u)+field('New password (leave blank to keep current)','password','','password','minlength="12" maxlength="128" autocomplete="new-password"')+'<p class="muted">Updating an account signs that staff member out of all devices.</p>')}
 async function exportPdf(sheets,metadata,values){
  const response=await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json','X-App-Language':window.imyLanguage?.()||'en'},body:JSON.stringify({type:values.type,filters:values,termId:term().id})});
  if(!response.ok){const result=await response.json();throw Error(result.error||'Could not create PDF.');}
  download(await response.blob(),'conduct-'+values.type+'-'+today()+'.pdf');
 }
 
-function moreNavigation(){show(`<h2>More from your school</h2><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],['care','Nurse & home leave'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
+function moreNavigation(){show(`<h2>More from your school</h2><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],['care','Nurse & home leave'],['money','Student money'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
 function offenseForm(name=''){
  const o=data.offenses.find(o=>o.name===name)||{};
  dialogForm('offenseForm',name?'Edit offense':'Add offense',`<input name="original" type="hidden" value="${esc(name)}">`+field('Offense name','name',o.name||'','text',`required maxlength="80" ${name?'readonly':''}`)+field('Suggested marks (blank means case-by-case)','points',o.points??'','number',`min="0.01" step="0.01" ${name==='Other'?'disabled':''}`)+`<label>Punishment / disciplinary response<textarea name="punishment" rows="2" maxlength="500" placeholder="e.g. Written warning and guidance">${esc(o.punishment||'')}</textarea></label><label>Guidance / circumstances<textarea name="description" rows="3" maxlength="1000" placeholder="Explain how this rule is applied">${esc(o.description||'')}</textarea></label><p class="muted">Saved defaults guide staff. The deduction can still be adjusted when recording an incident.</p>`);
@@ -468,6 +446,6 @@ document.addEventListener('change',e=>{const key={directoryClass:'className',dir
 
 document.addEventListener('change',async e=>{if(!e.target.matches('[data-photo-upload]')||!e.target.files[0])return;const form=e.target.form,status=form.querySelector('[data-photo-status]'),button=form.querySelector('button.primary');button.disabled=true;status.textContent='Uploading photo...';try{const body=new FormData();body.set('file',e.target.files[0]);const response=await fetch('/api/student-photo',{method:'POST',body});const result=await response.json();if(!response.ok)throw Error(result.error||'Upload failed.');form.elements.photoUrl.value=result.photoUrl;const preview=form.querySelector('.student-photo,.student-avatar');preview.outerHTML=studentPhoto({photoUrl:result.photoUrl,name:form.elements.name.value||'Student'});status.textContent='Photo uploaded. Save the student to attach it.';}catch(error){status.textContent=error.message}finally{button.disabled=false}});
 
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-profile-details]');if(!b)return;try{await showScannedStudent(b.dataset.profileDetails)}catch(error){notice(error.message)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-profile-details]');if(!b)return;try{await showStudentDetails(b.dataset.profileDetails)}catch(error){notice(error.message)}});
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lookup]');if(!b)return;try{await lookup(b.dataset.lookup)}catch(error){notice(error.message)}});

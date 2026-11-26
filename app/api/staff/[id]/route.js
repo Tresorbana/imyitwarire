@@ -6,12 +6,15 @@ export async function PATCH(req,{params}){try{
  const {id}=await params,f=await req.json(),sql=db();const [target]=await sql`SELECT * FROM imy_staff WHERE id=${id}`;if(!target)throw Error('Staff account not found.');
  if(u.role!=='Headmaster'&&(!['Patron','Matron'].includes(target.role)||!['Patron','Matron'].includes(f.role)))throw Error('Only the Headmaster can edit school management.');
  const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`,fields=accountFields(f,data);
+ const email=f.email===undefined?target.email:String(f.email).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>200)throw Error('Enter a valid account email.');
  if(typeof f.name!=='string'||!f.name.trim()||typeof f.active!=='boolean')throw Error('Enter a staff name and account status.');
  if(target.id===u.id&&(f.active===false||f.role!==u.role))throw Error('Your current account must stay active with its current role.');
  if(target.role==='Headmaster'&&(f.role!=='Headmaster'||!f.active))throw Error('Keep existing Headmaster accounts active.');
  if(f.password&&(typeof f.password!=='string'||f.password.length<12||f.password.length>128))throw Error('Password must contain 12–128 characters.');
  await sql.transaction([
- sql`UPDATE imy_staff SET name=${f.name.trim()},role=${f.role},active=${f.active},password=${f.password?hash(f.password):target.password},deduction_limit=${fields.deductionLimit},must_change_password=${f.role==='Parent'&&(!!f.password||target.must_change_password)},temporary_password_expires=${f.role==='Parent'?(f.password?new Date(Date.now()+7*86400000).toISOString():target.temporary_password_expires):null} WHERE id=${id}`,
+ sql`UPDATE imy_staff SET name=${f.name.trim()},email=${email},role=${f.role},active=${f.active},password=${f.password?hash(f.password):target.password},deduction_limit=${fields.deductionLimit},must_change_password=${f.role==='Parent'&&(!!f.password||target.must_change_password)},temporary_password_expires=${f.role==='Parent'?(f.password?new Date(Date.now()+7*86400000).toISOString():target.temporary_password_expires):null} WHERE id=${id}`,
+ sql`DELETE FROM imy_teacher_assignments WHERE staff_id=${id}`,
+ ...fields.assignments.map(a=>sql`INSERT INTO imy_teacher_assignments(staff_id,class_name,subject) VALUES (${id},${a.className},${a.subject})`),
  sql`DELETE FROM imy_family_links WHERE staff_id=${id}`,
  ...fields.studentCodes.map(code=>sql`INSERT INTO imy_family_links(staff_id,student_code) VALUES (${id},${code})`),
  sql`DELETE FROM imy_sessions WHERE staff_id=${id}`,

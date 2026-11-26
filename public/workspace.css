@@ -34,3 +34,5 @@ dialog.wide-dialog{width:min(790px,95vw)}.promotion-mappings{display:grid;gap:8p
 .student-photo{width:72px;height:72px;object-fit:cover;border-radius:16px;vertical-align:middle;margin:8px}.class-folder{margin:16px 0;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px}.class-folder>summary{font-weight:700;cursor:pointer;padding:8px}
 
 .care-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:20px 0}.care-summary button{display:flex;flex-direction:column;align-items:flex-start;padding:20px;gap:8px}.care-summary strong{font-size:30px}.care-alert{background:#fff0e8;color:#9b3416;border-color:#efb797}.care-confirmation{padding:18px;border:1px solid #9ac8b2;background:#effaf3;border-radius:12px;margin:16px 0}
+
+.assignment-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding:10px 0}.assignment-row button{margin-bottom:3px}[data-teaching-fields]{padding:12px;border:1px solid #d7ded7;border-radius:12px;margin:12px 0}@media(max-width:600px){.assignment-row{grid-template-columns:1fr}.assignment-row button{justify-self:start}}

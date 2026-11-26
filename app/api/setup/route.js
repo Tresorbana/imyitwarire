@@ -5,7 +5,7 @@ export async function POST(req){try{
  originCheck(req);const u=await user();if(!u||u.role!=='Headmaster')return Response.json({error:'Headmaster required.'},{status:403});
  if(u.email.toLowerCase().endsWith('@demo.school'))throw Error('Update your own email in My account before retiring demo accounts.');
  const sql=db(),[{data,revision}]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;
- const [history]=await sql`SELECT EXISTS(SELECT 1 FROM imy_academics UNION ALL SELECT 1 FROM imy_scans UNION ALL SELECT 1 FROM imy_teacher_reports UNION ALL SELECT 1 FROM imy_parent_comments UNION ALL SELECT 1 FROM imy_sanctions UNION ALL SELECT 1 FROM imy_student_care) AS present`;
+ const [history]=await sql`SELECT EXISTS(SELECT 1 FROM imy_academics UNION ALL SELECT 1 FROM imy_scans UNION ALL SELECT 1 FROM imy_teacher_reports UNION ALL SELECT 1 FROM imy_parent_comments UNION ALL SELECT 1 FROM imy_sanctions UNION ALL SELECT 1 FROM imy_student_care UNION ALL SELECT 1 FROM imy_student_wallets) AS present`;
  const cleaned=removePristineSamples(data,history.present);
  // One statement protects the revision, retires accounts, revokes sessions and
  // records an audit entry; a conflict cannot leave a partial cleanup behind.

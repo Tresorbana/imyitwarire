@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {seed} from '../tests/fixtures/school.mjs';
+import {academicPerformance} from '../lib/academics.mjs';
+const targets=await(await fetch('http://localhost:9225/json/list')).json();
+const ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl),pending=new Map(),errors=[];let seq=0;
+await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)};
+const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+async function evaluate(expression){const r=await cdp('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+async function until(expression){for(let i=0;i<120;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,200))}throw Error('Timed out: '+expression)}
+const marks=[{student_code:seed.students[0].code,subject:'Math',assessment:'Quiz',score:15,maximum:20}],assignments=[{className:'S1A',subject:'Math'},{className:'S1B',subject:'Biology'}];
+const portal={school:seed.school,active:seed.active,terms:seed.terms.map(t=>({...t,archived:false})),students:seed.students,classes:seed.classes,assignments,marks,performance:academicPerformance(seed.students,marks),reports:[],comments:[],moves:[],offenses:seed.offenses};
+try{
+ await cdp('Runtime.enable');await cdp('Page.enable');
+ await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('imy-language','en');window.qaSchool=${JSON.stringify(seed)};window.qaPortal=${JSON.stringify(portal)};window.qaWrites=[];const originalFetch=window.fetch;window.fetch=(url,options={})=>{if(!String(url).startsWith('/api/'))return originalFetch(url,options);const f=JSON.parse(options.body||'{}');qaWrites.push({url:String(url),f});let result={ok:true};if(url==='/api/auth')result={user:null};if(String(url).startsWith('/api/state'))result={data:qaSchool,revision:1};if(String(url).startsWith('/api/notices'))result={deliveries:[],configured:false};if(String(url).startsWith('/api/staff'))result=[];if(String(url).includes('counts=1'))result={reports:0,comments:0};else if(url==='/api/portal'&&!options.body)result=qaPortal;if(f.action==='academicPreview')result={rows:f.rows,count:f.rows.length};if(url==='/api/student-money')result=options.body?{ok:true,id:'wallet'}:window.qaMoney;if(url==='/api/reports')result={school:qaSchool.school,term:qaSchool.terms[0],sheets:{'Discipline S1A':[['Code','Name','Marks'],['RCA-26031','Uwase Ariane',32.3]]}};return Promise.resolve(new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}}));};`});
+ await cdp('Page.navigate',{url:'http://127.0.0.1:3010'});
+ await until("!!document.querySelector('#authForm') && typeof moneyWorkspace==='function' && typeof marksGridSetup==='function'");
+ await evaluate(`identity={id:'staff',name:'Staff',email:'staff@school.rw',role:'Headmaster'};data=structuredClone(qaSchool);revision=1;accountScreen.hidden=true;appShell.hidden=false;page='students';render();window.qaDownloads=[];download=(blob,name)=>qaDownloads.push({blob,name});`);
+ assert.equal(await evaluate("/scan card|scan student|use camera/i.test(main.innerText)"),false);
+ await evaluate("staffForm();modal.querySelector('[name=role]').value='Teacher';modal.querySelector('[name=role]').dispatchEvent(new Event('change',{bubbles:true}));modal.querySelector('[data-assignment-class]').value='S1A';modal.querySelector('[data-assignment-subject]').value='Math';");
+ assert.deepEqual(await evaluate("readTeachingAssignments(modal.querySelector('form'))"),[{className:'S1A',subject:'Math'}]);
+ assert.equal(await evaluate("modal.querySelector('[data-teaching-fields]').hidden"),false);
+ await evaluate("modal.close();document.querySelector('[data-conduct-export=excel]').click()");
+ await until("!!document.querySelector('#academicToolsDisciplineExport')");
+ await evaluate("modal.querySelector('[name=maximum]').value=100;modal.querySelector('form').requestSubmit()");
+ await until("qaDownloads.length===1");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/reports').f.filters.maximum"),'100');
+ assert.equal(await evaluate("qaDownloads[0].name"),'discipline-marks.xlsx');
+ assert.ok(await evaluate("qaDownloads[0].blob.size>200"));
+ await evaluate("identity.role='Teacher';portalData=structuredClone(qaPortal);renderPortal();");
+ assert.ok(await evaluate("!!document.querySelector('[data-work-page=marks]') && !!document.querySelector('[data-work-page=performance]')"));
+ await evaluate("document.querySelector('[data-work-page=performance]').click()");
+ assert.ok(await evaluate("main.innerText.includes('75%')"));
+ await evaluate("officeStudentProfile('RCA-26031')");
+ assert.ok(await evaluate("modal.innerText.includes('academic average') && modal.innerText.includes('Math')"));
+ await evaluate("modal.close();marksGridSetup();modal.querySelector('[name=assessment]').value='Midterm';modal.querySelector('[name=maximum]').value=20;modal.querySelector('form').requestSubmit()");
+ await until("!!document.querySelector('#marksGridEntry')");
+ assert.equal(await evaluate("modal.querySelectorAll('input[type=number]').length"),1);
+ await evaluate("modal.querySelector('input[type=number]').value=0;modal.querySelector('form').requestSubmit()");
+ await until("!!document.querySelector('#marksGridCommit')");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.f.action==='academicPreview').f.rows[0].subject"),'Math');
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.f.action==='academicPreview').f.rows[0].score"),'0');
+ await evaluate("modal.close();uploadAcademic();modal.querySelector('[name=assessment]').value='Exam';modal.querySelector('[name=maximum]').value=40;const transfer=new DataTransfer();transfer.items.add(new File([workbook({Marks:[['Name','Class','Score'],['Uwase Ariane','S1A',0]]})],'marks.xlsx'));modal.querySelector('[name=file]').files=transfer.files;modal.querySelector('form').requestSubmit()");
+ await until("!!document.querySelector('[data-portal=academicCommit]')");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.f.action==='academicPreview').f.rows[0].studentCode"),'RCA-26031');
+ assert.equal(Number(await evaluate("qaWrites.findLast(r=>r.f.action==='academicPreview').f.rows[0].score")),0);
+ await evaluate(`modal.close();identity.role='Patron';window.qaMoney={school:qaSchool.school,students:qaSchool.students,staff:[{id:'staff',name:'Staff',role:'Patron'}],wallets:[{id:'wallet',code:'RCA-26031',custodianId:'staff',custodianName:'Staff',currency:'RWF',revision:2,balance:1000,entries:[{id:'deposit',type:'deposit',delta:1000,note:'Cash received',by:'Staff',at:'2026-11-26T08:00:00Z'}],history:[]}]};moneyData=qaMoney;page='money';render();`);
+ await until("main.innerText.includes('1,000 RWF')");
+ await evaluate("document.querySelector('[data-money=view]').click();modal.querySelector('[data-money=correct]').click()");
+ assert.equal(await evaluate("modal.querySelector('[name=amount]').value"),'1000');
+ await evaluate("modal.querySelector('[name=amount]').value=1200;modal.querySelector('[name=note]').value='Correct counted cash';modal.querySelector('form').requestSubmit()");
+ await until("qaWrites.some(r=>r.url==='/api/student-money'&&r.f.action==='correct') && !document.querySelector('#moneyTransaction')");
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/student-money'&&r.f.action==='correct').f.revision"),2);
+ assert.equal(await evaluate("qaWrites.findLast(r=>r.url==='/api/student-money'&&r.f.action==='correct').f.entryId"),'deposit');
+ assert.deepEqual(errors,[]);
+ console.log('Browser checks passed: no card scanning, teacher assignment form, discipline Excel export, assigned class sheet, name-based Excel import, profile performance and money correction forms. All writes mocked; no school or money records changed.');
+}finally{ws.close()}

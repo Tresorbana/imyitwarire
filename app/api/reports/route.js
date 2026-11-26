@@ -10,10 +10,11 @@ export const runtime='nodejs';
 export async function POST(req){try{
  originCheck(req);const language=req.headers.get('X-App-Language'),tr=translator(language);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});
  if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});
- const {type,termId,filters={}}=await req.json();const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
+ const {type,termId,filters={},format}=await req.json();const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  if(type==='staff'&&!['Headmaster','Head of discipline'].includes(u.role))return Response.json({error:'Management role required.'},{status:403});
  const staff=type==='staff'?await sql`SELECT id,name,email,role,active FROM imy_staff ORDER BY role,name`:[];
  const sheets=translateSheets(reportSheets(data,t,filters,type,{viewer:u,staff}),language),school=data.school;
+ if(format==='json')return Response.json({sheets,school,term:{id:t.id,name:t.name,year:t.year,max:t.max}},{headers:{'Cache-Control':'no-store'}});
  const wide=['incidents','pending','term','moves','staff'].includes(type);
  const doc=new jsPDF({orientation:wide?'landscape':'portrait',unit:'mm',format:'a4'}),width=doc.internal.pageSize.getWidth(),height=doc.internal.pageSize.getHeight();
  const ref='IMY-'+randomUUID().slice(0,8).toUpperCase(),stamp=new Intl.DateTimeFormat(language==='fr'?'fr':language==='rw'?'rw':'en-GB',{timeZone:'Africa/Kigali',dateStyle:'medium',timeStyle:'short'}).format(new Date());
