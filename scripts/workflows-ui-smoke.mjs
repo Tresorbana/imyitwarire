@@ -25,6 +25,12 @@ try{
  await until("!!document.querySelector('#authForm') && typeof moneyWorkspace==='function' && typeof marksGridSetup==='function'");
  await evaluate(`identity={id:'staff',name:'Staff',email:'staff@school.rw',role:'Headmaster'};data=structuredClone(qaSchool);revision=1;accountScreen.hidden=true;appShell.hidden=false;page='students';render();window.qaDownloads=[];download=(blob,name)=>qaDownloads.push({blob,name});`);
  assert.equal(await evaluate("/scan card|scan student|use camera/i.test(main.innerText)"),false);
+ assert.equal(await evaluate("document.querySelectorAll('#studentList .class-folder-card').length"),3);
+ await evaluate("document.querySelector('[data-directory-folder=\"S1A\"]').click()");
+ assert.ok(await evaluate("document.querySelector('#studentList').innerText.includes('RCA-26031') && !document.querySelector('#studentList').innerText.includes('Mugisha Kevin')"));
+ await evaluate("document.querySelector('[data-directory-folder=\"\"]').click()");
+ assert.equal(await evaluate("document.querySelectorAll('#studentList .class-folder-card').length"),3);
+
  await evaluate("staffForm();modal.querySelector('[name=role]').value='Teacher';modal.querySelector('[name=role]').dispatchEvent(new Event('change',{bubbles:true}));modal.querySelector('[data-assignment-class]').value='S1A';modal.querySelector('[data-assignment-subject]').value='Math';");
  assert.deepEqual(await evaluate("readTeachingAssignments(modal.querySelector('form'))"),[{className:'S1A',subject:'Math'}]);
  assert.equal(await evaluate("modal.querySelector('[data-teaching-fields]').hidden"),false);
@@ -36,6 +42,10 @@ try{
  assert.equal(await evaluate("qaDownloads[0].name"),'discipline-marks.xlsx');
  assert.ok(await evaluate("qaDownloads[0].blob.size>200"));
  await evaluate("identity.role='Teacher';portalData=structuredClone(qaPortal);renderPortal();");
+ await evaluate("portalPage='students';renderPortal();document.querySelector('[data-work-folder=\"S1A\"]').click()");
+ assert.ok(await evaluate("document.querySelector('#workspaceResults').innerText.includes('RCA-26031') && !document.querySelector('#workspaceResults').innerText.includes('Mugisha Kevin')"));
+ await evaluate("document.querySelector('[data-work-folder=\"\"]').click()");
+
  assert.ok(await evaluate("!!document.querySelector('[data-work-page=marks]') && !!document.querySelector('[data-work-page=performance]')"));
  await evaluate("document.querySelector('[data-work-page=performance]').click()");
  assert.ok(await evaluate("main.innerText.includes('75%')"));
@@ -96,5 +106,5 @@ try{
  await until("qaParentData.issues[0].status==='resolved'");
  assert.equal(await evaluate("!!qaParentData.access[0].revoked_at"),true);
  assert.deepEqual(errors,[]);
- console.log('Browser checks passed: no card scanning, teacher assignment form, discipline Excel export, assigned class sheet, name-based Excel import, profile performance, optional money accounts, system profile editing, issue invitations and access expiry. All writes mocked; no school or money records changed.');
+ console.log('Browser checks passed: class folder navigation and preserved student codes, no card scanning, teacher assignment form, discipline Excel export, assigned class sheet, name-based Excel import, profile performance, optional money accounts, system profile editing, issue invitations and access expiry. All writes mocked; no school or money records changed.');
 }finally{ws.close()}
