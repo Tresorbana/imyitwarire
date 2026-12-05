@@ -50,7 +50,8 @@
  function apply(){document.documentElement.lang=language;process(document.body);window.dispatchEvent(new CustomEvent('imy-language',{detail:language}))}
  select.addEventListener('change',()=>{language=select.value;try{localStorage.setItem('imy-language',language)}catch{}apply()});
  document.body.append(control);
- const observer=new MutationObserver(records=>{for(const record of records){if(record.type==='childList'){for(const node of record.addedNodes)process(node)}else process(record.target)}});
+ function placeControl(){const slot=document.querySelector('#accountScreen:not([hidden]) .auth-language-slot'),target=slot||document.body;if(control.parentElement!==target)target.append(control)}
+ const observer=new MutationObserver(records=>{for(const record of records){if(record.type==='childList'){for(const node of record.addedNodes)process(node)}else process(record.target)}placeControl()});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});
  fetch('/translations.json').then(r=>{if(!r.ok)throw Error('Language catalog unavailable');return r.json()}).then(data=>{catalog=data;apply()}).catch(()=>{document.documentElement.lang='en';select.value='en';language='en'});
 })();

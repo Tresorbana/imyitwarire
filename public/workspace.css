@@ -1,41 +1,47 @@
 .app-loading{max-width:500px;margin:25vh auto;text-align:center;color:#495749;font-size:18px}
 /* The sign-in workspace occupies the viewport independently of portal chrome. */
-body:has(#accountScreen:not([hidden])){padding:0;background:#fffdf5}
-body:has(#accountScreen:not([hidden])) .language-picker{top:20px;right:24px;max-width:calc(100% - 48px)}
-#accountScreen.auth{width:100%;min-height:100vh;min-height:100svh;margin:0;border-radius:0;box-shadow:none;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);font-family:'Segoe UI',Arial,sans-serif}
-#accountScreen .auth-cover{min-height:100svh;padding:clamp(36px,5vw,88px);gap:48px;background:radial-gradient(ellipse at 10% 100%,#f4d97899,transparent 62%),linear-gradient(145deg,#eeeee8,#faf3da);border-right:1px solid #e4ded0}
+body:has(#accountScreen:not([hidden])){padding:0;background:#fff}
+#accountScreen.auth{width:100%;min-height:100vh;min-height:100dvh;margin:0;border-radius:0;box-shadow:none;grid-template-columns:repeat(2,minmax(0,1fr));font-family:'Segoe UI',Arial,sans-serif;color:#18181b;--ink:#18181b;--dim:#52525b;--paper:#fff;--rule:#e4e4e7}
+#accountScreen .auth-cover{display:grid;grid-template-rows:auto 1fr;min-height:100dvh;padding:40px clamp(32px,5vw,80px);gap:48px;background:#f4f4f5;border-right:1px solid #e4e4e7}
+#accountScreen .auth-introduction{align-self:center;padding-bottom:40px}
 #accountScreen .auth-brand{gap:12px;font-size:24px;letter-spacing:-.045em;line-height:1.2}
 #accountScreen .auth-brand .ui-icon{width:29px;height:29px}
 #accountScreen .auth-eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;line-height:1.5;margin-bottom:22px}
-#accountScreen .auth-cover h1{font-family:inherit;font-weight:600;font-size:clamp(48px,5.4vw,88px);line-height:1.06;letter-spacing:-.055em;margin:0 0 28px}
+#accountScreen .auth-cover h1{font-family:inherit;font-weight:600;font-size:clamp(44px,4.6vw,72px);line-height:1.08;letter-spacing:-.04em;margin:0 0 24px;color:#18181b}
 #accountScreen .auth-introduction>p:last-child{font-size:17px;line-height:1.75;max-width:35ch}
 #accountScreen .auth-illustration{gap:12px}
 #accountScreen .auth-illustration span{display:grid;place-items:center;width:54px;height:54px;padding:0;border:1px solid #ffffff90;border-radius:16px}
 #accountScreen .auth-illustration .ui-icon{width:22px;height:22px}
-body:has(.language-picker) #accountScreen .auth-content,#accountScreen .auth-content{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:88px clamp(28px,5vw,88px);background:#fffdf5}
-#accountScreen .auth-form-wrap{width:100%;max-width:420px}
+body:has(.language-picker) #accountScreen .auth-content,#accountScreen .auth-content{display:grid;grid-template-rows:auto 1fr;align-content:center;min-width:0;padding:32px clamp(28px,5vw,80px) 64px;background:#fff}
+#accountScreen .auth-form-wrap{width:100%;max-width:480px;justify-self:center;align-self:center;padding:40px 0}
+#accountScreen .auth-language-slot{display:flex;justify-content:flex-end;width:100%;max-width:480px;justify-self:center;min-height:40px}
+#accountScreen .auth-language-slot .language-picker{position:static;display:flex;align-items:center;gap:0;max-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#18181b;font-size:14px}
+#accountScreen .auth-language-slot .language-picker span{display:none}
+#accountScreen .auth-language-slot .language-picker select{height:40px;min-height:40px;max-width:160px;padding:8px 32px 8px 12px;border:1px solid #d4d4d8;border-radius:8px;background:#fff;color:#18181b;line-height:1.4}
+#accountScreen .auth-content .muted,#accountScreen .auth-cover p{color:#52525b}
 #accountScreen .auth-content h2{font-family:inherit;font-size:clamp(32px,3vw,44px);font-weight:600;line-height:1.15;letter-spacing:-.045em;margin:0 0 14px}
 #accountScreen .auth-subtitle{font-size:16px;line-height:1.6;margin:0 0 38px}
 #accountScreen form{width:100%}
 #accountScreen form label{font-size:14px;font-weight:600;line-height:1.5;gap:10px;margin:0 0 24px}
-#accountScreen .auth-content input{min-height:54px;padding:14px 16px;font-size:16px;line-height:1.5;border:1px solid #d8d3c6;border-radius:10px;background:#fffefa;transition:border-color .15s,box-shadow .15s}
-#accountScreen .auth-content input:focus-visible{border-color:#7a6a36;outline:3px solid #e7cf7c70;outline-offset:2px}
-#accountScreen .auth-content .primary{min-height:54px;font-size:15px;font-weight:600;letter-spacing:.01em;border-radius:10px;margin-top:8px}
+#accountScreen .auth-content input{min-height:54px;padding:14px 16px;font-size:16px;line-height:1.5;border:1px solid #d4d4d8;border-radius:8px;background:#fff;color:#18181b;transition:border-color .15s,box-shadow .15s}
+#accountScreen .auth-content input:focus-visible{border-color:#52525b;outline:3px solid #d4d4d8;outline-offset:2px}
+#accountScreen .auth-content .primary{min-height:54px;font-size:15px;font-weight:600;letter-spacing:.01em;border-radius:8px;margin-top:8px;background:#18181b;color:#fff;border-color:#18181b}
 #accountScreen #authError{font-size:14px;line-height:1.6;margin:0 0 20px}
-#accountScreen .auth-help{font-size:13px;line-height:1.8;margin:28px 0 0;padding-top:24px;border-top:1px solid #e4ded0}
+#accountScreen .auth-help{font-size:13px;line-height:1.8;margin:28px 0 0;padding-top:24px;border-top:1px solid #e4e4e7}
 #accountScreen.auth:not(:has(.auth-cover)){grid-template-columns:1fr}
-#accountScreen.auth:not(:has(.auth-cover)) .auth-content{width:min(100%,560px);margin:auto;align-items:stretch;min-height:100svh}
+#accountScreen.auth:not(:has(.auth-cover)) .auth-content{display:flex;flex-direction:column;justify-content:center;width:min(100%,560px);margin:auto;align-items:stretch;min-height:100dvh}
 @media(min-width:761px) and (max-height:650px){#accountScreen .auth-cover{gap:28px;padding:36px}body:has(.language-picker) #accountScreen .auth-content{padding-top:64px;padding-bottom:36px}}
 @media(max-width:760px){
- body:has(#accountScreen:not([hidden])) .language-picker{top:12px;right:20px;max-width:calc(100% - 40px)}
  #accountScreen.auth{grid-template-columns:minmax(0,1fr)}
- #accountScreen .auth-cover{min-height:0;padding:72px 24px 30px;gap:32px;border-right:0;border-bottom:1px solid #e4ded0}
+ #accountScreen .auth-cover{min-height:0;padding:28px 24px;gap:32px;border-right:0;border-bottom:1px solid #e4e4e7}
+ #accountScreen .auth-introduction{padding-bottom:0}
  #accountScreen .auth-brand{font-size:21px}
  #accountScreen .auth-cover h1{font-size:clamp(40px,9vw,60px);line-height:1.06;margin-bottom:16px}
  #accountScreen .auth-eyebrow{font-size:10px;margin-bottom:14px}
  #accountScreen .auth-introduction>p:last-child{font-size:14px;line-height:1.65;max-width:43ch}
  #accountScreen .auth-illustration{display:none}
- body:has(.language-picker) #accountScreen .auth-content,#accountScreen .auth-content{padding:38px 24px 42px}
+ body:has(.language-picker) #accountScreen .auth-content,#accountScreen .auth-content{padding:20px 24px 32px}
+ #accountScreen .auth-form-wrap{padding:28px 0 0}
  #accountScreen .auth-content h2{font-size:32px;margin-bottom:12px}
  #accountScreen .auth-subtitle{font-size:15px;margin-bottom:28px}
  #accountScreen form label{margin-bottom:20px}
