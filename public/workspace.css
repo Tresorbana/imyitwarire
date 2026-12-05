@@ -4,6 +4,36 @@ body:has(#accountScreen:not([hidden])){padding:0}
 #accountScreen.auth{width:100%;min-height:100vh;min-height:100dvh;margin:0;border-radius:0;box-shadow:none}
 #accountScreen .auth-cover,#accountScreen .auth-content{min-width:0}
 #accountScreen.auth:not(:has(.auth-cover)){grid-template-columns:1fr}
+/* Login type and alignment use the existing cream and yellow palette. */
+#accountScreen{font-family:'Segoe UI',Arial,sans-serif}
+#accountScreen .auth-cover{padding:40px clamp(28px,5vw,72px);gap:36px}
+#accountScreen .auth-brand{font-size:21px;line-height:1.5;letter-spacing:-.03em;gap:10px}
+#accountScreen .auth-brand .ui-icon{width:24px;height:24px}
+#accountScreen .auth-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;line-height:1.5;margin:0 0 20px}
+#accountScreen .auth-cover h1{font:600 clamp(42px,4.6vw,72px)/1.08 'Segoe UI',Arial,sans-serif;letter-spacing:-.045em;margin:0 0 24px}
+#accountScreen .auth-introduction>p:last-child{font-size:16px;line-height:1.75;max-width:35ch}
+body:has(.language-picker) #accountScreen:has(.auth-form-wrap) .auth-content{display:grid;grid-template-rows:auto 1fr;padding:32px clamp(28px,5vw,72px) 40px}
+#accountScreen .auth-form-wrap{align-self:center;justify-self:center;width:100%;max-width:440px;padding:40px 0}
+#accountScreen .auth-language-slot{display:flex;justify-content:flex-end;justify-self:center;width:100%;max-width:440px;min-height:44px}
+#accountScreen .auth-language-slot .language-picker{position:static;display:flex;align-items:center;padding:0;margin:0;border:0;background:transparent;box-shadow:none;font-size:14px}
+#accountScreen .auth-language-slot .language-picker span{display:none}
+#accountScreen .auth-language-slot select{min-height:44px;max-width:165px;padding:10px 14px;border-color:var(--rule);background:var(--paper);color:var(--ink);font:inherit;line-height:1.4}
+#accountScreen .auth-form-wrap h2{font:600 clamp(30px,3vw,40px)/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:-.035em;margin:0 0 12px}
+#accountScreen .auth-subtitle{font-size:16px;line-height:1.65;margin:0 0 32px}
+#accountScreen .auth-form-wrap label{font-size:14px;font-weight:600;line-height:1.5;gap:9px;margin:0 0 22px}
+#accountScreen .auth-form-wrap input{min-height:52px;padding:12px 14px;font-size:16px;line-height:1.5}
+#accountScreen .auth-form-wrap .primary{min-height:52px;font-size:15px;font-weight:600;margin-top:4px}
+#accountScreen .auth-help{font-size:13px;line-height:1.75;margin:26px 0 0;padding-top:22px;border-top:1px solid var(--rule)}
+#accountScreen #authError{font-size:14px;line-height:1.5;margin:0 0 18px}
+@media(max-width:760px){
+ #accountScreen .auth-cover{padding:28px 24px;gap:28px}
+ #accountScreen .auth-cover h1{font-size:clamp(38px,8vw,52px);margin-bottom:16px}
+ #accountScreen .auth-eyebrow{margin-bottom:14px;font-size:10px}
+ #accountScreen .auth-introduction>p:last-child{font-size:14px;line-height:1.65;max-width:43ch}
+ body:has(.language-picker) #accountScreen:has(.auth-form-wrap) .auth-content{padding:20px 24px 32px}
+ #accountScreen .auth-form-wrap{padding:28px 0 0}
+ #accountScreen .auth-subtitle{font-size:15px;margin-bottom:26px}
+}
 @media(max-width:540px){dialog.student-scan .table{max-height:none;overflow:visible}dialog.student-scan table,dialog.student-scan tbody{display:block;white-space:normal}dialog.student-scan thead{display:none}dialog.student-scan tr{display:block;margin:10px 0;padding:13px;border:1px solid #dedacb;border-radius:12px;background:#ffffff80}dialog.student-scan td{display:block;border:0;padding:5px 0;max-width:none}dialog.student-scan td:before{content:attr(data-label);display:block;color:#69705e;font-size:10px;margin-bottom:4px}dialog.student-scan .notice-copy{max-width:none;overflow-wrap:anywhere}}
 .student-summary{display:grid;grid-template-columns:2fr 1fr;gap:17px;padding:20px;background:#eef1e5;border:1px solid #d6ddc8;border-radius:17px;margin:15px 0}.student-summary h3{font-size:26px;margin:13px 0 4px}.student-summary p{line-height:1.6;margin-bottom:0}.student-summary>div:last-child{display:grid;align-content:center;gap:6px}.student-summary>div:last-child>strong{font-size:32px}.student-summary>div:last-child>small{display:block}.student-summary span{font-size:12px}.status-badge{display:inline-flex;padding:6px 10px;border-radius:18px;font-size:12px;font-weight:600}.standing{background:#d8e7cc;color:#344c29}.support{background:#fae8b0;color:#725318}.priority{background:#f1d4c9;color:#843d29}#academicSearch{width:min(100%,420px);margin:16px 0}.portal-linked-students{display:grid;gap:8px;max-height:220px;overflow:auto}.portal-linked-students label{display:flex;gap:9px;align-items:center}.portal-linked-students input{width:20px;min-height:20px;height:20px;accent-color:#284b3c}
 @media(max-width:540px){.student-summary{grid-template-columns:1fr;padding:15px}.student-summary>div:last-child{grid-template-columns:auto 1fr;align-items:center}.student-summary>div:last-child>strong{grid-row:span 3;padding-right:12px}.student-summary h3 small{font-size:13px}.student-summary p{font-size:13px}}
