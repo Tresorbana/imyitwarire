@@ -1,9 +1,11 @@
+import {monitored} from '../../../../lib/http-monitor.mjs';
+import {readJson} from '../../../../lib/request-validation.mjs';
 import {db} from '../../../../lib/db.mjs';
 import {user,hash,isManager,originCheck,jsonError} from '../../../../lib/auth.mjs';
 import {accountFields} from '../../../../lib/account-fields.mjs';
-export async function PATCH(req,{params}){try{
+async function patchHandler(req,{params}){try{
  originCheck(req);const u=await user();if(!u||!isManager(u))return Response.json({error:'Management role required.'},{status:403});
- const {id}=await params,f=await req.json(),sql=db();const [target]=await sql`SELECT * FROM imy_staff WHERE id=${id}`;if(!target)throw Error('Staff account not found.');const scoped=await sql`SELECT id FROM imy_parent_access WHERE staff_id=${id}`;if(scoped.length)throw Error('Manage temporary parent credentials from Parent follow-up.');if(f.role==='Parent'&&target.role!=='Parent')throw Error('Issue parent credentials from Parent follow-up.');
+ const {id}=await params,f=await readJson(req),sql=db();const [target]=await sql`SELECT * FROM imy_staff WHERE id=${id} AND role<>'Supervisor'`;if(!target)throw Error('Staff account not found.');const scoped=await sql`SELECT id FROM imy_parent_access WHERE staff_id=${id}`;if(scoped.length)throw Error('Manage temporary parent credentials from Parent follow-up.');if(f.role==='Parent'&&target.role!=='Parent')throw Error('Issue parent credentials from Parent follow-up.');
  if(u.role!=='Headmaster'&&(!['Patron','Matron'].includes(target.role)||!['Patron','Matron'].includes(f.role)))throw Error('Only the Headmaster can edit school management.');
  const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`,fields=accountFields(f,data);
  const email=f.email===undefined?target.email:String(f.email).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>200)throw Error('Enter a valid account email.');
@@ -21,3 +23,5 @@ export async function PATCH(req,{params}){try{
  sql`INSERT INTO imy_audit(staff_id,action,details) VALUES (${u.id},'staff.updated',${JSON.stringify({id,role:f.role,active:f.active,passwordReset:!!f.password})}::jsonb)`
  ]);return Response.json({ok:true});
  }catch(e){if(e.code==='23505')return Response.json({error:'This email address is already in use.'},{status:409});return jsonError(e)}}
+
+export const PATCH=monitored('/api/staff/[id]','PATCH',patchHandler);

@@ -1,15 +1,17 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {randomUUID} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {requireRole} from '../../../lib/access.mjs';
 import {canCare,createCare,transitionCare,careReminder} from '../../../lib/student-care.mjs';
-export async function GET(){try{
+async function getHandler(){try{
  const u=await user();requireRole(canCare(u));const sql=db(),[{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;
  const records=await sql`SELECT data,revision FROM imy_student_care ORDER BY data->>'createdAt' DESC`;
  return Response.json({school:data.school,active:data.active,terms:data.terms.map(({id,name,year,max,roster})=>({id,name,year,max,archived:!!roster})),students:data.students.map(({code,name,className,photoUrl})=>({code,name,className,photoUrl})),records:records.map(r=>({...r.data,revision:r.revision,reminder:careReminder(r.data)}))},{headers:{'Cache-Control':'no-store'}});
- }catch(e){return jsonError(e,e.status||400)}}
-export async function POST(req){try{
- originCheck(req);const u=await user();requireRole(canCare(u));const raw=await req.text();if(raw.length>12000)throw Error('Request too large.');const f=JSON.parse(raw),sql=db();let r;
+ }catch(e){if(e.code==='23505')return Response.json({error:'This student already has an open home-leave request or an active nurse visit.'},{status:409});return jsonError(e,e.status||400)}}
+async function postHandler(req){try{
+ originCheck(req);const u=await user();requireRole(canCare(u));const f=await readJson(req,12000),sql=db();let r;
  if(f.action==='create'){
   const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;r=createCare(f,u,data,randomUUID());
   await sql.transaction([sql`INSERT INTO imy_student_care(id,data) VALUES (${r.id},${JSON.stringify(r)}::jsonb)`,sql`INSERT INTO imy_audit(staff_id,action,details) VALUES (${u.id},'care.created',${JSON.stringify({id:r.id,kind:r.kind,code:r.code})}::jsonb)`]);
@@ -20,4 +22,7 @@ export async function POST(req){try{
   if(!changed.length)return Response.json({error:'Record changed. Refresh before continuing.'},{status:409});
  }
  return Response.json({ok:true,id:r.id});
- }catch(e){return jsonError(e,e.status||400)}}
+ }catch(e){if(e.code==='23505')return Response.json({error:'This student already has an open home-leave request or an active nurse visit.'},{status:409});return jsonError(e,e.status||400)}}
+
+export const GET=monitored('/api/student-care','GET',getHandler);
+export const POST=monitored('/api/student-care','POST',postHandler);

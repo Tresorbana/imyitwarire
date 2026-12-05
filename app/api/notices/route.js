@@ -1,10 +1,12 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {isDiscipline} from '../../../lib/access.mjs';
-export async function GET(){try{const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});const sql=db();const rows=await sql`SELECT id,status,provider_id,error FROM imy_delivery`;return Response.json({configured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),deliveries:rows})}catch(e){return jsonError(e)}}
-export async function POST(req){try{
+async function getHandler(){try{const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});const sql=db();const rows=await sql`SELECT id,status,provider_id,error FROM imy_delivery`;return Response.json({configured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN),deliveries:rows})}catch(e){return jsonError(e)}}
+async function postHandler(req){try{
  if(!isDiscipline(await user()))return Response.json({error:'Discipline staff only.'},{status:403});
- originCheck(req);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});const {id}=await req.json();const sql=db();const [row]=await sql`SELECT data FROM imy_school WHERE id=1`;const n=row.data.notices.find(n=>n.id===id);if(!n)throw Error('Notice not found.');
+ originCheck(req);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});const {id}=await readJson(req);const sql=db();const [row]=await sql`SELECT data FROM imy_school WHERE id=1`;const n=row.data.notices.find(n=>n.id===id);if(!n)throw Error('Notice not found.');
  const sid=process.env.TWILIO_ACCOUNT_SID,token=process.env.TWILIO_AUTH_TOKEN,from=n.channel==='SMS'?process.env.TWILIO_SMS_FROM:process.env.TWILIO_WHATSAPP_FROM;
  if(!sid||!token||!from)throw Error('Configure the Twilio account, token and channel sender on the server before sending.');
  const lock=await sql`INSERT INTO imy_delivery(id,status) VALUES (${id},'sending') ON CONFLICT(id) DO UPDATE SET status='sending',error=NULL WHERE imy_delivery.status='failed' RETURNING id`;
@@ -18,3 +20,6 @@ export async function POST(req){try{
   return Response.json({ok:true,status:'submitted'});
  }catch(e){throw Error('Message submission needs review: '+e.message)}
  }catch(e){return jsonError(e)}}
+
+export const GET=monitored('/api/notices','GET',getHandler);
+export const POST=monitored('/api/notices','POST',postHandler);

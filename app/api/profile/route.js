@@ -1,9 +1,11 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {db} from '../../../lib/db.mjs';
 import {user,verify,hash,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {profileFields} from '../../../lib/profile.mjs';
-export async function PATCH(req){try{
+async function patchHandler(req){try{
  originCheck(req);const u=await user(true);if(!u)return Response.json({error:'Sign in required.'},{status:401});
- const f=profileFields(await req.json()),sql=db();if(u.parentAccess&&f.email!==u.email)throw Error('The temporary login identifier cannot be changed. You can edit your name and password.');
+ const f=profileFields(await readJson(req)),sql=db();if(u.parentAccess&&f.email!==u.email)throw Error('The temporary login identifier cannot be changed. You can edit your name and password.');
  const [stored]=await sql`SELECT password FROM imy_staff WHERE id=${u.id} AND active=true`;
  if(!stored||!verify(f.currentPassword,stored.password))return Response.json({error:'Check your current password.'},{status:403});
  if(u.mustChangePassword&&(!f.password||verify(f.password,stored.password)))throw Error('Choose a new password different from your temporary password.');
@@ -16,3 +18,5 @@ export async function PATCH(req){try{
  if(!changed.length)throw Error('Account changed. Sign in and try again.');
  return Response.json({ok:true,signInRequired:true});
  }catch(e){if(e.code==='23505')return Response.json({error:'This email address is already in use.'},{status:409});return jsonError(e)}}
+
+export const PATCH=monitored('/api/profile','PATCH',patchHandler);

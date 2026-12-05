@@ -1,7 +1,8 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {removePristineSamples} from '../../../lib/production.mjs';
-export async function POST(req){try{
+async function postHandler(req){try{
  originCheck(req);const u=await user();if(!u||u.role!=='Headmaster')return Response.json({error:'Headmaster required.'},{status:403});
  if(u.email.toLowerCase().endsWith('@demo.school'))throw Error('Update your own email in My account before retiring demo accounts.');
  const sql=db(),[{data,revision}]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;
@@ -13,3 +14,5 @@ export async function POST(req){try{
  if(!rows.length)return Response.json({error:'School records changed. Refresh before saving.'},{status:409});
  return Response.json({ok:true,samplesRemoved:cleaned.removed});
  }catch(e){return jsonError(e)}}
+
+export const POST=monitored('/api/setup','POST',postHandler);

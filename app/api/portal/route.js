@@ -1,3 +1,5 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson,validDate} from '../../../lib/request-validation.mjs';
 import {scopedParentComment} from '../../../lib/parent-issues.mjs';
 import {academicPerformance,authorizeAcademicRows,permitsAssessment} from '../../../lib/academics.mjs';
 import {randomUUID} from 'node:crypto';
@@ -13,7 +15,7 @@ const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
 async function context(req){const u=await user();if(!u)throw Error('Sign in required.');const sql=db(),[school]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;return {u,sql,...school}}
 async function linked(sql,u,code){if(u.role!=='Parent')return false;const rows=await sql`SELECT student_code FROM imy_family_links WHERE staff_id=${u.id} AND student_code=${code}`;return rows.length>0}
 function publicIncident(c,data){const t=data.terms.find(t=>t.id===c.term);return {id:c.id,term:c.term,termName:t?t.year+' · '+t.name:'Unknown term',category:c.category,notes:c.notes,points:c.points,response:c.response,maximum:t?.max,date:c.date,signed:c.signed,scope:c.scope,officer:c.officer}}
-export async function GET(req){try{
+async function getHandler(req){try{
  const {u,sql,data,revision}=await context(req),url=new URL(req.url),termId=url.searchParams.get('termId')||data.active,t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  const terms=data.terms.map(({id,name,year,max,roster})=>({id,name,year,max,archived:!!roster}));
  if(url.searchParams.get('counts')==='1'){requireRole(isDiscipline(u));const [reports]=await sql`SELECT count(*)::int AS pending FROM imy_teacher_reports WHERE status='pending'`;const [comments]=await sql`SELECT count(*)::int AS pending FROM imy_parent_comments WHERE reviewed_by IS NULL`;return Response.json({reports:reports.pending,comments:comments.pending});}
@@ -52,8 +54,8 @@ export async function GET(req){try{
  const comments=await sql`SELECT c.id,c.student_code,c.incident_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id ORDER BY c.created_at DESC`;
  return Response.json({school:data.school,terms,active:t.id,students,marks,performance:academicPerformance(t.roster||data.students,marks),reports,comments,revision,policy:data.disciplinePolicy||defaultPolicy});
  }catch(e){return jsonError(e,e.status||(e.message==='Sign in required.'?401:400))}}
-export async function POST(req){try{
- originCheck(req);const {u,sql,data,revision}=await context(req);const raw=await req.text();if(raw.length>2000000)throw Error('Request too large.');const f=JSON.parse(raw),t=data.terms.find(t=>t.id===(f.termId||data.active));if(!t)throw Error('Term not found.');
+async function postHandler(req){try{
+ originCheck(req);const {u,sql,data,revision}=await context(req);const f=await readJson(req,2000000),t=data.terms.find(t=>t.id===(f.termId||data.active));if(!t)throw Error('Term not found.');
  if(['studentSave','studentPreview','studentImport','classSave','studentTransfer'].includes(f.action)){
   const next=prepareEnrollment(data,{...f,termId:t.id},u);
   if(f.action==='studentPreview')return Response.json({rows:next.students.slice(data.students.length),count:next.students.length-data.students.length});
@@ -88,7 +90,7 @@ export async function POST(req){try{
    const changed=await sql`UPDATE imy_teacher_reports SET status='dismissed',review_note='Withdrawn by the reporting teacher before review.' WHERE id=${f.id} AND teacher_id=${u.id} AND term_id=${t.id} AND status='pending' RETURNING id`;
    if(!changed.length)throw Error('Only your own pending reports can be withdrawn.');return Response.json({ok:true});
   }
-  if(!data.students.some(s=>s.code===f.code)||!clean(f.category,80)||!clean(f.notes,1000)||!/^\d{4}-\d{2}-\d{2}$/.test(f.date)||Number.isNaN(Date.parse(f.date))||f.date>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali'}).format(new Date()))throw Error('Choose a student, incident type, valid date and notes.');
+  if(!data.students.some(s=>s.code===f.code)||!clean(f.category,80)||!clean(f.notes,1000)||!validDate(f.date)||f.date>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali'}).format(new Date()))throw Error('Choose a student, incident type, valid date and notes.');
   if(f.action==='teacherUpdate'){
    const changed=await sql`UPDATE imy_teacher_reports SET student_code=${f.code},category=${f.category.trim()},notes=${f.notes.trim()},incident_date=${f.date} WHERE id=${f.id} AND teacher_id=${u.id} AND term_id=${t.id} AND status='pending' RETURNING id`;
    if(!changed.length)throw Error('Only your own pending reports can be edited.');return Response.json({ok:true});
@@ -127,3 +129,6 @@ export async function POST(req){try{
  }
  throw Error('Unknown portal action.');
  }catch(e){return jsonError(e,e.status||(e.message==='Sign in required.'?401:400))}}
+
+export const GET=monitored('/api/portal','GET',getHandler);
+export const POST=monitored('/api/portal','POST',postHandler);

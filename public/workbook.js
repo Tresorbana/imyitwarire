@@ -56,8 +56,8 @@ async function readWorkbook(file){
    if(entry.expanded>12000000)throw Error('Workbook sheet is too large.');
    const start=entry.offset+30+view.getUint16(entry.offset+26,true)+view.getUint16(entry.offset+28,true);
    let content=bytes.slice(start,start+entry.size);
-   if(entry.method===8)content=await new Response(new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-   const doc=new DOMParser().parseFromString(decode.decode(content),'application/xml');
+   if(entry.method===8){const reader=new Blob([content]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),chunks=[];let size=0;while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>12000000){await reader.cancel();throw Error('Workbook sheet is too large.')}chunks.push(value)}content=new Uint8Array(size);let offset=0;for(const chunk of chunks){content.set(chunk,offset);offset+=chunk.length}}else if(entry.method!==0)throw Error('Unsupported workbook compression.');
+   const source=decode.decode(content);if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('Workbook XML entities are not allowed.');const doc=new DOMParser().parseFromString(source,'application/xml');
    if(doc.querySelector('parsererror'))throw Error('Invalid workbook XML.');
    return doc;
  }
@@ -73,6 +73,7 @@ async function readWorkbook(file){
    for(const cell of row.getElementsByTagNameNS('*','c')){
      const reference=cell.getAttribute('r')?.match(/^[A-Z]+/)?.[0];
      const index=reference?[...reference].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1:cells.length;
+     if(index<0||index>1000)throw Error('Workbook has too many columns.');
      const value=cell.getElementsByTagNameNS('*','v')[0]?.textContent;
      const type=cell.getAttribute('t');
      cells[index]=type==='s'?strings[Number(value)]:type==='inlineStr'?[...cell.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''):value||'';

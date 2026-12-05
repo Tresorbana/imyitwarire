@@ -1,3 +1,5 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {translator,translateSheets} from '../../../lib/i18n.mjs';
 import {jsPDF} from 'jspdf';
 import {autoTable} from 'jspdf-autotable';
@@ -7,10 +9,10 @@ import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {reportSheets} from '../../../lib/reports.mjs';
 import {isDiscipline} from '../../../lib/access.mjs';
 export const runtime='nodejs';
-export async function POST(req){try{
+async function postHandler(req){try{
  originCheck(req);const language=req.headers.get('X-App-Language'),tr=translator(language);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});
  if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});
- const {type,termId,filters={},format}=await req.json();const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
+ const {type,termId,filters={},format}=await readJson(req);const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  if(type==='staff'&&!['Headmaster','Head of discipline'].includes(u.role))return Response.json({error:'Management role required.'},{status:403});
  const staff=type==='staff'?await sql`SELECT id,name,email,role,active FROM imy_staff ORDER BY role,name`:[];
  const sheets=translateSheets(reportSheets(data,t,filters,type,{viewer:u,staff}),language),school=data.school;
@@ -41,3 +43,5 @@ export async function POST(req){try{
  await sql`INSERT INTO imy_audit(staff_id,action,details) VALUES (${u.id},'report.generated',${JSON.stringify({ref,type,termId,filters})}::jsonb)`;
  return new Response(doc.output('arraybuffer'),{headers:{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="conduct-'+type+'.pdf"','Cache-Control':'no-store'}});
  }catch(e){return jsonError(e)}}
+
+export const POST=monitored('/api/reports','POST',postHandler);

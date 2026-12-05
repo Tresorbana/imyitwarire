@@ -1,15 +1,17 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {randomUUID} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
 import {user,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {isDiscipline,requireRole} from '../../../lib/access.mjs';
 import {createWallet,changeWallet,walletBalance} from '../../../lib/student-money.mjs';
-export async function GET(){try{
+async function getHandler(){try{
  const u=await user();requireRole(isDiscipline(u));const sql=db(),[{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;
  const [wallets,staff]=await Promise.all([sql`SELECT id,revision,data FROM imy_student_wallets ORDER BY data->>'createdAt' DESC`,sql`SELECT id,name,role,active FROM imy_staff WHERE active=true AND role IN ('Headmaster','Head of discipline','Patron','Matron') ORDER BY name`]);
  return Response.json({school:data.school,students:data.students.map(({code,name,className,photoUrl})=>({code,name,className,photoUrl})),staff,wallets:wallets.map(r=>({...r.data,revision:r.revision,balance:walletBalance(r.data)}))},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return jsonError(e,e.status||400)}}
-export async function POST(req){try{
- originCheck(req);const u=await user();requireRole(isDiscipline(u));const raw=await req.text();if(raw.length>10000)throw Error('Request too large.');const f=JSON.parse(raw),sql=db();let wallet;
+async function postHandler(req){try{
+ originCheck(req);const u=await user();requireRole(isDiscipline(u));const f=await readJson(req,10000),sql=db();let wallet;
  if(f.action==='create'){
   const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`,[custodian]=await sql`SELECT id,name,role,active FROM imy_staff WHERE id=${f.custodianId||u.id}`;
   wallet=createWallet(f,u,data.students.find(s=>s.code===f.code),custodian,randomUUID(),randomUUID());
@@ -23,3 +25,6 @@ export async function POST(req){try{
  }
  return Response.json({ok:true,id:wallet.id});
  }catch(e){if(e.code==='23505')return Response.json({error:'This staff member already holds an account for this student. Open it to add a deposit.'},{status:409});return jsonError(e,e.status||400)}}
+
+export const GET=monitored('/api/student-money','GET',getHandler);
+export const POST=monitored('/api/student-money','POST',postHandler);

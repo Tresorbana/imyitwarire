@@ -138,3 +138,8 @@ Optional money accounts and issue-linked parent access:
 Class folders and student codes:
 - Discipline, DOS and Teacher student directories start with class folders. Open a folder to see that class roster and student codes; All classes returns to the folders. Name, code and class search still works across folders. Discipline class folders keep their Excel/PDF conduct exports.
 - Student registration and records keep their unique codes/SDMS identifiers. Codes remain visible in student profiles and class rosters. Only marks spreadsheet uploads can omit codes: Name and Class identify existing student records safely, and ambiguous names require clarification rather than creating another student.
+
+Production security and handoff:
+- See [production release notes](docs/production/RELEASE.md), [school UAT workbook](docs/production/Imyitwarire-UAT.xlsx) and [presenter portal guide](docs/production/Imyitwarire-Presenter-Guide.pdf).
+- Run `npm run migrate:security` before deploying to an existing database. Supervisor provisioning uses server-only environment variables and `npm run provision:supervisor`; ordinary staff management cannot assign this role. The read-only portal requires initial password replacement and monitors security events, audit activity and API performance.
+- `npm test` runs unit/regression checks. After `npm run build`, `npm run test:security` performs disposable-schema HTTP/browser checks. `npm run release:preflight` reports role counts, duplicate open care records and configured service indicators without printing secrets.

@@ -1,3 +1,5 @@
+import {monitored} from '../../../lib/http-monitor.mjs';
+import {readJson} from '../../../lib/request-validation.mjs';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
 import {user,hash,originCheck,jsonError} from '../../../lib/auth.mjs';
@@ -17,7 +19,7 @@ async function deliver(req,f,credentials,sql,accessId){
  await sql`UPDATE imy_parent_access SET delivery_status=${status},delivery_error=${error||null} WHERE id=${accessId}`;
  return {status,error};
 }
-export async function GET(){try{
+async function getHandler(){try{
  const u=await user();requireRole(isDiscipline(u));const sql=db();await expireParentAccess(sql);
  const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;
  const [issues,access,comments]=await Promise.all([
@@ -27,8 +29,8 @@ export async function GET(){try{
  ]);
  return Response.json({issues,access:access.map(a=>({...a,active:parentAccessActive({issueStatus:issues.find(i=>i.id===a.issue_id)?.status,expiresAt:a.expires_at,revokedAt:a.revoked_at})})),comments,students:data.students.map(({code,name,className,phone})=>({code,name,className,phone})),incidents:data.incidents.map(({id,members,category,date})=>({id,members,category,date})),smsConfigured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN&&process.env.TWILIO_SMS_FROM)},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return jsonError(e,e.status||400)}}
-export async function POST(req){try{
- originCheck(req);const u=await user();requireRole(isDiscipline(u));const raw=await req.text();if(raw.length>12000)throw Error('Request too large.');const f=JSON.parse(raw),sql=db();
+async function postHandler(req){try{
+ originCheck(req);const u=await user();requireRole(isDiscipline(u));const f=await readJson(req,12000),sql=db();
  if(f.action==='resolve'){
   if(typeof f.resolution!=='string'||!f.resolution.trim()||f.resolution.length>1000)throw Error('Add a resolution note of up to 1,000 characters.');
   const [changed]=await sql.transaction([
@@ -62,3 +64,6 @@ export async function POST(req){try{
  const delivery=await deliver(req,fields,credentials,sql,accessId);
  return Response.json({ok:true,id:issue.id,credentials,delivery},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return jsonError(e,e.status||400)}}
+
+export const GET=monitored('/api/parent-issues','GET',getHandler);
+export const POST=monitored('/api/parent-issues','POST',postHandler);
