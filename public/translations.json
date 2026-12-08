@@ -1,4 +1,20 @@
 {
+  "Individual student term reports": {"fr":"Bulletins individuels de fin de trimestre","rw":"Raporo z’igihembwe za buri munyeshuri"},
+  "Download student reports": {"fr":"Télécharger les bulletins des élèves","rw":"Kuramo raporo z’abanyeshuri"},
+  "Download term PDF": {"fr":"Télécharger le bulletin PDF","rw":"Kuramo raporo y’igihembwe muri PDF"},
+  "End term & start next": {"fr":"Clôturer le trimestre et commencer le suivant","rw":"Soza igihembwe utangire igikurikira"},
+  "Report batch": {"fr":"Lot de bulletins","rw":"Itsinda rya raporo"},
+  "All matching students (ZIP)": {"fr":"Tous les élèves correspondants (ZIP)","rw":"Abanyeshuri bose batoranyijwe (ZIP)"},
+  "Scan card": { "fr": "Scanner une carte", "rw": "Sikana ikarita" },
+  "Scan student card": { "fr": "Scanner la carte de l’élève", "rw": "Sikana ikarita y’umunyeshuri" },
+  "Student card code": { "fr": "Code sur la carte de l’élève", "rw": "Kode y’ikarita y’umunyeshuri" },
+  "Use camera": { "fr": "Utiliser la caméra", "rw": "Koresha kamera" },
+  "Stop camera": { "fr": "Arrêter la caméra", "rw": "Hagarika kamera" },
+  "Read a card image": { "fr": "Lire une image de la carte", "rw": "Soma ifoto y’ikarita" },
+  "Open student profile": { "fr": "Ouvrir le profil de l’élève", "rw": "Fungura umwirondoro w’umunyeshuri" },
+  "Take student photo": { "fr": "Prendre une photo de l’élève", "rw": "Fata ifoto y’umunyeshuri" },
+  "Take photo": { "fr": "Prendre la photo", "rw": "Fata ifoto" },
+  "Cancel camera": { "fr": "Annuler la caméra", "rw": "Hagarika kamera" },
   "Show password": {
     "fr": "Afficher le mot de passe",
     "rw": "Erekana ijambo ry'ibanga"

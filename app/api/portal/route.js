@@ -70,11 +70,12 @@ async function postHandler(req){try{
   const changed=await sql`DELETE FROM imy_academics WHERE student_code=${r.studentCode} AND term_id=${t.id} AND subject=${r.subject} AND assessment=${r.assessment} RETURNING student_code`;
   if(!changed.length)throw Error('Assessment no longer exists. Refresh the portal.');return Response.json({ok:true});
  }
- if(f.action==='studentProfile'){
+ if(['studentProfile','studentScan'].includes(f.action)){
   requireRole(canScan(u));const s=(t.roster||data.students).find(s=>s.code===String(f.code||'').trim().toUpperCase());if(!s)throw Error('Student not enrolled in the selected term.');
   const allMarks=await sql`SELECT student_code,subject,assessment,score,maximum,term_id FROM imy_academics WHERE term_id=${t.id} ORDER BY subject,assessment`;
   const performance=academicPerformance((t.roster||data.students).filter(p=>p.className===s.className),allMarks);
   const sanctions=await sql`SELECT kind,start_date,end_date,notes FROM imy_sanctions WHERE student_code=${s.code} ORDER BY created_at DESC`;
+  if(f.action==='studentScan')await sql.transaction([sql`INSERT INTO imy_scans(id,student_code,term_id,staff_id) VALUES (${randomUUID()},${s.code},${t.id},${u.id})`,sql`INSERT INTO imy_audit(staff_id,action,details) VALUES (${u.id},'student.scanned',${JSON.stringify({code:s.code,termId:t.id})}::jsonb)`]);
   return Response.json({student:{...s},summary:studentSummary(data,t,s),incidents:data.incidents.filter(c=>c.members.includes(s.code)).map(c=>publicIncident(c,data)),marks:allMarks.filter(r=>r.student_code===s.code),performance,sanctions,terms:data.terms.map(({id,name,year})=>({id,name,year}))});
  }
  if(f.action==='academicPreview'||f.action==='academicImport'){

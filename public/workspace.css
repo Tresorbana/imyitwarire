@@ -4,6 +4,11 @@
 .password-field>button.password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dim,#615e52);box-shadow:none;cursor:pointer}
 .password-field>button.password-toggle:hover{background:#00000008;filter:none}
 .password-field>button.password-toggle:focus-visible{outline:2px solid var(--ink,#252522);outline-offset:-3px}
+[data-student-camera-panel]{margin:16px 0;padding:12px;border:1px solid var(--rule);border-radius:14px;background:var(--paper)}
+[data-student-camera-panel] video{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#252522}
+[data-student-camera-panel] .toolbar{margin-top:12px}
+[data-student-camera-status],[data-photo-status]{display:block;line-height:1.6;margin:10px 0;overflow-wrap:anywhere}
+#studentScanForm .toolbar button{display:inline-flex;gap:8px;align-items:center}
 /* Preserve the original sign-in styling, expanded to the full viewport. */
 body:has(#accountScreen:not([hidden])){padding:0}
 #accountScreen.auth{width:100%;min-height:100vh;min-height:100dvh;margin:0;border-radius:0;box-shadow:none}
