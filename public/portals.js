@@ -23,6 +23,7 @@ async function reviewAcademic(file,defaults={}){
  const {parseAcademicWorkbook}=await import('/academic-import.mjs');
  if(identity.role==='Teacher'){const a=portalData.assignments[Number(defaults.assignment)];if(!a)throw Error('Select an assigned class and subject.');Object.assign(defaults,a)}
  const parsed=parseAcademicWorkbook(await readWorkbook(file),{...defaults,students:portalRole()?portalData.students:data.students});
+ if(identity.role==='Teacher'&&parsed.some(row=>row.subject!==defaults.subject||portalData.students.find(s=>s.code===String(row.studentCode).trim().toUpperCase())?.className!==defaults.className))throw Error('Every mark must belong to the selected class and subject. Choose the matching assignment or upload a separate workbook.');
  const termId=portalRole()?portalData.active:data.active;const result=await api('/api/portal',{method:'POST',body:JSON.stringify({action:'academicPreview',rows:parsed,termId})});academicDraft={rows:result.rows,termId};
  show(`<h2>Review academic marks</h2><p>${result.count} rows ready. Existing matching assessments will be replaced with these scores.</p>${table(['Code','Subject','Assessment','Score','Maximum'],result.rows.slice(0,30).map(r=>[r.studentCode,r.subject,r.assessment,r.score,r.maximum].map(esc)))}${result.count>30?'<p>Showing the first 30 rows.</p>':''}<p id="formStatus" role="status"></p><button class="primary" data-portal="academicCommit">Save all ${result.count} marks</button>`);modal.classList.add('wide-dialog');
 }
