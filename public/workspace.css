@@ -1,4 +1,9 @@
 .app-loading{max-width:500px;margin:25vh auto;text-align:center;color:#495749;font-size:18px}
+.password-field{position:relative;display:block;min-width:0;width:100%}
+.password-field>input.password-input,#accountScreen .password-field>input.password-input{width:100%;padding-right:54px}
+.password-field>button.password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dim,#615e52);box-shadow:none;cursor:pointer}
+.password-field>button.password-toggle:hover{background:#00000008;filter:none}
+.password-field>button.password-toggle:focus-visible{outline:2px solid var(--ink,#252522);outline-offset:-3px}
 /* Preserve the original sign-in styling, expanded to the full viewport. */
 body:has(#accountScreen:not([hidden])){padding:0}
 #accountScreen.auth{width:100%;min-height:100vh;min-height:100dvh;margin:0;border-radius:0;box-shadow:none}

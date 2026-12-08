@@ -1,4 +1,12 @@
 {
+  "Show password": {
+    "fr": "Afficher le mot de passe",
+    "rw": "Erekana ijambo ry'ibanga"
+  },
+  "Hide password": {
+    "fr": "Masquer le mot de passe",
+    "rw": "Hisha ijambo ry'ibanga"
+  },
   "Overview": {
     "fr": "Vue d’ensemble",
     "rw": "Incamake"
