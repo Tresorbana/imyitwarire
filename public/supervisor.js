@@ -11,7 +11,7 @@ function renderSupervisor(){
  if(supervisorView==='schools'){
   const schoolRows=d.schools.map(s=>[
    esc(s.name),esc(s.id),s.active?'<span class="status-badge standing">Active</span>':'<span class="status-badge priority">Suspended</span>',s.students,s.classes,s.activeStaff,
-   `<div class="row-actions"><button data-supervisor-edit="${esc(s.id)}">Edit</button><button data-supervisor-admin="${esc(s.id)}">Add administrator</button>${s.id==='default'?'':`<button data-supervisor-status="${esc(s.id)}" data-active="${!s.active}">${s.active?'Suspend':'Reactivate'}</button>`}</div>`
+   `<div class="row-actions"><button data-supervisor-edit="${esc(s.id)}">Edit</button><button data-supervisor-admin="${esc(s.id)}">Add administrator</button><button data-supervisor-status="${esc(s.id)}" data-school-name="${esc(s.name)}" data-active="${!s.active}">${s.active?'Suspend':'Reactivate'}</button></div>`
   ]);
   const adminRows=d.administrators.map(a=>[
    esc(a.schoolName),esc(a.name),esc(a.email),a.active?'Active':'Suspended',a.mustChangePassword?'Change required':'Set',
@@ -29,7 +29,7 @@ document.addEventListener('click',async e=>{const tab=e.target.closest('[data-su
  if(tab){supervisorView=tab.dataset.supervisorView;renderSupervisor();return}if(refresh){await loadSupervisor();renderSupervisor();return}if(create){supervisorDialog('Create school',schoolFields({},'create'),'createSchool','Create school');return}
  if(edit){const s=supervisorData.schools.find(x=>x.id===edit.dataset.supervisorEdit);if(s)supervisorDialog('Update school',schoolFields(s,'edit'),'updateSchool','Save school');return}
  if(admin){const s=supervisorData.schools.find(x=>x.id===admin.dataset.supervisorAdmin);if(s)supervisorDialog('Add school administrator',schoolFields(s,'admin'),'createAdmin','Create administrator');return}
- if(status){await api('/api/supervisor',{method:'POST',body:JSON.stringify({action:'setSchoolStatus',schoolId:status.dataset.supervisorStatus,active:status.dataset.active==='true'})});await loadSupervisor();renderSupervisor();notice('School access updated.');}
+ if(status){const active=status.dataset.active==='true';if(!active&&!window.confirm(`Suspend ${status.dataset.schoolName}? School users will be signed out and blocked from signing in until it is reactivated.`))return;await api('/api/supervisor',{method:'POST',body:JSON.stringify({action:'setSchoolStatus',schoolId:status.dataset.supervisorStatus,active})});await loadSupervisor();renderSupervisor();notice(active?'School reactivated.':'School suspended.');}
  if(adminStatus){await api('/api/supervisor',{method:'POST',body:JSON.stringify({action:'setAdminStatus',schoolId:adminStatus.dataset.school,adminId:adminStatus.dataset.adminStatus,active:adminStatus.dataset.active==='true'})});await loadSupervisor();renderSupervisor();notice('Administrator account updated.');}
  if(adminReset)supervisorDialog('Reset administrator password',`<input type="hidden" name="schoolId" value="${esc(adminReset.dataset.school)}"><input type="hidden" name="adminId" value="${esc(adminReset.dataset.adminReset)}"><label>Temporary password<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><p>The account will require a password change at next sign-in. Existing sessions will be revoked.</p>`,'resetAdminPassword','Reset password');
  }catch(error){notice(error.message)}});

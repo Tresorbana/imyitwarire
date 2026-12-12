@@ -36,6 +36,16 @@ try{
   assert.equal((await request('/api/supervisor',{role:'Supervisor'})).status,403);
   const r=await request('/api/profile',{role:'Supervisor',method:'PATCH',body:{name:'UAT Supervisor',email:accounts.Supervisor.email,currentPassword:password,password:password+'-changed'}});assert.equal(r.status,200,JSON.stringify(r.data));accounts.Supervisor.password=password+'-changed';await login('Supervisor');assert.equal((await request('/api/supervisor',{role:'Supervisor'})).status,200);
  });
+ await check('Supervisor can suspend and reactivate a school',async()=>{
+  const email='suspension-admin-'+randomBytes(6).toString('hex')+'@example.invalid',temporaryPassword=password+'-Suspend',schoolId='uat-'+randomBytes(4).toString('hex');
+  const created=await request('/api/supervisor',{role:'Supervisor',method:'POST',body:{action:'createSchool',schoolId,name:'UAT Suspension School',adminName:'UAT Suspension Admin',adminEmail:email,adminPassword:temporaryPassword}});assert.equal(created.status,200,JSON.stringify(created.data));
+  assert.equal((await request('/api/auth',{method:'POST',body:{email,password:temporaryPassword}})).status,200);
+  const suspended=await request('/api/supervisor',{role:'Supervisor',method:'POST',body:{action:'setSchoolStatus',schoolId,active:false}});assert.equal(suspended.status,200,JSON.stringify(suspended.data));
+  assert.equal((await request('/api/auth',{method:'POST',body:{email,password:temporaryPassword}})).status,401);
+  assert.equal((await request('/api/supervisor',{role:'Supervisor'})).status,200);
+  const reactivated=await request('/api/supervisor',{role:'Supervisor',method:'POST',body:{action:'setSchoolStatus',schoolId,active:true}});assert.equal(reactivated.status,200,JSON.stringify(reactivated.data));
+  assert.equal((await request('/api/auth',{method:'POST',body:{email,password:temporaryPassword}})).status,200);
+ });
  await check('Student photos persist and card scans retain role scope and audit history',async()=>{
   const current=await state(),student={...current.data.students[0],name:'UAT <img data-attack="xss" src=x onerror="window.uatXss=1">',photoUrl:'https://res.cloudinary.com/demo/image/upload/sample.jpg'};
   const saved=await portal('Dean of studies',{action:'studentSave',original:student.code,termId:data.active,revision:current.revision,student});assert.equal(saved.status,200,JSON.stringify(saved.data));
