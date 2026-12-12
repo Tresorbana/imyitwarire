@@ -115,6 +115,19 @@ dialog.wide-dialog{width:min(790px,95vw)}.promotion-mappings{display:grid;gap:8p
 .ticket-pagination{justify-content:flex-end;gap:12px;margin:-8px 0 22px;color:#656354;font-size:13px}
 .ticket-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .ticket-actions button{min-height:34px;padding:6px 10px;font-size:12px}
+.ticket-bulk{background:#fbfaf3;border-color:#ddd8c8}
+.ticket-bulk .section-heading{margin-bottom:16px}
+.ticket-bulk .section-heading h2{margin:0 0 7px}
+.ticket-bulk .section-heading p,.ticket-destination-heading p{margin:0;color:#656354;font-size:14px}
+.ticket-bulk .form-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end}
+.ticket-bulk .form-grid label{margin:0}
+.ticket-bulk-summary{display:flex;align-items:center;flex-wrap:wrap;gap:16px 30px;margin:18px 0 8px;padding:14px 16px;border-radius:12px;background:#f0efe5}
+.ticket-bulk-summary>span{display:grid;gap:4px;font-size:12px;color:#656354}
+.ticket-bulk-summary strong{font-size:18px;color:#252522}
+.ticket-bulk-summary button{margin-left:auto}
+.ticket-destination-heading{justify-content:space-between;align-items:center;margin:0 0 14px}
+.ticket-price-preview{display:flex;gap:10px;align-items:center;color:#615e52}
+.ticket-price-preview strong{font-size:18px;color:#252522}
 @media(max-width:760px){
  .shell main>.intro{gap:14px;margin:6px 0 20px}
  .shell main>.panel{padding:18px;margin-bottom:16px}
@@ -122,5 +135,8 @@ dialog.wide-dialog{width:min(790px,95vw)}.promotion-mappings{display:grid;gap:8p
  .ticket-filters .ticket-search{grid-column:1/-1}
  .ticket-filters button{grid-column:1/-1;width:100%}
  .ticket-pagination{justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+ .ticket-bulk-summary{align-items:stretch;gap:12px}
+ .ticket-bulk-summary button{width:100%;margin-left:0}
+ .ticket-destination-heading{align-items:stretch;flex-direction:column}
 }
 @media(max-width:420px){.ticket-filters{grid-template-columns:1fr}.ticket-filters .ticket-search,.ticket-filters button{grid-column:auto}}

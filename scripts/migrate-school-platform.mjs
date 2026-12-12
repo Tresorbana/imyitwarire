@@ -7,4 +7,4 @@ if(school?.data?.school){
  await sql`UPDATE imy_schools SET name=${school.data.school.name||'School'} WHERE id='default'`;
  await sql`INSERT INTO imy_audit(action,details) VALUES ('migration.school_tenancy_initialized',${JSON.stringify({schoolId:'default',legacyDataPreserved:true})}::jsonb)`;
 }
-console.log('School tenancy, fee ledger and transport ticket schema are ready. Existing school data is retained under the default school.');
+console.log('School tenancy, fee ledger and destination-priced transport tickets are ready. Existing school data and ticket history are retained.');
