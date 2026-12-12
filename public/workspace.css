@@ -92,3 +92,35 @@ dialog.wide-dialog{width:min(790px,95vw)}.promotion-mappings{display:grid;gap:8p
 .supervisor-mobile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:380px){.shell>aside:has(>.language-picker)>.brand .logo{display:none}.shell>aside>.language-picker select{max-width:110px}}
 @media(max-width:760px){.shell>aside>.language-picker{margin-left:auto}.shell>aside>.language-picker select{max-width:125px;font-size:13px}.shell>aside:has(>.language-picker)>.brand{font-size:18px;gap:6px}.shell>aside:has(>.language-picker){gap:8px}}
+
+/* Give the school workspace a short, predictable primary navigation. */
+@media(min-width:761px){
+ .shell>aside{gap:12px;align-items:center}
+ .shell .desktop-nav{flex-wrap:nowrap;justify-content:flex-start;gap:5px;min-width:0}
+ .shell .desktop-nav .nav{flex:none;white-space:nowrap;padding:10px 12px;font-size:13px}
+ .shell .desktop-nav .nav span{white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1150px){.shell .desktop-nav{order:3;flex-basis:100%;justify-content:center}}
+.shell main>.intro{gap:24px;margin:10px 0 24px}
+.shell main>.intro>div:first-child>p{max-width:58ch;line-height:1.65}
+.shell main>.panel{padding:clamp(20px,2.2vw,30px);margin:0 0 22px}
+.shell main>.panel h2{margin-bottom:16px;line-height:1.25}
+.shell main p{line-height:1.65}
+.ticket-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;padding:18px;margin:14px 0 20px;background:#fffdf7;border:1px solid #e4ded0;border-radius:16px}
+.ticket-filters label{display:grid;gap:6px;min-width:0;margin:0;font-size:12px;font-weight:600;color:#615e52}
+.ticket-filters label input,.ticket-filters label select{width:100%;min-width:0;margin:0}
+.ticket-filters .ticket-search{grid-column:span 2}
+.ticket-filters button{justify-self:start;min-width:150px}
+.ticket-stats{margin-bottom:20px}
+.ticket-pagination{justify-content:flex-end;gap:12px;margin:-8px 0 22px;color:#656354;font-size:13px}
+.ticket-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ticket-actions button{min-height:34px;padding:6px 10px;font-size:12px}
+@media(max-width:760px){
+ .shell main>.intro{gap:14px;margin:6px 0 20px}
+ .shell main>.panel{padding:18px;margin-bottom:16px}
+ .ticket-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}
+ .ticket-filters .ticket-search{grid-column:1/-1}
+ .ticket-filters button{grid-column:1/-1;width:100%}
+ .ticket-pagination{justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+}
+@media(max-width:420px){.ticket-filters{grid-template-columns:1fr}.ticket-filters .ticket-search,.ticket-filters button{grid-column:auto}}
