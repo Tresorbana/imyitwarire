@@ -7,7 +7,7 @@ import {persistSchool} from '../../../lib/persist.mjs';
 async function postHandler(req){try{
  originCheck(req);const u=await user();if(!u||!isManager(u))return Response.json({error:'Management role required.'},{status:403});
  const {input,revision,mode}=await readJson(req);if(!['preview','commit'].includes(mode))throw Error('Choose preview or commit.');
- const sql=db(),[old]=await sql`SELECT data,revision FROM imy_school WHERE id=1`;
+ const sql=db(),[old]=await sql`SELECT data,revision FROM imy_school WHERE school_id=${u.schoolId}`;
  if(old.revision!==revision)return Response.json({error:'School records changed. Reload before reviewing promotion.'},{status:409});
  const {next,summary}=planPromotion(old.data,input,u);
  if(mode==='preview')return Response.json({summary});

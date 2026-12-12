@@ -14,6 +14,7 @@
     "migrate:parent-issues": "node --env-file=.env.local scripts/migrate-parent-issues.mjs",
     "migrate:security": "node --env-file=.env.local scripts/migrate-security.mjs",
     "provision:supervisor": "node --env-file=.env.local scripts/provision-supervisor.mjs",
+    "migrate:schools": "node --env-file=.env.local scripts/migrate-school-platform.mjs",
     "test:security": "node --env-file=.env.local scripts/security-integration.mjs",
     "release:preflight": "node --env-file=.env.local scripts/release-preflight.mjs"
   },

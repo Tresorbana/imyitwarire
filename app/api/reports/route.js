@@ -12,9 +12,9 @@ export const runtime='nodejs';
 async function postHandler(req){try{
  originCheck(req);const language=req.headers.get('X-App-Language'),tr=translator(language);const u=await user();if(!u)return Response.json({error:'Sign in required.'},{status:401});
  if(!isDiscipline(u))return Response.json({error:'Discipline staff only.'},{status:403});
- const {type,termId,filters={},format}=await readJson(req);const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE id=1`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
+ const {type,termId,filters={},format}=await readJson(req);const sql=db();const [{data}]=await sql`SELECT data FROM imy_school WHERE school_id=${u.schoolId}`;const t=data.terms.find(t=>t.id===termId);if(!t)throw Error('Term not found.');
  if(type==='staff'&&!['Headmaster','Head of discipline'].includes(u.role))return Response.json({error:'Management role required.'},{status:403});
- const staff=type==='staff'?await sql`SELECT id,name,email,role,active FROM imy_staff ORDER BY role,name`:[];
+ const staff=type==='staff'?await sql`SELECT id,name,email,role,active FROM imy_staff WHERE school_id=${u.schoolId} AND role<>'Supervisor' ORDER BY role,name`:[];
  const sheets=translateSheets(reportSheets(data,t,filters,type,{viewer:u,staff}),language),school=data.school;
  if(format==='json')return Response.json({sheets,school,term:{id:t.id,name:t.name,year:t.year,max:t.max}},{headers:{'Cache-Control':'no-store'}});
  const wide=['incidents','pending','term','moves','staff'].includes(type);
