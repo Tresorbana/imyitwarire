@@ -10,9 +10,9 @@ import {QRCodeWriter,BarcodeFormat} from '@zxing/library';
 const schema='imy_uat_'+Date.now()+'_'+randomBytes(3).toString('hex');
 if(!/^imy_uat_\d+_[a-f0-9]{6}$/.test(schema))throw Error('Unsafe UAT schema.');
 const raw=neon(process.env.DATABASE_URL),base='http://127.0.0.1:3011',results=[],accounts={},password=randomBytes(24).toString('base64url');let server,browser,created=false;
-const [original]=await raw`SELECT revision,data FROM imy_school WHERE id=1`,baseline=createHash('sha256').update(JSON.stringify(original)).digest('hex');
+const [original]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`,baseline=createHash('sha256').update(JSON.stringify(original)).digest('hex');
 await fs.mkdir('.local/release',{recursive:true});
-async function check(name,fn){if(process.env.SECURITY_FEATURE_CHECKS==='camera-scan'&&!['Authentication and role sign-in','Student photos persist and card scans retain role scope and audit history','Individual student term PDFs and ZIPs retain office-only scope','Real portal browser checks, scanning, camera capture, stored XSS and CSP enforcement'].includes(name))return;const started=Date.now();try{await fn();results.push({name,status:'Passed',milliseconds:Date.now()-started});console.log('PASS',name)}catch(e){results.push({name,status:'Failed',message:e.message,milliseconds:Date.now()-started});throw e}}
+async function check(name,fn){if(process.env.SECURITY_FEATURE_CHECKS==='camera-scan'&&!['Authentication and role sign-in','Student photos persist and card scans retain role scope and audit history','Individual student term PDFs and ZIPs retain office-only scope','Bursar ledger, audited reversals, transport tickets and school isolation','Real portal browser checks, scanning, camera capture, stored XSS and CSP enforcement'].includes(name))return;const started=Date.now();try{await fn();results.push({name,status:'Passed',milliseconds:Date.now()-started});console.log('PASS',name)}catch(e){results.push({name,status:'Failed',message:e.message,milliseconds:Date.now()-started});throw e}}
 async function request(path,{role,method='GET',body,headers={},cookie}={}){
  const response=await fetch(base+path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(cookie||accounts[role]?.cookie?{Cookie:cookie||accounts[role].cookie}:{}),Origin:base,...headers},body:body===undefined?undefined:typeof body==='string'?body:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
  const text=await response.text();let data;try{data=JSON.parse(text)}catch{data=text}return {response,status:response.status,data};
@@ -24,7 +24,7 @@ try{
  await raw.query('CREATE SCHEMA "'+schema+'"');created=true;process.env.DATABASE_SCHEMA=schema;const sql=db();const [isolation]=await sql`SELECT current_schema() AS schema`;assert.equal(isolation.schema,schema);
  await initialize();const data=structuredClone(seed);data.school.name='UAT ONLY - Imyitwarire';
  await sql`INSERT INTO imy_school(id,data) VALUES (1,${JSON.stringify(data)}::jsonb)`;
- for(const [index,role] of ['Headmaster','Head of discipline','Patron','Matron','Dean of studies','Teacher','Nurse','Parent','Supervisor','Other patron'].entries()){
+ for(const [index,role] of ['Headmaster','Head of discipline','Patron','Matron','Dean of studies','Teacher','Nurse','Bursar','Parent','Supervisor','Other patron'].entries()){
   accounts[role]={id:'uat-'+index,email:'uat-'+index+'@example.invalid',password,role:role==='Other patron'?'Patron':role};
  }
  await sql.transaction(Object.values(accounts).map(a=>sql`INSERT INTO imy_staff(id,name,email,role,password,must_change_password,temporary_password_expires) VALUES (${a.id},${a.role},${a.email},${a.role},${hash(password)},${a.role==='Supervisor'},${a.role==='Supervisor'?new Date(Date.now()+86400000).toISOString():null})`));
@@ -51,8 +51,28 @@ try{
   const batch=await request('/api/student-term-reports',{role:'Headmaster',method:'POST',body:{termId:data.active,format:'zip'}});assert.equal(batch.status,200,JSON.stringify(batch.data));assert.ok(batch.data.startsWith('PK'));assert.equal(batch.response.headers.get('X-Report-Count'),'3');
   assert.equal((await request('/api/student-term-reports',{role:'Headmaster',method:'POST',body:{...body,code:'not-enrolled'}})).status,400);
  });
+ await check('Bursar ledger, audited reversals, transport tickets and school isolation',async()=>{
+  assert.equal((await request('/api/finance',{role:'Bursar'})).status,200);assert.equal((await request('/api/finance',{role:'Patron'})).status,403);assert.equal((await request('/api/finance?mode=tickets',{role:'Bursar'})).status,403);assert.equal((await request('/api/finance?mode=tickets',{role:'Matron'})).status,200);
+  const category=await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'category',name:'UAT School fees'}});assert.equal(category.status,200,JSON.stringify(category.data));
+  const charge=await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'charge',categoryId:category.data.id,termId:data.active,className:'S1A',description:'UAT term charge',amount:1000}});assert.equal(charge.status,200,JSON.stringify(charge.data));
+  const register=await request('/api/finance?q=RCA-26031',{role:'Bursar'}),chargeId=register.data.charges[0].id;assert.equal(Number(register.data.charges[0].balance),1000);
+  const part=await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'payment',chargeId,amount:400,method:'Cash'}});assert.equal(part.status,200,JSON.stringify(part.data));
+  assert.equal((await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'payment',chargeId,amount:601,method:'Cash'}})).status,409);
+   const reversed=await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'reverse',paymentId:part.data.id,reason:'UAT correction'}});assert.equal(reversed.status,200,JSON.stringify(reversed.data)+' '+serverLog.slice(-4000));
+  const full=await request('/api/finance',{role:'Bursar',method:'POST',body:{action:'payment',chargeId,amount:1000,method:'Mobile money'}});assert.equal(full.status,200,JSON.stringify(full.data));
+  const ticket={action:'ticketIssue',code:data.students[0].code,destination:'Huye',tripKey:'UAT-2026-break',departureAt:'2026-12-20T08:00',amount:0,paymentMethod:'Unpaid',notes:'UAT ticket'};
+  const issued=await request('/api/finance',{role:'Matron',method:'POST',body:ticket});assert.equal(issued.status,200,JSON.stringify(issued.data));assert.equal((await request('/api/finance',{role:'Patron',method:'POST',body:ticket})).status,409);
+  const fee=await request('/api/finance',{role:'Patron',method:'POST',body:{action:'ticketPayment',id:issued.data.id,amount:800,paymentMethod:'Cash'}});assert.equal(fee.status,200,JSON.stringify(fee.data));assert.equal((await request('/api/finance',{role:'Patron',method:'POST',body:{action:'ticketVerify',id:issued.data.id}})).status,200);
+  const tickets=await request('/api/finance?mode=tickets&q=RCA-26031',{role:'Patron'});assert.equal(tickets.status,200);assert.equal(tickets.data.tickets[0].paymentStatus,'paid');assert.ok(tickets.data.tickets[0].paidAt);
+  const newEmail='school-admin-'+randomBytes(6).toString('hex')+'@example.invalid',newPassword=password+'-School';
+  const createdSchool=await request('/api/supervisor',{role:'Supervisor',method:'POST',body:{action:'createSchool',schoolId:'uat-'+randomBytes(4).toString('hex'),name:'UAT Secondary School',adminName:'UAT School Admin',adminEmail:newEmail,adminPassword:newPassword,location:'Kigali'}});assert.equal(createdSchool.status,200,JSON.stringify(createdSchool.data));
+  const signed=await request('/api/auth',{method:'POST',body:{email:newEmail,password:newPassword}});assert.equal(signed.status,200,JSON.stringify(signed.data));assert.equal(signed.data.user.schoolId,createdSchool.data.schoolId);const cookie=signed.response.headers.get('set-cookie').split(';')[0];
+  assert.equal((await request('/api/finance',{cookie})).status,403);assert.equal((await request('/api/profile',{cookie,method:'PATCH',body:{name:'UAT School Admin',email:newEmail,currentPassword:newPassword,password:newPassword+'-changed'}})).status,200);const signedAgain=await request('/api/auth',{method:'POST',body:{email:newEmail,password:newPassword+'-changed'}});const newCookie=signedAgain.response.headers.get('set-cookie').split(';')[0];
+  const isolated=await request('/api/finance',{cookie:newCookie});assert.equal(isolated.status,200);assert.equal(isolated.data.categories.length,0);assert.equal(isolated.data.charges.length,0);
+  assert.equal((await request('/api/finance',{cookie:newCookie,method:'POST',body:{action:'payment',chargeId,amount:1,method:'Cash'}})).status,409);
+ });
  await check('BAC matrix across all portal roles',async()=>{
-  const routes={'/api/state':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/staff':['Headmaster','Head of discipline'],'/api/student-care':['Headmaster','Head of discipline','Patron','Matron','Other patron','Nurse'],'/api/student-money':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/parent-issues':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/supervisor':['Supervisor']};
+  const routes={'/api/state':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/staff':['Headmaster','Head of discipline'],'/api/student-care':['Headmaster','Head of discipline','Patron','Matron','Other patron','Nurse'],'/api/student-money':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/parent-issues':['Headmaster','Head of discipline','Patron','Matron','Other patron'],'/api/finance':['Headmaster','Bursar'],'/api/supervisor':['Supervisor']};
   for(const [path,allowed] of Object.entries(routes))await Promise.all(Object.keys(accounts).map(async role=>{const r=await request(path,{role});assert.equal(r.status,allowed.includes(role)?200:403,role+' '+path+' '+JSON.stringify(r.data))}));
  });
  await check('Hidden Supervisor cannot be listed, created or edited by school management',async()=>{
@@ -171,7 +191,7 @@ try{
   await Promise.race([call('Browser.close').catch(()=>{}),new Promise(r=>setTimeout(r,1000))]);ws.close();
  });
  await check('Brute-force protection',async()=>{for(let i=0;i<21;i++){const r=await request('/api/auth',{method:'POST',body:{email:'unknown-user@example.invalid',password:'incorrect'}});assert.equal(r.status,i<20?401:429)}});
- const [after]=await raw`SELECT revision,data FROM imy_school WHERE id=1`;assert.equal(createHash('sha256').update(JSON.stringify(after)).digest('hex'),baseline);
+ const [after]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`;assert.equal(createHash('sha256').update(JSON.stringify(after)).digest('hex'),baseline);
  const health=process.env.SECURITY_FEATURE_CHECKS==='camera-scan'?{data:{summary:null}}:await request('/api/supervisor',{role:'Supervisor'});await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),scope:process.env.SECURITY_FEATURE_CHECKS||'full',isolationVerified:true,productionSchoolUnchanged:true,results,performance:health.data.summary,externalServices:{sms:'Not sent during tests',photos:'Live upload requires configured Cloudinary credentials'}},null,2));
  console.log('PASS public school records unchanged; isolated integration checks complete.');
 }catch(e){await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),schema,results,error:e.message},null,2));console.error(e);process.exitCode=1}

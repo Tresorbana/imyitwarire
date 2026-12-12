@@ -6,6 +6,7 @@ const pTab=(id,label,symbol)=>`<button class="nav ${portalPage===id?'active':''}
 function portalTabs(){return identity.role==='Dean of studies'?[['home','Overview','overview'],['students','Students','students'],['classes','Classes','classes'],['marks','Academics','codebook'],['performance','Class performance','overview'],['exports','Reports','reports']]:identity.role==='Teacher'?[['home','Overview','overview'],['marks','Academic marks','codebook'],['performance','Class performance','overview'],['submitted','My reports','cases'],['students','Students','students'],['rules','Codebook','codebook'],['exports','Exports','reports']]:[['home','Overview','overview'],['progress','Academics','codebook'],['conduct','Conduct','cases'],['messages','Conversations','notifications'],['exports','Reports','reports']]}
 function renderPortal(){
  if(identity.role==='Supervisor'){renderSupervisor();return}
+ if(identity.role==='Bursar'){renderBursar();return}
  if(portalData?.limitedAccess){renderIssueParent();return}
  if(identity.role==='Nurse'){renderNursePortal();return}
  if(portalOwner!==identity.id+':'+identity.role){portalPage='home';portalOwner=identity.id+':'+identity.role;portalChild='';portalQuery='';portalClass='';portalStatus='';portalReportFilters={};}
