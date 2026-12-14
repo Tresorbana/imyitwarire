@@ -4,18 +4,18 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {db} from '../../../lib/db.mjs';
 import {user,hash,originCheck,jsonError} from '../../../lib/auth.mjs';
 import {isDiscipline,requireRole} from '../../../lib/access.mjs';
-import {issueFields,credentialMessage,parentAccessActive} from '../../../lib/parent-issues.mjs';
+import {issueFields,parentAccessActive} from '../../../lib/parent-issues.mjs';
 import {expireParentAccess} from '../../../lib/parent-issues-db.mjs';
+import {sendWhatsAppTemplate,whatsappStatus} from '../../../lib/whatsapp.mjs';
 async function deliver(req,f,credentials,sql,accessId,schoolId){
  if(f.delivery==='manual')return {status:'manual'};
- const sid=process.env.TWILIO_ACCOUNT_SID,token=process.env.TWILIO_AUTH_TOKEN,from=process.env.TWILIO_SMS_FROM;
  let status='failed',error='';
  try{
-  if(!sid||!token||!from)throw Error('SMS sender is not configured. Copy these credentials and deliver them privately.');
-  const message=credentialMessage({...credentials,url:process.env.APP_URL||new URL(req.url).origin});
-  const response=await fetch('https://api.twilio.com/2010-04-01/Accounts/'+sid+'/Messages.json',{method:'POST',headers:{Authorization:'Basic '+Buffer.from(sid+':'+token).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({To:f.phone,From:from,Body:message}),signal:AbortSignal.timeout(20000)});
-  if(!response.ok)throw Error('SMS submission failed. Copy the credentials for private delivery or issue a replacement.');status='submitted';
- }catch(e){error=e.message==='SMS sender is not configured. Copy these credentials and deliver them privately.'?e.message:'SMS submission could not be confirmed. Check the provider before issuing replacement credentials.';}
+  const url=process.env.APP_URL||new URL(req.url).origin;
+  const result=await sendWhatsAppTemplate({to:f.phone,template:process.env.WHATSAPP_CREDENTIAL_TEMPLATE,language:process.env.WHATSAPP_TEMPLATE_LANGUAGE||'en',parameters:[credentials.school,credentials.student,url,credentials.login,credentials.password+' · expires '+new Date(credentials.expiresAt).toLocaleString('en-GB',{timeZone:'Africa/Kigali'})]});
+  status='submitted';await sql`UPDATE imy_parent_access SET delivery_status=${status},delivery_error=NULL WHERE id=${accessId} AND school_id=${schoolId}`;
+  return {status,providerId:result.providerId};
+ }catch(e){error=e.message||'WhatsApp submission could not be confirmed. Check provider status before issuing replacement credentials.';}
  await sql`UPDATE imy_parent_access SET delivery_status=${status},delivery_error=${error||null} WHERE id=${accessId} AND school_id=${schoolId}`;
  return {status,error};
 }
@@ -27,7 +27,7 @@ async function getHandler(){try{
   sql`SELECT a.id,a.issue_id,a.expires_at,a.revoked_at,a.phone,a.delivery_status,a.delivery_error,u.name,u.email AS login FROM imy_parent_access a JOIN imy_staff u ON u.id=a.staff_id WHERE a.school_id=${u.schoolId} ORDER BY a.created_at DESC`,
   sql`SELECT c.id,c.issue_id,c.body,c.reply,c.created_at,c.reviewed_by IS NOT NULL AS reviewed,u.name AS author FROM imy_parent_comments c JOIN imy_staff u ON u.id=c.parent_id WHERE c.school_id=${u.schoolId} AND c.issue_id IS NOT NULL ORDER BY c.created_at DESC`
  ]);
- return Response.json({issues,access:access.map(a=>({...a,active:parentAccessActive({issueStatus:issues.find(i=>i.id===a.issue_id)?.status,expiresAt:a.expires_at,revokedAt:a.revoked_at})})),comments,students:data.students.map(({code,name,className,phone})=>({code,name,className,phone})),incidents:data.incidents.map(({id,members,category,date})=>({id,members,category,date})),smsConfigured:!!(process.env.TWILIO_ACCOUNT_SID&&process.env.TWILIO_AUTH_TOKEN&&process.env.TWILIO_SMS_FROM)},{headers:{'Cache-Control':'no-store'}});
+ return Response.json({issues,access:access.map(a=>({...a,active:parentAccessActive({issueStatus:issues.find(i=>i.id===a.issue_id)?.status,expiresAt:a.expires_at,revokedAt:a.revoked_at})})),comments,students:data.students.map(({code,name,className,phone})=>({code,name,className,phone})),incidents:data.incidents.map(({id,members,category,date})=>({id,members,category,date})),whatsapp:whatsappStatus()},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return jsonError(e,e.status||400)}}
 async function postHandler(req){try{
  originCheck(req);const u=await user();requireRole(isDiscipline(u));const f=await readJson(req,12000),sql=db();
@@ -38,6 +38,7 @@ async function postHandler(req){try{
   ]);if(!changed.length)throw Error('Issue was already resolved or no longer exists.');return Response.json({ok:true,id:f.id});
  }
  if(!['create','reissue'].includes(f.action))throw Error('Unknown parent follow-up operation.');
+ if(f.delivery==='WhatsApp'&&(!whatsappStatus().configured||!whatsappStatus().credentialTemplateConfigured))throw Error('WhatsApp credential delivery is waiting for API credentials and the approved credential template. Copy credentials for private delivery for now.');
  const [{data}]=await sql`SELECT data FROM imy_school WHERE school_id=${u.schoolId}`;let issue,access,fields;
  if(f.action==='create'){
   fields=issueFields(f,data);issue={id:randomUUID(),...fields};

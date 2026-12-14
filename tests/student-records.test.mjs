@@ -15,7 +15,7 @@ test('warnings and incident-only records preserve balances, history, acknowledgm
   validateChange(old,next,officer);
   assert.equal(score(next,next.terms[0],next.students[0]),32.3);
   assert.equal(studentSummary(next,next.terms[0],next.students[0]).incidents,1);
-  assert.equal(next.notices.length,2);
+  assert.equal(next.notices.length,1);
   assert.match(next.notices[0].message,/No marks deducted/);
   assert.match(next.notices[0].message,new RegExp(response));
   const changed=structuredClone(next);changed.incidents[0].signed=true;validateChange(next,changed,officer);

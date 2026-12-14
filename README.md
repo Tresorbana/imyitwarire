@@ -61,7 +61,7 @@ On phones, the fixed bottom bar uses accessible icon-only tabs for Overview, Stu
 The legacy UI now mounts after React hydration inside a client-owned container. Dependent scripts load sequentially after mounting, so sign-in startup cannot mutate server-rendered markup before hydration.
 
 - **Classes:** create classes, edit levels and assigned patron/matron names, set opening marks, and transfer, promote or repeat students. Create destination classes before importing or moving students.
-- **School:** edit the school name, location, contacts and motto; create terms with any positive maximum (40, 60, etc.); configure offense defaults and editable SMS/WhatsApp templates.
+- **School:** edit the school name, location, contacts and motto; create terms with any positive maximum (40, 60, etc.); configure offense defaults and the WhatsApp notice preview.
 - **Students:** add/edit records and upload `.xlsx` with `Name`, `Code`, `Class`, `Parent phone` columns. Review validation errors before committing valid rows. Download the template and keep phone cells as text.
 - **Incidents:** choose a student or whole class, override suggested marks, or select Other and enter a description. The server derives staff attribution, affected students and parent messages.
 - **Reports:** date/class/offense/officer/acknowledgment/search filters; scores, classes, incidents, pending acknowledgments, repeat incidents, low scores, offenses, staff activity, notices and movements. Full term Excel exports include all sections. PDFs include saved school identity, repeated letterhead/table headings, wrapped cells, page numbers, generation time and reference.
@@ -77,11 +77,11 @@ Create the new academic year's term **before** promotions/repeats. This archives
 
 Date filters apply to incident, movement and notice events. Scores always show the selected term's balance, not a reconstructed balance as of a date. Full term exports ignore filters. Risk means below 50% of the maximum; repeat incidents means more than one incident in the filtered range.
 
-## SMS and WhatsApp
+## WhatsApp
 
-Messages start as drafts. Configure the Twilio account SID, auth token and channel senders from `.env.example` to enable explicit Send actions. WhatsApp senders use `whatsapp:+...`. Your provider must have an approved sender and recipient opt-in; messages outside WhatsApp's permitted service window need approved templates. This integration sends freeform messages.
+Only WhatsApp is used for parent messaging. New incidents create WhatsApp drafts. Temporary issue credentials can be copied privately or sent with an approved WhatsApp template. Weekly student updates are prepared for Monday delivery in Kigali time through the scheduled endpoint. Configure the Meta Cloud API credentials, template names, and weekly scheduler described in [WhatsApp setup](docs/whatsapp-setup.md). Until these are set, sending stays disabled and parent case comments continue to work in the app.
 
-`submitted` means the provider accepted the request, not confirmed delivery. No delivery callback is installed. Ambiguous/time-out submissions stay `sending` to avoid duplicate sends and require provider review; explicit provider rejections can be retried. Setup and verification do not send real messages.
+`submitted` means the WhatsApp API accepted the request, not confirmed delivery. Check provider delivery status in Meta. Scheduler calls are deduplicated per student per Kigali week; failed reports can be retried.
 
 ## Storage and checks
 
@@ -98,7 +98,7 @@ Tests cover decimal baselines, adjustable scales, historical membership, server 
 Student photos and parent access:
 - Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET for photo uploads. Student forms also accept HTTPS Cloudinary image upload URLs. Excel imports accept an optional Photo URL column and display photos in the review before saving.
 - Run `npm run seed` after updating to add the parent temporary-password columns without overwriting school records.
-- New parent invitations are created from Parent follow-up for one issue or announcement. The server generates a temporary login/password, with access lasting 1?168 hours (default 72). Credentials can be sent by configured SMS or copied for private delivery. Resolving the issue revokes the password and all sessions immediately. Existing legacy family accounts remain compatible and can still be managed by the Headmaster.
+- New parent invitations are created from Parent follow-up for one issue or announcement. The server generates a temporary login/password, with access lasting 1–168 hours (default 72). Credentials can be sent by configured WhatsApp template or copied for private delivery. Resolving the issue revokes the password and all sessions immediately. Existing legacy family accounts remain compatible and can still be managed by the Headmaster.
 - Incident responses can be Deduction, Incident only or Warning. The latter two record zero deductions, retain history and create notices explicitly stating no marks were deducted. Repeated incidents can still trigger support indicators.
 - Student directory class folders support name/code/class/phone search, conduct and attendance filters, and sorting. Active dated suspension decisions override attendance while their dates are current. An expired suspension automatically ceases to show as active.
 - Photo upload follows Cloudinary's server-side authenticated upload API: https://cloudinary.com/documentation/image_upload_api_reference
@@ -130,7 +130,7 @@ Optional money accounts and issue-linked parent access:
 - System profiles: use My account to edit your own name, email and password; a current password is required. Management can edit authorized staff profiles, emails, roles and teaching assignments in Staff. Temporary parents can edit their display name/password, but cannot change their fixed login, issue scope or expiry.
 - Run `npm run migrate:parent-issues` before deploying this update to an existing database; new setup also runs it through schema initialization.
 - Discipline staff open Parent follow-up, a student profile, or an incident's Request parent comment action. Choose Comment requested or Announcement, record the school message and parent name/phone, and set an access expiry. A parent sees only that issue and its conversation, not unrelated incidents or academic records. General announcements need no incident.
-- SMS requires TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_SMS_FROM; APP_URL optionally specifies the public sign-in URL. With no SMS configuration, the one-time credentials screen offers private delivery. Issued passwords are not included in school notices, audit payloads, backups or browser storage. The database keeps password hashes, never plaintext passwords. Provider submission does not guarantee delivery.
+- WhatsApp delivery requires the Cloud API credentials and matching approved template in `.env.example`; `APP_URL` specifies the public sign-in URL. With no WhatsApp configuration, the one-time credentials screen offers private delivery. Issued passwords are not included in school notices, audit payloads, backups or browser storage. The database keeps password hashes, never plaintext passwords. Provider submission does not guarantee delivery.
 - Replacement credentials invalidate previous passwords and sessions; the office can correct the guardian name/phone while issuing a replacement. Resolve issue removes all invited access while retaining the school conversation and resolution history. Expiry and resolution are checked on every authenticated API request; sessions cannot outlive expiry. Authentication/follow-up visits also remove expired credential hashes and sessions. The parent portal checks access every 30 seconds and clears the page after expiry or resolution. No background scheduler is required to enforce expiry.
 - Existing permanent family accounts are not silently deleted by this migration. New unrestricted Parent accounts cannot be created through Staff; use issue-linked invitations for new parent access.
 

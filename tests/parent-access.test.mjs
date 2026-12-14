@@ -13,7 +13,7 @@ test('parent invitations require a valid student, bounded expiry and an incident
  assert.equal(issueFields({...invitation,incidentId:'case'},data).incidentId,'case');
  assert.equal(issueFields({...invitation,kind:'Announcement'},data).incidentId,null);
  for(const fields of [{hours:0},{hours:169},{hours:1.5},{code:'unknown'},{recipientName:''},{incidentId:'unknown'},{code:data.students[1].code,incidentId:'case'}])assert.throws(()=>issueFields({...invitation,...fields},data));
- assert.throws(()=>issueFields({...invitation,phone:'not a number',delivery:'SMS'},data),/phone/);
+ assert.throws(()=>issueFields({...invitation,phone:'not a number',delivery:'WhatsApp'},data),/phone/);
 });
 test('expiry and resolution end parent access independently of password changes or active sessions',()=>{
  assert.equal(parentAccessActive(parentScope,now),true);

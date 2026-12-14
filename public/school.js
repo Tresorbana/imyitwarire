@@ -39,7 +39,8 @@ function setNav(){
  const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(id==='settings'?'account':id)}<span>${label}</span></button>`;
  document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div><nav class="desktop-nav" aria-label="Main navigation">${links.map(navButton).join('')}<button class="nav ${moreActive?'active':''}" data-action="more" aria-label="More school tools" title="More school tools">${icon('more')}<span>More</span></button></nav><button class="account-button" data-auth="profile" aria-label="My account">${icon('account')}</button>`;
  let tabs=document.querySelector('.mobile-tabs');if(!tabs){tabs=document.createElement('nav');tabs.className='mobile-tabs';tabs.setAttribute('aria-label','Main navigation');document.querySelector('.shell').append(tabs)}
- tabs.innerHTML=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(['Headmaster','Head of discipline','Patron','Matron'].includes(role())?[['tickets','Tickets']]:[]),['reports','Reports']].map(navButton).join('')+`<button class="nav ${moreActive?'active':''}" data-action="more" aria-label="More school tools" title="More">${icon('more')}</button>`;
+ const showTickets=['Headmaster','Head of discipline','Patron','Matron'].includes(role());tabs.classList.toggle('with-tickets',showTickets);
+ tabs.innerHTML=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(showTickets?[['tickets','Tickets']]:[]),['reports','Reports']].map(navButton).join('')+`<button class="nav ${moreActive?'active':''}" data-action="more" aria-label="More school tools" title="More">${icon('more')}</button>`;
 }
 function render(){
  document.querySelector('.shell').classList.remove('portal-shell');
@@ -80,7 +81,7 @@ function studentTable(query){
  return breadcrumb+heading+classNames().filter(k=>directoryFilters.className?k===directoryFilters.className:rows.some(s=>s.className===k)).map(k=>{const group=rows.filter(s=>s.className===k);return `<section class="class-folder-content"><h3>${esc(k)}</h3><div class="toolbar">${classDisciplineExports(k,roster().filter(s=>s.className===k).length)}</div>${table(['Student / code','Parent phone','Marks','Support indicator','School status'],group.map(s=>[studentPhoto(s)+profileButton(s),esc(s.phone||'-'),score(s)+'/'+term().max,studentIndicator(s),esc(attendanceStatus(s))]))}</section>`}).join('');
 }
 function cases(){
- return panel('Incident register',`<div class="line"><input id="caseSearch" aria-label="Search incidents" placeholder="Search student, class, offense or staff"><div class="toolbar">${button('incident','Record incident','primary','plus')}</div></div><div id="caseList">${caseTable()}</div>`);
+ return `<section class="panel case-register"><h2>Incident register</h2><div class="line"><input id="caseSearch" aria-label="Search incidents" placeholder="Search student, class, offense or staff"><div class="toolbar">${button('incident','Record incident','primary','plus')}</div></div><div id="caseList">${caseTable()}</div></section>`;
 }
 function caseTable(query=''){
  return table(['Subject','Incident','Marks','Date','Recorded by','Acknowledgment'],termCases().filter(c=>[c.target,find(c.target)?.name,c.category,c.className,c.officer,c.notes,c.date].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>[
@@ -91,7 +92,7 @@ function caseTable(query=''){
  ]));
 }
 function notifications(){
- return panel('Parent notices',`<div class="line"><p class="muted">${providerConfigured?'Select Send to submit a draft to your messaging provider.':'Messages are drafts. Configure SMS / WhatsApp provider credentials on the server to send.'}</p>${manage()?button('templates','Edit templates'):''}</div>${table(['Channel','Recipient','Message','Status'],data.notices.filter(n=>n.term===term().id).map(n=>{const d=deliveries.find(d=>d.id===n.id);return [esc(n.channel),esc(n.name)+'<br><small>'+esc(n.phone)+'</small>',`<span class="notice-copy">${esc(n.message)}</span>`,`<span class="chip">${esc(d?.status||'Draft')}</span>${d?.error?'<small>'+esc(d.error)+'</small>':''}${(!d||d.status==='failed')&&n.id?'<button data-send="'+esc(n.id)+'" '+(!providerConfigured?'disabled':'')+'>Send '+esc(n.channel)+'</button>':''}`]}))}`);
+ return panel('Parent notices',`<div class="line"><p class="muted">${providerConfigured?'Select Send to submit this WhatsApp template message.':'WhatsApp messages are ready as drafts. Configure the WhatsApp API and approved notice template on the server to send.'}</p>${manage()?button('templates','Edit WhatsApp template'):''}</div>${table(['Channel','Recipient','Message','Status'],data.notices.filter(n=>n.term===term().id).map(n=>{const d=deliveries.find(d=>d.id===n.id);return [esc(n.channel),esc(n.name)+'<br><small>'+esc(n.phone)+'</small>',`<span class="notice-copy">${esc(n.message)}</span>`,`<span class="chip">${esc(d?.status||'Draft')}</span>${d?.error?'<small>'+esc(d.error)+'</small>':''}${(!d||d.status==='failed')&&n.id&&n.channel==='WhatsApp'?'<button data-send="'+esc(n.id)+'" '+(!providerConfigured?'disabled':'')+'>Send WhatsApp</button>':''}`]}))}`);
 }
 function reports(){
  const selected=(name,value)=>filters[name]===value?'selected':'';
@@ -164,7 +165,7 @@ function admin(action){
  if(action==='scale')dialogForm('scaleForm','Edit term marks',field('Academic year','year',t.year)+field('Term name','name',t.name)+field('Maximum marks','max',t.max,'number','required min="0.01" step="0.01"'));
  if(action==='classmark')dialogForm('classmarkForm','Set class opening marks',`<p class="muted">Enter the class baseline before deductions recorded in this term.</p><label>Class<select name="className" required>${opts(classNames())}</select></label>${field('Opening marks','marks',base(classNames()[0]),'number','required min="0" step="0.01"')}`);
  if(action==='offense')offenseForm();
- if(action==='templates')dialogForm('templatesForm','Parent message templates',`<p class="muted">Fields you can insert: {student}, {class}, {points}, {incident}, {score}, {maximum}, {date}.</p>${Object.entries(data.templates).map(([channel,body])=>`<label>${channel}<textarea name="${channel}" required rows="4" maxlength="1000">${esc(body)}</textarea></label>`).join('')}`);
+ if(action==='templates')dialogForm('templatesForm','WhatsApp parent message',`<p class="muted">Draft preview fields: {student}, {class}, {points}, {incident}, {score}, {maximum}, {date}. The approved WhatsApp template name is configured on the server.</p><label>WhatsApp<textarea name="WhatsApp" required rows="4" maxlength="1000">${esc(data.templates.WhatsApp||'')}</textarea></label>`);
  if(action==='import'){
    importPlan=null;
    show(`<h2>Import students from Excel</h2><p class="muted">Use the first worksheet. Required columns are Name, Code and Class. Photo URL is optional; use a Cloudinary image upload URL and check the preview. Store Parent phone as text to retain the + or leading zeros.</p>${button('template','Download Excel template','','reports')}<form id="importForm"><label>Excel workbook<input type="file" name="file" accept=".xlsx" required></label><p id="formStatus" role="status"></p><button class="primary">Review import</button></form>`);
@@ -179,9 +180,8 @@ function requireOpen(){if(term().roster)throw Error('Select the current open ter
 function parentDrafts(c,members){
  for(const person of members.filter(s=>s.phone)){
    const fields={student:person.name,class:person.className,points:c.points,incident:c.category,score:score(person),maximum:term().max,date:c.date};
-   for(const [channel,body] of Object.entries(data.templates)){
-     data.notices.unshift({term:c.term,incident:c.id,date:c.date,className:person.className,code:person.code,name:person.name,phone:person.phone,channel,message:body.replace(/\{(\w+)\}/g,(whole,key)=>fields[key]??whole)});
-   }
+   const body=data.templates.WhatsApp;
+   data.notices.unshift({term:c.term,incident:c.id,date:c.date,className:person.className,code:person.code,name:person.name,phone:person.phone,channel:'WhatsApp',message:body.replace(/\{(\w+)\}/g,(whole,key)=>fields[key]??whole)});
  }
 }
 function studentValues(raw){
@@ -304,8 +304,8 @@ function persistForm(id,f,form){
    if(item)Object.assign(item,values);else data.offenses.splice(Math.max(0,data.offenses.length-1),0,values);
  }
  if(id==='templatesForm'){
-   if(!f.SMS.trim()||!f.WhatsApp.trim())throw Error('Enter both message templates.');
-   data.templates={SMS:f.SMS,WhatsApp:f.WhatsApp};
+   if(!f.WhatsApp.trim())throw Error('Enter the WhatsApp draft message.');
+   data.templates={...data.templates,WhatsApp:f.WhatsApp};
  }
  if(id==='moveForm'){
    const picked=new FormData(form).getAll('codes'),destination=f.destination.trim().toUpperCase();
