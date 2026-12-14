@@ -247,6 +247,16 @@ button,input,select,textarea{font-family:inherit}
 }
 @media(max-width:420px){.ticket-filters{grid-template-columns:1fr}.ticket-filters .ticket-search,.ticket-filters button{grid-column:auto}}
 @media(max-width:760px){.app-startup .startup-mark{width:38px;height:38px}}
+/* Keep the loading view full-bleed and visually aligned with the workspace. */
+.app-startup{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:0 clamp(20px,5vw,72px);box-sizing:border-box;background:#f7f5ec;color:#252522}
+.app-startup .startup-header{width:min(1240px,100%);min-height:78px;margin:0 auto;padding:14px 0;border-bottom:1px solid #e5dfd1;background:transparent;box-sizing:border-box}
+.app-startup .startup-content{width:min(1240px,100%);min-height:calc(100vh - 79px);min-height:calc(100dvh - 79px);margin:0 auto;padding:32px 0;box-sizing:border-box}
+.app-startup .startup-loading{width:min(440px,100%);gap:15px;padding:22px 24px;border:1px solid #e8e1d0;border-radius:18px;background:#fbfaf4;box-shadow:0 12px 34px #49442d0a;box-sizing:border-box}
+.app-startup .startup-spinner{width:25px;height:25px;border-color:#e9dfb3;border-top-color:#34342f}
+.app-startup .startup-loading-copy h1{font-size:17px;letter-spacing:-.025em}
+.app-startup .startup-loading-copy p{color:#716d60;font-size:13px}
+.app-startup .startup-retry{background:#34342f;color:#f8d455}
+@media(max-width:760px){.app-startup{padding:0 18px}.app-startup .startup-header{min-height:68px;padding:11px 0}.app-startup .startup-content{min-height:calc(100vh - 69px);min-height:calc(100dvh - 69px);padding:24px 0}.app-startup .startup-loading{gap:12px;padding:19px 17px}.app-startup .startup-loading-copy h1{font-size:16px}}
 @media(max-width:540px){
  .case-register{padding:16px!important;border-radius:18px!important}
  .case-register>h2{margin:0 0 15px;font-size:20px;line-height:1.3}
