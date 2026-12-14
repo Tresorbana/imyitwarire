@@ -299,3 +299,7 @@ button,input,select,textarea{font-family:inherit}
 .move-student-option[hidden]{display:none}
 .move-picker-hint{color:#777365;font-size:11px;line-height:1.45}
 @media(max-width:600px){.move-student-picker{padding:12px;border-radius:14px}.move-student-list{grid-template-columns:1fr;max-height:190px}.move-student-option{padding:10px 11px}}
+.promotion-upload{display:grid;gap:11px;margin:17px 0;padding:17px;border:1px solid #e5e2d5;border-radius:16px;background:#fbfaf3}
+.promotion-upload h3{margin:0 0 5px;font-size:16px}.promotion-upload p{margin:0;color:#716d60;font-size:13px;line-height:1.55}.promotion-upload>button{justify-self:start}.promotion-upload>label{display:grid;gap:7px;font-size:13px;font-weight:600}.promotion-upload input[type=file]{width:100%;min-height:44px;padding:8px;border:1px solid #e3dfd2;border-radius:10px;background:#fffefa}.promotion-upload>small{color:#777365;font-size:11px;line-height:1.5}
+.promotion-defaults{margin:14px 0;padding:13px 15px;border:1px solid #e5e2d5;border-radius:13px;background:#fffefa}.promotion-defaults summary{cursor:pointer;font-weight:650}.promotion-defaults>p{margin:10px 0;font-size:12px}
+@media(max-width:600px){.promotion-upload{padding:13px}.promotion-upload>button{width:100%}.promotion-upload input[type=file]{font-size:13px}.promotion-defaults{padding:12px}}
