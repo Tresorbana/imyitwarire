@@ -286,3 +286,16 @@ button,input,select,textarea{font-family:inherit}
  .case-register .table td:nth-child(3),.case-register .table td:nth-child(4),.case-register .table td:nth-child(5),.case-register .table td:nth-child(6){align-self:start}
  .case-register .table td[colspan]{grid-column:1/-1}
 }
+.move-student-picker{display:grid;gap:10px;margin:0 0 18px;padding:15px;border:1px solid #e5e2d5;border-radius:16px;background:#fbfaf3}
+.move-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.move-picker-heading>label{font-weight:650}.move-picker-heading>label small{color:#777365;font-size:12px;font-weight:400}
+.move-selected-count{padding:5px 9px;border:1px solid #e8dfc2;border-radius:99px;background:#f5f0dc;color:#514b36;font-size:11px;font-weight:650;white-space:nowrap}
+.move-student-picker>input[type=search]{width:100%;min-height:42px;padding:10px 12px;border:1px solid #e3dfd2;border-radius:10px;background:#fffefa}
+.move-student-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:210px;overflow:auto;padding:2px}
+.move-student-option{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #e9e5d9;border-radius:11px;background:#fffefa;cursor:pointer;transition:border-color .15s,background .15s}
+.move-student-option:has(input:checked){border-color:#b9a45d;background:#f7f2df}
+.move-student-option input{flex:none;width:17px;height:17px;min-height:17px;margin:0;accent-color:#34342f}
+.move-student-option>span{display:grid;min-width:0;gap:3px}.move-student-option strong,.move-student-option small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.move-student-option strong{font-size:13px;font-weight:600}.move-student-option small{color:#716d60;font-size:11px}
+.move-student-option[hidden]{display:none}
+.move-picker-hint{color:#777365;font-size:11px;line-height:1.45}
+@media(max-width:600px){.move-student-picker{padding:12px;border-radius:14px}.move-student-list{grid-template-columns:1fr;max-height:190px}.move-student-option{padding:10px 11px}}
