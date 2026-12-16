@@ -1,11 +1,12 @@
 const main=document.querySelector('#main'),modal=document.querySelector('#modal'),toast=document.querySelector('#toast');
 const esc=xmlText;
+const stableJson=value=>Array.isArray(value)?'['+value.map(stableJson).join(',')+']':value&&typeof value==='object'?'{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+stableJson(value[key])).join(',')+'}':JSON.stringify(value);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let studentCarePresence=[],studentSanctions=[], directoryFilters={className:'',status:'',sort:'name'}, data, revision, deliveries=[], providerConfigured=false,staffRows=[],staffFilters={},promotionDraft;
 async function loadData(){const result=await api('/api/state');data=result.data;studentSanctions=result.sanctions||[];studentCarePresence=result.carePresence||[];revision=result.revision;await Promise.all([loadDeliveries(),loadInboxCounts(),...(manage()?[refreshStaff()]:[])])}
 async function refreshStaff(){staffRows=await api('/api/staff?'+new URLSearchParams({termId:data.active,...staffFilters}))}
 async function loadDeliveries(){try{const result=await api('/api/notices');deliveries=result.deliveries;providerConfigured=result.configured}catch{}}
-async function save(){const viewing=data.active;try{const result=await api('/api/state',{method:'PUT',body:JSON.stringify({data,revision})});data=result.data;revision=result.revision;data.active=viewing}catch(e){await loadData();render();throw e}}
+async function save(){const viewing=data.active,baseRevision=revision,intended=structuredClone(data);try{const result=await api('/api/state',{method:'PUT',body:JSON.stringify({data,revision})});data=result.data;revision=result.revision;data.active=viewing}catch(error){try{const latest=await api('/api/state');data=latest.data;revision=latest.revision;data.active=viewing;if(revision>baseRevision&&stableJson(data)===stableJson(intended))return {recovered:true}}catch{}render();throw error}}
 const term=()=>data.terms.find(t=>t.id===data.active);
 const termCases=()=>data.incidents.filter(c=>c.term===term().id);
 const role=()=>identity.role||'Patron';
@@ -393,6 +394,7 @@ document.addEventListener('submit',async e=>{
  const form=e.target;
  if(!form.getAttribute('id')||form.getAttribute('id')==='authForm'||form.getAttribute('id')==='studentScanForm'||form.getAttribute('id')==='selfProfile'||form.getAttribute('id').startsWith('care')||form.getAttribute('id').startsWith('money')||form.getAttribute('id').startsWith('parentTools')||form.getAttribute('id').startsWith('academicTools')||form.getAttribute('id').startsWith('marksGrid')||form.getAttribute('id').startsWith('portal'))return;
  e.preventDefault();
+ if(form.dataset.submitting==='true')return;form.dataset.submitting='true';const submitButton=e.submitter||form.querySelector('button[type="submit"],button.primary');if(submitButton)submitButton.disabled=true;
  const f=Object.fromEntries(new FormData(form));
  try{
    if(form.getAttribute('id')==='studentLookupForm'){const submit=form.querySelector('button.primary');submit.disabled=true;try{await lookup(f.code)}finally{submit.disabled=false}return}
@@ -404,7 +406,7 @@ document.addEventListener('submit',async e=>{
    if(form.getAttribute('id')==='staffForm'){await api('/api/staff',{method:'POST',body:JSON.stringify({...f,assignments:readTeachingAssignments(form),studentCodes:new FormData(form).getAll('studentCodes')})});modal.close();await showStaff();notice('Staff account created.');return}
    persistForm(form.getAttribute('id'),f,form);await save();modal.close();render();
    notice(form.getAttribute('id')==='incidentForm'?'Incident saved. Parent previews are available for students with a phone number.':'Changes saved.');
- }catch(error){message(error.message,form)}
+ }catch(error){message(error.message,form)}finally{delete form.dataset.submitting;if(submitButton?.isConnected)submitButton.disabled=false}
 });
 function classes(){
  const t=term();return `${manage()?`<section class="promotion-callout"><div><span class="eyebrow">READY FOR THE NEXT YEAR?</span><h2>Promote a whole year in one go.</h2><p>Choose destination classes, mark repeaters and review. We preserve the old term for you.</p></div>${button('promotion','Start promotion','primary','promotion')}</section>`:''}`+panel('Class folders',`<div class="line"><p>Open a class folder to see students and their profiles. Student codes stay with their records.</p><div class="toolbar">${manage()&&!t.roster?button('class','Add class','primary','plus')+button('classmark','Set class marks')+button('move','Transfer students'):''}</div></div>${classFolderCards(classNames().map(name=>{const c=data.classes.find(c=>c.name===name)||{},count=roster().filter(s=>s.className===name).length;return {name,count,detail:[c.level,c.patron||'No patron / matron assigned','Opening marks '+base(name)+'/'+t.max,'Shared balance '+classScore(name)+'/'+t.max].filter(Boolean).join(' | '),actions:(manage()&&!t.roster?`<button data-classedit="${esc(name)}">Edit class</button>`:'')+classDisciplineExports(name,count)}}),'data-directory-folder')}`)
