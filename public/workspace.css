@@ -447,6 +447,16 @@ button,input,select,textarea{font-family:inherit}
  .shell .mobile-tabs .ui-icon{width:21px;height:21px}
 }
 
+/* Keep account actions in the mobile drawer footer, not in the collapsed header row. */
+@media(max-width:900px){
+ .shell>aside .desktop-nav{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto}
+ .shell>aside .sidebar-actions{display:grid;grid-template-columns:minmax(0,1fr);grid-column:auto;grid-row:auto;flex:none;gap:6px;margin: auto 0 0;padding-top:12px}
+ .shell>aside .sidebar-actions .account-button{display:flex;place-items:initial;justify-content:flex-start;width:100%;height:auto;min-height:54px;margin:0;padding:8px;border:1px solid #dfd8c8;border-radius:10px;background:#fffdf5b8}
+ .shell>aside .sidebar-actions .signout-button{display:flex;place-items:initial;justify-content:flex-start;width:100%;height:auto;min-height:42px;margin:0;padding:9px 12px;border:1px solid transparent;border-radius:8px}
+ .shell>aside .sidebar-actions .account-copy,.shell>aside .sidebar-actions .signout-button span{display:grid}
+ .shell>aside .sidebar-actions .account-avatar{width:36px;height:36px;font-size:12px}
+}
+
 /* Centered sign-in card based on the reference app, using the school mark. */
 #accountScreen.auth{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:0;border-radius:0;background:radial-gradient(ellipse at 92% 5%,#fff1b1 0,transparent 39%),radial-gradient(ellipse at 0 100%,#f6edce 0,transparent 48%),linear-gradient(140deg,#efeff0,#f8f4e5 72%);box-shadow:none;font-family:'Manrope',system-ui,-apple-system,sans-serif}
 .login-header{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:10px clamp(18px,5vw,64px);border-bottom:1px solid #e4ded0;background:#fffdf5a6}
