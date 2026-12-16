@@ -400,7 +400,7 @@ button,input,select,textarea{font-family:inherit}
 .shell>div>header{position:sticky;top:0;z-index:12;display:flex;flex:0 0 62px;align-items:center;justify-content:space-between;height:62px;padding:0 clamp(20px,3vw,42px);border-bottom:1px solid #e4ded0;background:#fffdf5ed;backdrop-filter:blur(12px)}
 .shell>div>header #crumb{font-size:13px;font-weight:650;color:#34342f}
 .shell>div>header .chip{margin-left:auto}
-.mobile-sidebar-toggle,.mobile-sidebar-backdrop{display:none}
+.mobile-sidebar-toggle,.mobile-sidebar-backdrop,.mobile-sidebar-close{display:none}
 @media(min-width:901px){
  .shell{display:flex;align-items:stretch;width:100%;min-height:100vh;margin:0;border-radius:0;box-shadow:none;overflow:visible}
  .shell>aside{position:sticky;top:0;align-self:flex-start;display:flex;flex:0 0 220px;flex-direction:column;align-items:stretch;gap:0;width:220px;height:100vh;min-height:100vh;padding:18px 12px 12px;border-right:1px solid #e4ded0}
@@ -450,7 +450,13 @@ button,input,select,textarea{font-family:inherit}
 /* Keep account actions in the mobile drawer footer, not in the collapsed header row. */
 @media(max-width:900px){
  .shell .mobile-tabs{display:none!important}
- .shell>aside .desktop-nav{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto}
+ .shell>aside{box-sizing:border-box;width:min(320px,88vw);max-width:320px;padding:20px 16px 14px;direction:ltr;text-align:left}
+ .shell>aside .brand{width:100%;min-width:0;padding:2px 46px 14px 4px;line-height:1.2}
+ .shell>aside .sidebar-role-label{width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 11px;border:1px solid #ded8c8;border-radius:10px;background:#fffdf5a8}
+ .shell>aside .desktop-nav{display:flex;flex:1 1 auto;align-self:stretch;box-sizing:border-box;width:100%;min-width:0;min-height:0;margin:0;padding:4px 0 12px;overflow-x:hidden;overflow-y:auto}
+ .shell>aside .desktop-nav .nav,.shell>aside .desktop-nav .nav.active{box-sizing:border-box;flex:0 0 auto;align-self:stretch;justify-content:flex-start;width:100%;min-width:0;margin:0;text-align:left}
+ .shell>aside .desktop-nav .nav .ui-icon{flex:none}
+ .shell>aside .desktop-nav .nav span{flex:1;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis}
  .shell>aside .sidebar-actions{display:grid;grid-template-columns:minmax(0,1fr);grid-column:auto;grid-row:auto;flex:none;gap:6px;margin: auto 0 0;padding-top:12px}
  .shell>aside .sidebar-actions .account-button{display:flex;place-items:initial;justify-content:flex-start;width:100%;height:auto;min-height:54px;margin:0;padding:8px;border:1px solid #dfd8c8;border-radius:10px;background:#fffdf5b8}
  .shell>aside .sidebar-actions .signout-button{display:flex;place-items:initial;justify-content:flex-start;width:100%;height:auto;min-height:42px;margin:0;padding:9px 12px;border:1px solid transparent;border-radius:8px}
@@ -459,6 +465,8 @@ button,input,select,textarea{font-family:inherit}
  .shell>aside>.language-picker{position:static;display:flex;flex:0 0 auto;align-items:center;width:100%;max-width:none;margin:10px 0;padding:5px 9px;border:1px solid #dfd8c8;border-radius:9px;background:#fffdf5b8;box-shadow:none}
  .shell>aside>.language-picker span{display:block;max-width:none;font-size:12px}
  .shell>aside>.language-picker select{flex:1;width:100%;max-width:none;min-height:38px;margin-left:8px;border-color:#e4ded0;background:#fffdf5}
+ .shell>aside .mobile-sidebar-close{position:absolute;top:16px;right:15px;z-index:2;display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #ded8c8;border-radius:10px;background:#fffdf5;color:#34342f;cursor:pointer}
+ .shell>aside .mobile-sidebar-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 }
 
 /* Centered sign-in card based on the reference app, using the school mark. */
