@@ -174,6 +174,7 @@ dialog.wide-dialog{width:min(790px,95vw)}.promotion-mappings{display:grid;gap:8p
 .shell>aside:has(>.language-picker)>.account-button{order:5;margin-left:0}
 .supervisor-mobile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:380px){.shell>aside:has(>.language-picker)>.brand .logo{display:none}.shell>aside>.language-picker select{max-width:110px}}
+
 @media(max-width:760px){.shell>aside>.language-picker{margin-left:auto}.shell>aside>.language-picker select{max-width:125px;font-size:13px}.shell>aside:has(>.language-picker)>.brand{font-size:18px;gap:6px}.shell>aside:has(>.language-picker){gap:8px}}
 
 /* Give the school workspace a short, predictable primary navigation. */
@@ -303,3 +304,42 @@ button,input,select,textarea{font-family:inherit}
 .promotion-upload h3{margin:0 0 5px;font-size:16px}.promotion-upload p{margin:0;color:#716d60;font-size:13px;line-height:1.55}.promotion-upload>button{justify-self:start}.promotion-upload>label{display:grid;gap:7px;font-size:13px;font-weight:600}.promotion-upload input[type=file]{width:100%;min-height:44px;padding:8px;border:1px solid #e3dfd2;border-radius:10px;background:#fffefa}.promotion-upload>small{color:#777365;font-size:11px;line-height:1.5}
 .promotion-defaults{margin:14px 0;padding:13px 15px;border:1px solid #e5e2d5;border-radius:13px;background:#fffefa}.promotion-defaults summary{cursor:pointer;font-weight:650}.promotion-defaults>p{margin:10px 0;font-size:12px}
 @media(max-width:600px){.promotion-upload{padding:13px}.promotion-upload>button{width:100%}.promotion-upload input[type=file]{font-size:13px}.promotion-defaults{padding:12px}}
+
+/* Shared application style: compact typography, consistent controls and clear navigation. */
+body,.app-startup,#accountScreen{font-family:'Manrope',system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+h1,h2,h3{font-family:'Manrope',system-ui,-apple-system,sans-serif;letter-spacing:-.035em}
+h1{font-size:clamp(30px,3.2vw,40px);font-weight:700;line-height:1.12}
+h2{font-size:21px;font-weight:700;line-height:1.25}
+h3{font-size:16px;font-weight:650;line-height:1.35}
+small,th,.eyebrow{font-size:12px}
+th{text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.panel,.card,.portal-shell .panel{border-radius:12px}
+button,.portal-shell button{border-radius:8px}
+input,select,textarea,.portal-shell input,.portal-shell select,.portal-shell textarea{border-radius:8px}
+dialog{border-radius:12px}
+.nav,.nav.active{border-radius:8px}
+.mobile-tabs .nav,.mobile-tabs .nav.active{border-radius:10px}
+.intro h1,.portal-shell .intro h1,.startup-copy h1{font-family:'Manrope',system-ui,-apple-system,sans-serif;font-weight:700;letter-spacing:-.045em}
+
+@media(min-width:1024px){
+ body{padding:0;min-height:100vh}
+ .shell{display:flex;align-items:stretch;width:100%;min-height:100vh;margin:0;border-radius:0;box-shadow:none;overflow:clip}
+ .shell>aside{box-sizing:border-box;position:sticky;top:0;display:flex;flex:0 0 220px;flex-direction:column;align-items:stretch;gap:0;width:220px;height:100vh;min-height:100vh;padding:20px 14px;border:0;border-right:1px solid var(--rule);background:var(--paper)}
+ .shell .brand{display:flex;width:auto;margin:0;padding:0 8px 20px;font-size:18px;letter-spacing:-.035em}
+ .shell .brand .logo{width:36px;height:36px;flex:none}
+ .shell .desktop-nav{display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:100%;margin:4px 0 0;order:initial}
+ .shell .desktop-nav .nav,.shell .desktop-nav .nav.active{display:flex;justify-content:flex-start;gap:11px;width:100%;min-height:42px;padding:10px 12px;text-align:left;font-size:13px;white-space:nowrap}
+ .shell .desktop-nav .nav span{display:inline;white-space:nowrap}
+ .shell aside .account-button{width:100%;height:42px;min-height:42px;margin:auto 0 0;justify-content:flex-start;padding:0 12px;border-radius:8px}
+ .shell main{box-sizing:border-box;flex:1;min-width:0;width:auto;max-width:none;height:100vh;overflow-y:auto;margin:0;padding:26px clamp(24px,3.2vw,52px)}
+ .portal-shell main{max-width:1440px;margin-inline:auto}
+}
+@media(min-width:761px) and (max-width:1023px){
+ .shell .desktop-nav{justify-content:center;flex-wrap:wrap}
+ .shell>aside{padding:14px 18px}
+}
+@media(max-width:760px){
+ button,input,select,textarea{font-size:16px}
+ .panel,.card,.portal-shell .panel{border-radius:12px}
+}
