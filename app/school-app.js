@@ -18,6 +18,6 @@ export default function SchoolApp({markup,nonce}){
  },[markup,nonce]);
  return <>{(!ready||error)&&<main className={'app-startup'+(error?' has-error':'')}>
   <header className="startup-header"><a className="startup-brand" href="/" aria-label="Imyitwarire home"><img className="brand-image startup-mark" src="/imyitwarire-logo.png" alt=""/><span>Imyitwarire</span></a></header>
-  <section className="startup-content" aria-label={error?'Workspace error':'Loading'}><div className={'startup-loading'+(error?' startup-loading-error':'')} role={error?'alert':'status'} aria-live="polite">{error?<div className="startup-loading-copy"><h1>Unable to open the workspace</h1><p>{error}</p><button className="startup-retry" onClick={()=>window.location.reload()}>Refresh page</button></div>:<div className="startup-custom-loader" aria-label="Loading"><span className="startup-loader-mark"><img src="/imyitwarire-logo.png" alt=""/></span><span className="startup-loader-dots" aria-hidden="true"><i/><i/><i/></span></div>}</div></section>
+  <section className="startup-content" aria-label={error?'Workspace error':'Loading'}><div className={'startup-loading'+(error?' startup-loading-error':'')} role={error?'alert':'status'} aria-live="polite">{error?<div className="startup-loading-copy"><h1>Unable to open the workspace</h1><p>{error}</p><button className="startup-retry" onClick={()=>window.location.reload()}>Refresh page</button></div>:<span className="startup-spinner" aria-label="Loading"/>}</div></section>
  </main>}<div ref={root}/></>;
 }
