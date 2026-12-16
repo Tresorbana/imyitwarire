@@ -35,13 +35,13 @@ function show(html){
  modal.classList.remove('wide-dialog','student-details');modal.innerHTML=`<div class="dialog-top">${button('close','<span class="sr-only">Close</span>','','close')}</div>`+html;if(!modal.open)modal.showModal();
 }
 function setNav(){
- const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(['Headmaster','Head of discipline','Patron','Matron'].includes(role())?[['tickets','Home tickets']]:[]),['reports','Reports']];
- const primaryIds=links.map(([id])=>id),moreActive=!primaryIds.includes(page);
- const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(id==='settings'?'account':id)}<span>${label}</span></button>`;
- document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div>${sidebarRole()}<nav class="desktop-nav" aria-label="Main navigation">${links.map(navButton).join('')}<button class="nav ${moreActive?'active':''}" data-action="more" aria-label="More school tools" title="More school tools">${icon('more')}<span>More</span></button></nav>${sidebarProfileActions()}`;
+ const links=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(['Headmaster','Head of discipline','Patron','Matron'].includes(role())?[['tickets','Home tickets']]:[]),['reports','Reports'],['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],['parentIssues','Parent follow-up'],['care','Nurse & home leave'],['money','Student money'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']];
+ const symbols={settings:'account',tickets:'reports',inbox:'notifications',parentIssues:'notifications',care:'calendar',money:'reports'};
+ const navButton=([id,label])=>`<button class="nav ${page===id?'active':''}" data-page="${id}" aria-label="${label}" title="${label}" ${page===id?'aria-current="page"':''}>${icon(symbols[id]||id)}<span>${label}</span></button>`;
+ document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div>${sidebarRole()}<nav class="desktop-nav" aria-label="Main navigation"><span class="sidebar-nav-heading">SCHOOL WORKSPACE</span>${links.map(navButton).join('')}</nav>${sidebarProfileActions()}`;
  let tabs=document.querySelector('.mobile-tabs');if(!tabs){tabs=document.createElement('nav');tabs.className='mobile-tabs';tabs.setAttribute('aria-label','Main navigation');document.querySelector('.shell').append(tabs)}
- const showTickets=['Headmaster','Head of discipline','Patron','Matron'].includes(role());tabs.classList.toggle('with-tickets',showTickets);
- tabs.innerHTML=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(showTickets?[['tickets','Tickets']]:[]),['reports','Reports']].map(navButton).join('')+`<button class="nav ${moreActive?'active':''}" data-action="more" aria-label="More school tools" title="More">${icon('more')}</button>`;
+ const showTickets=['Headmaster','Head of discipline','Patron','Matron'].includes(role());tabs.classList.toggle('with-tickets',showTickets);tabs.style.setProperty('--mobile-tab-count',showTickets?5:4);
+ tabs.innerHTML=[['overview','Overview'],['students','Students'],['cases','Incidents'],...(showTickets?[['tickets','Tickets']]:[]),['reports','Reports']].map(navButton).join('');
 }
 function render(){
  document.querySelector('.shell').classList.remove('portal-shell');
@@ -341,7 +341,6 @@ document.addEventListener('click',async e=>{
    if(b.dataset.send){b.disabled=true;try{await api('/api/notices',{method:'POST',body:JSON.stringify({id:b.dataset.send})});await loadDeliveries();render();notice('Message submitted to provider.')}finally{b.disabled=false}return}
    const action=b.dataset.action;
    if(!action)return;
-   if(action==='more'){moreNavigation();return}
    if(action==='promotion'){if(!manage())throw Error('Management role required.');promotionForm();return}
    if(action==='promotionBack'){promotionForm(promotionDraft?.input);return}
    if(action==='promotionCommit'){await commitPromotion(b);return}
@@ -423,7 +422,6 @@ async function exportPdf(sheets,metadata,values){
  download(await response.blob(),'conduct-'+values.type+'-'+today()+'.pdf');
 }
 
-function moreNavigation(){show(`<h2>More school tools</h2><p class="muted">Open the tools you use less often.</p><nav class="more-grid" aria-label="More navigation">${[['classes','Classes'],['codebook','Discipline codebook'],['notifications','Parent notices'],['inbox','Teacher & family inbox'],['parentIssues','Parent follow-up'],['care','Nurse & home leave'],['money','Student money'],...(manage()?[['staff','Staff & accounts']]:[]),['settings','School settings']].map(([id,label])=>`<button data-page="${id}">${icon(id==='settings'?'account':id)}<span>${label}</span></button>`).join('')}</nav>`)}
 function offenseForm(name=''){
  const o=data.offenses.find(o=>o.name===name)||{};
  dialogForm('offenseForm',name?'Edit offense':'Add offense',`<input name="original" type="hidden" value="${esc(name)}">`+field('Offense name','name',o.name||'','text',`required maxlength="80" ${name?'readonly':''}`)+field('Suggested marks (blank means case-by-case)','points',o.points??'','number',`min="0.01" step="0.01" ${name==='Other'?'disabled':''}`)+`<label>Punishment / disciplinary response<textarea name="punishment" rows="2" maxlength="500" placeholder="e.g. Written warning and guidance">${esc(o.punishment||'')}</textarea></label><label>Guidance / circumstances<textarea name="description" rows="3" maxlength="1000" placeholder="Explain how this rule is applied">${esc(o.description||'')}</textarea></label><p class="muted">Saved defaults guide staff. The deduction can still be adjusted when recording an incident.</p>`);

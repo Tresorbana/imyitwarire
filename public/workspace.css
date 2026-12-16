@@ -377,3 +377,102 @@ body{overflow-x:hidden}
 .profile-section h3{margin:0 0 8px}
 .profile-section .muted{margin:0 0 10px;font-size:12px;line-height:1.5}
 @media(max-width:760px){.profile-summary{align-items:flex-start}.profile-summary small{font-size:11px}.shell>aside .sidebar-actions .account-button{height:40px;min-height:40px}}
+
+/* Reference portal layout: complete navigation rail, Manrope type and compact app chrome. */
+body{font-family:'Manrope',system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font-family:inherit}
+.shell>aside{background:radial-gradient(ellipse at 95% 0,#fff1b1 0,transparent 44%),radial-gradient(ellipse at 0 100%,#f7edc7 0,transparent 48%),linear-gradient(140deg,#e8e8ed,#f8f4e5 73%);border-color:#e4ded0}
+.sidebar-role-label{border-color:#ded8c8;background:#fffdf5a8;color:#38372f}
+.sidebar-role-label small,.sidebar-role-label strong{color:inherit}
+.sidebar-role-label small{opacity:.68}
+.sidebar-nav-heading{padding:10px 12px 5px;color:#827b67;font-size:9px;font-weight:700;letter-spacing:.12em}
+.shell .desktop-nav{gap:3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9c1aa transparent}
+.shell .desktop-nav .nav,.shell .desktop-nav .nav.active{min-height:38px;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#514f43;font-size:12px;font-weight:600;transition:background-color .15s,color .15s,border-color .15s}
+.shell .desktop-nav .nav:hover{border-color:#e3ddce;background:#fffdf599;color:#252522}
+.shell .desktop-nav .nav.active{border-color:#252522;background:#252522;color:#fffdf5}
+.shell .desktop-nav .nav .ui-icon{width:17px;height:17px;color:#80775d}
+.shell .desktop-nav .nav.active .ui-icon{color:#f8d455}
+.shell .sidebar-actions{border-color:#e0dacb}
+.shell .account-button{border-color:#dfd8c8;background:#fffdf5b8}
+.shell .account-button:hover{border-color:#cfc5ab;background:#fffdf5}
+.shell .signout-button{color:#655f50}
+.shell .signout-button:hover{border-color:#ded7c8;background:#fffdf5a8}
+.shell>div>header{position:sticky;top:0;z-index:12;display:flex;flex:0 0 62px;align-items:center;justify-content:space-between;height:62px;padding:0 clamp(20px,3vw,42px);border-bottom:1px solid #e4ded0;background:#fffdf5ed;backdrop-filter:blur(12px)}
+.shell>div>header #crumb{font-size:13px;font-weight:650;color:#34342f}
+.shell>div>header .chip{margin-left:auto}
+.mobile-sidebar-toggle,.mobile-sidebar-backdrop{display:none}
+@media(min-width:901px){
+ .shell{display:flex;align-items:stretch;width:100%;min-height:100vh;margin:0;border-radius:0;box-shadow:none;overflow:visible}
+ .shell>aside{position:sticky;top:0;align-self:flex-start;display:flex;flex:0 0 220px;flex-direction:column;align-items:stretch;gap:0;width:220px;height:100vh;min-height:100vh;padding:18px 12px 12px;border-right:1px solid #e4ded0}
+ .shell .brand{margin:0;padding:0 8px 14px;font-size:18px;letter-spacing:-.035em}
+ .shell .brand .logo{width:36px;height:36px}
+ .shell .sidebar-role-label{margin:0 0 8px;padding:9px 10px;background:#fffdf5a6}
+ .shell .desktop-nav{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;margin:0;padding:0 0 8px;order:initial}
+ .shell .desktop-nav .nav,.shell .desktop-nav .nav.active{display:flex;justify-content:flex-start;gap:9px;width:100%;min-height:34px;padding:7px 9px;font-size:11.5px;white-space:nowrap}
+ .shell .desktop-nav .nav span{display:inline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .shell .sidebar-actions{flex:none;margin-top:auto;padding-top:10px}
+ .shell>div{display:flex;flex:1;flex-direction:column;min-width:0}
+ .shell main{box-sizing:border-box;flex:none;min-width:0;width:auto;max-width:1440px;min-height:calc(100vh - 62px);margin:0 auto;padding:20px clamp(20px,3vw,42px)}
+}
+@media(max-width:900px){
+ .shell{display:block;width:100%;min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow:visible}
+ .shell>aside{position:fixed;z-index:41;inset:0 auto 0 0;display:flex!important;flex-direction:column;align-items:stretch;gap:0;width:min(300px,86vw);height:100dvh;min-height:0;padding:18px 12px 12px;border:0;border-right:1px solid #dfd8c8;box-shadow:14px 0 38px #25252220;transform:translateX(-105%);transition:transform .22s ease;overflow:hidden}
+ .shell.mobile-sidebar-open>aside{transform:translateX(0)}
+ .shell .brand{flex:none;margin:0;padding:0 8px 14px;font-size:18px}
+ .shell .sidebar-role-label{flex:none;margin:0 0 8px;padding:9px 10px}
+ .shell .desktop-nav{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;width:100%;margin:0;padding:0 0 8px;overflow-y:auto}
+ .shell .desktop-nav .nav,.shell .desktop-nav .nav.active{display:flex;justify-content:flex-start;width:100%;min-height:40px;padding:8px 11px;font-size:13px}
+ .shell .desktop-nav .nav span{display:inline;white-space:nowrap}
+ .shell .sidebar-actions{flex:none;margin-top:auto;padding-top:10px}
+ .shell .sidebar-actions .account-button{height:auto;min-height:54px}
+ .shell>aside .sidebar-actions .account-button{display:flex;width:100%;height:auto;min-height:54px;padding:8px;border:1px solid #dfd8c8;background:#fffdf5b8}
+ .shell>aside .sidebar-actions .signout-button{display:flex;width:100%;height:auto;min-height:42px;padding:9px 12px}
+ .shell>aside .sidebar-actions .account-copy,.shell>aside .sidebar-actions .signout-button span{display:grid}
+ .shell>div{display:block;width:100%;min-width:0}
+ .shell>div>header{display:none}
+ .shell main{width:100%;max-width:100%;min-height:0;margin:0;padding:62px 18px 20px}
+ .shell .mobile-sidebar-toggle{position:fixed;z-index:39;top:10px;left:10px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #ded8c8;border-radius:9px;background:#fffdf5;color:#34342f;box-shadow:0 3px 14px #292f4512;cursor:pointer}
+ .shell .mobile-sidebar-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+ .shell .mobile-sidebar-backdrop{position:fixed;z-index:40;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;background:#17181366;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+ .shell.mobile-sidebar-open .mobile-sidebar-backdrop{opacity:1;visibility:visible}
+ .school-strip>.language-picker{position:static;order:3;margin-left:auto}
+}
+@media(max-width:760px){
+ .shell{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .shell>aside{padding-top:62px}
+ .shell main{padding:62px 15px 20px}
+ .shell.mobile-sidebar-open .mobile-sidebar-toggle{opacity:0;pointer-events:none}
+ .shell .mobile-tabs{z-index:35;grid-template-columns:repeat(var(--mobile-tab-count,5),minmax(0,1fr));gap:4px;padding-right:8px;padding-left:8px}
+ .shell .mobile-tabs .nav,.shell .mobile-tabs .nav.active{min-width:0;padding:0 1px}
+ .shell .mobile-tabs .ui-icon{width:21px;height:21px}
+}
+
+/* Centered sign-in card based on the reference app, using the school mark. */
+#accountScreen.auth{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:0;border-radius:0;background:radial-gradient(ellipse at 92% 5%,#fff1b1 0,transparent 39%),radial-gradient(ellipse at 0 100%,#f6edce 0,transparent 48%),linear-gradient(140deg,#efeff0,#f8f4e5 72%);box-shadow:none;font-family:'Manrope',system-ui,-apple-system,sans-serif}
+.login-header{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:10px clamp(18px,5vw,64px);border-bottom:1px solid #e4ded0;background:#fffdf5a6}
+.login-brand{display:flex;align-items:center;gap:10px;color:#252522;text-decoration:none;font-size:18px;font-weight:800;letter-spacing:-.04em}
+.login-brand img{width:38px;height:38px;object-fit:contain}
+.login-header .auth-language-slot{display:flex;justify-content:flex-end;min-width:0}
+.login-header .language-picker{position:static;display:flex;align-items:center;padding:3px 8px;border:1px solid #ded8c8;border-radius:8px;background:#fffdf5;box-shadow:none;font-size:12px}
+.login-header .language-picker span{display:none}
+.login-header .language-picker select{min-height:34px;border:0;background:transparent;font:inherit}
+.login-main{display:grid;flex:1;place-items:center;padding:34px 16px}
+.login-card{width:min(100%,430px);padding:34px 36px 30px;border:1px solid #e2ddcf;border-radius:16px;background:#fffefa;box-shadow:0 16px 45px #292f4512}
+.login-logo{display:grid;place-items:center;margin-bottom:14px}
+.login-logo img{width:64px;height:64px;object-fit:contain}
+.login-eyebrow{margin:0 0 7px;text-align:center;color:#7e765e;font-size:10px;font-weight:700;letter-spacing:.13em}
+.login-card h1{margin:0;text-align:center;color:#252522;font-size:26px;font-weight:800;letter-spacing:-.045em}
+.login-subtitle{margin:8px 0 25px;text-align:center;color:#696656;font-size:13px;line-height:1.6}
+.login-card form label{display:grid;gap:6px;margin:0 0 16px;color:#35342f;font-size:13px;font-weight:600}
+.login-card input{width:100%;min-height:46px;padding:11px 13px;border:1px solid #dedacb;border-radius:8px;background:#fff;color:#252522;font-size:14px}
+.login-card input:focus{outline:3px solid #d9c67455;border-color:#bda84f}
+.login-card .password-field{width:100%}
+.login-card .password-field>input.password-input{min-height:46px;padding:11px 48px 11px 13px}
+.login-card .password-field>button.password-toggle{right:2px;width:40px;height:40px;min-height:40px}
+.login-card .primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin-top:4px;border:1px solid #252522;border-radius:8px;background:#252522;color:#fffdf5;font-size:14px;font-weight:700}
+.login-card .primary span{font-size:18px;line-height:1}
+.login-card #authError{margin:0 0 10px;color:#9b432f;font-size:12px}
+.auth-help{margin:18px 0 0;padding-top:15px;border-top:1px solid #eee9dd;color:#777365;font-size:11px;line-height:1.6}
+.login-footer{padding:13px 18px 18px;text-align:center;color:#777365;font-size:11px;letter-spacing:.02em}
+@media(max-width:520px){.login-header{min-height:62px;padding:8px 14px}.login-brand{font-size:16px}.login-brand img{width:33px;height:33px}.login-main{align-items:start;padding:clamp(32px,10vh,72px) 15px 24px}.login-card{padding:26px 21px 23px;border-radius:13px}.login-logo img{width:58px;height:58px}.login-card h1{font-size:24px}.login-subtitle{margin-bottom:22px}.login-footer{padding-bottom:calc(15px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.shell>aside,.shell .mobile-sidebar-backdrop{transition:none}}
