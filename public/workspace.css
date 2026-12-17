@@ -480,6 +480,19 @@ button,input,select,textarea{font-family:inherit}
 .shell>aside>.app-sidebar-menu>.nav>span:not(.sidebar-nav-heading){grid-column:2;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 .shell>aside>.app-sidebar-menu>.sidebar-nav-heading{flex:none;padding:8px 11px 4px;color:#827b67;font-size:9px;font-weight:700;letter-spacing:.12em}
 @media(max-width:900px){.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;min-height:120px}.shell .mobile-tabs{display:none!important}}
+@media(min-width:901px){
+ .shell{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;width:100%;min-width:0;overflow-x:clip}
+ .shell>aside{grid-column:1;grid-row:1;position:sticky;inset:0 auto auto 0;box-sizing:border-box;width:240px;min-width:0;max-width:240px;height:100dvh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+ .shell>div{grid-column:2;grid-row:1;display:flex;width:100%;min-width:0;max-width:none}
+ .shell main{box-sizing:border-box;width:min(100%,1440px);min-width:0;max-width:1440px;margin-inline:auto}
+}
+@media(max-width:900px){
+ .shell{position:relative;display:block;width:100%;min-width:0;max-width:100%;overflow-x:clip}
+ .shell>aside{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);max-width:320px;height:100dvh;min-height:0;transform:translateX(-105%);overflow-x:hidden;overflow-y:auto}
+ .shell.mobile-sidebar-open>aside{transform:translateX(0)}
+ .shell>div{display:block;width:100%;min-width:0;max-width:100%;margin:0}
+ .shell main{box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0}
+}
 
 /* Centered sign-in card based on the reference app, using the school mark. */
 #accountScreen.auth{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:0;border-radius:0;background:radial-gradient(ellipse at 92% 5%,#fff1b1 0,transparent 39%),radial-gradient(ellipse at 0 100%,#f6edce 0,transparent 48%),linear-gradient(140deg,#efeff0,#f8f4e5 72%);box-shadow:none;font-family:'Manrope',system-ui,-apple-system,sans-serif}
