@@ -470,6 +470,17 @@ button,input,select,textarea{font-family:inherit}
  .shell>aside .mobile-sidebar-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 }
 
+/* Isolated sidebar menu styles avoid collisions with legacy top navigation rules. */
+.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:100%;min-width:0;min-height:0;margin:0;padding:8px 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.shell>aside>.app-sidebar-menu>.nav,.shell>aside>.app-sidebar-menu>.nav.active{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:42px;margin:0;padding:9px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#514f43;text-align:left;text-decoration:none;font-size:13px;font-weight:600;white-space:normal}
+.shell>aside>.app-sidebar-menu>.nav:hover{border-color:#e3ddce;background:#fffdf599;color:#252522}
+.shell>aside>.app-sidebar-menu>.nav.active{border-color:#252522;background:#252522;color:#fffdf5}
+.shell>aside>.app-sidebar-menu>.nav>.ui-icon{flex:none;width:18px;height:18px;color:#80775d}
+.shell>aside>.app-sidebar-menu>.nav.active>.ui-icon{color:#f8d455}
+.shell>aside>.app-sidebar-menu>.nav>span:not(.sidebar-nav-heading){flex:1;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+.shell>aside>.app-sidebar-menu>.sidebar-nav-heading{flex:none;padding:8px 11px 4px;color:#827b67;font-size:9px;font-weight:700;letter-spacing:.12em}
+@media(max-width:900px){.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;min-height:120px}.shell .mobile-tabs{display:none!important}}
+
 /* Centered sign-in card based on the reference app, using the school mark. */
 #accountScreen.auth{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;margin:0;padding:0;border-radius:0;background:radial-gradient(ellipse at 92% 5%,#fff1b1 0,transparent 39%),radial-gradient(ellipse at 0 100%,#f6edce 0,transparent 48%),linear-gradient(140deg,#efeff0,#f8f4e5 72%);box-shadow:none;font-family:'Manrope',system-ui,-apple-system,sans-serif}
 .login-header{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:10px clamp(18px,5vw,64px);border-bottom:1px solid #e4ded0;background:#fffdf5a6}

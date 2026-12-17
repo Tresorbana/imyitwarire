@@ -8,7 +8,7 @@ function careWorkspace(){return `<section class="intro"><div><h1>${careNurse()?'
 async function refreshCare(){const result=await api('/api/student-care');careData=result;studentCarePresence=result.records.filter(r=>['arrived','departed'].includes(r.status));if(careNurse())portalData=result;if(document.querySelector('#careRecords'))document.querySelector('#careRecords').innerHTML=careRecords();}
 function renderNursePortal(){
  document.querySelector('.shell').classList.add('portal-shell');
- document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div>${sidebarRole('School nurse')}<nav class="desktop-nav"><button class="nav active" data-care="refresh">${icon('calendar')}<span>Visits & leave</span></button></nav>${sidebarProfileActions()}`;
+ document.querySelector('aside').innerHTML=`<div class="brand"><span class="logo">${icon('brand')}</span>Imyitwarire</div>${sidebarRole('School nurse')}<nav class="app-sidebar-menu"><button class="nav active" data-care="refresh">${icon('calendar')}<span>Visits & leave</span></button></nav>${sidebarProfileActions()}`;
  document.querySelector('.mobile-tabs')?.remove();main.innerHTML=`<div class="school-strip"><strong>${esc(portalData.school.name)}</strong><span>${esc(identity.name)} - School nurse</span></div>`+careWorkspace();careData=portalData;document.querySelector('#careRecords').innerHTML=careRecords();const crumb=document.querySelector('#crumb');if(crumb)crumb.textContent='School nurse';
 }
 function careRecords(){
