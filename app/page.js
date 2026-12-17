@@ -8,7 +8,7 @@ export default async function Page(){
  const nonce=(await headers()).get('x-nonce')||'';
  const publicDir=path.join(process.cwd(),'public');
  const html=await readFile(path.join(process.cwd(),'dist/index.html'),'utf8');
- const assetFiles=['theme.css','workspace.css','i18n.js','workbook.js','password-fields.js','account.js','portals.js','portal-workspace.js','student-care.js','academic-tools.js','student-money.js','parent-issues.js','supervisor.js','bursar.js','student-transport.js','school.js','student-camera.js','term-reports.js','marks-grid.js'];
+ const assetFiles=['theme.css','workspace.css','i18n.js','workbook.js','password-fields.js','account.js','portals.js','portal-workspace.js','student-care.js','academic-tools.js','student-money.js','parent-issues.js','supervisor.js','bursar.js','student-transport.js','school.js','student-camera.js','term-reports.js','marks-grid.js','sw.js'];
  const assetContents=await Promise.all(assetFiles.map(file=>readFile(path.join(publicDir,file))));
  const assetVersion=createHash('sha256').update(Buffer.concat(assetContents)).digest('hex').slice(0,12);
  const style=html.match(/<style>([\s\S]*?)<\/style>/)[1];

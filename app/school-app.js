@@ -6,6 +6,7 @@ import {useEffect,useRef,useState} from 'react';
 export default function SchoolApp({markup,nonce,assetVersion}){
  const root=useRef(null),[ready,setReady]=useState(false),[error,setError]=useState('');
  useEffect(()=>{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
   if(!window.__imyHost){const host=document.createElement('div');host.innerHTML=markup;window.__imyHost=host;}
   root.current.replaceChildren(window.__imyHost);
   if(!window.__imyBoot)window.__imyBoot=(async()=>{
