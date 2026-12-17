@@ -471,20 +471,20 @@ button,input,select,textarea{font-family:inherit}
 }
 
 /* Isolated sidebar menu styles avoid collisions with legacy top navigation rules. */
-.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:100%;min-width:0;min-height:0;margin:0;padding:8px 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;box-sizing:border-box;width:100%;min-width:0;min-height:0;margin:0;padding:8px 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .shell>aside>.app-sidebar-menu>.nav,.shell>aside>.app-sidebar-menu>.nav.active{display:grid;grid-template-columns:20px minmax(0,1fr);flex:0 0 auto;align-items:center;justify-content:stretch;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:42px;margin:0;padding:9px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#514f43;text-align:left;text-decoration:none;font-size:13px;font-weight:600;white-space:normal;overflow:hidden}
 .shell>aside>.app-sidebar-menu>.nav:hover{border-color:#e3ddce;background:#fffdf599;color:#252522}
 .shell>aside>.app-sidebar-menu>.nav.active{border-color:#d8c76e;background:#f3e9b8;color:#302d21;box-shadow:inset 3px 0 #b69a27}
 .shell>aside>.app-sidebar-menu>.nav>.ui-icon{grid-column:1;flex:none;width:18px;height:18px;color:#80775d}
 .shell>aside>.app-sidebar-menu>.nav.active>.ui-icon{color:#77651c}
 .shell>aside>.app-sidebar-menu>.nav>span:not(.sidebar-nav-heading){grid-column:2;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
-.shell>aside>.app-sidebar-menu>.sidebar-nav-heading{flex:none;padding:8px 11px 4px;color:#827b67;font-size:9px;font-weight:700;letter-spacing:.12em}
+.shell>aside>.app-sidebar-menu>.sidebar-nav-heading{display:block;flex:none;box-sizing:border-box;width:100%;min-width:0;padding:8px 11px 4px;overflow:hidden;color:#827b67;font-size:9px;font-weight:700;letter-spacing:.12em;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){.shell>aside>.app-sidebar-menu{display:flex;flex:1 1 auto;min-height:120px}.shell .mobile-tabs{display:none!important}}
 @media(min-width:901px){
- .shell{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;width:100%;min-width:0;overflow-x:clip}
- .shell>aside{grid-column:1;grid-row:1;position:sticky;inset:0 auto auto 0;box-sizing:border-box;width:240px;min-width:0;max-width:240px;height:100dvh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+ .shell{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;width:100%;min-width:0;overflow-x:clip}
+ .shell>aside{grid-column:1;grid-row:1;position:sticky;inset:0 auto auto 0;box-sizing:border-box;flex:none;width:260px;min-width:260px;max-width:260px;height:100dvh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
  .shell>div{grid-column:2;grid-row:1;display:flex;width:100%;min-width:0;max-width:none}
- .shell main{box-sizing:border-box;width:min(100%,1440px);min-width:0;max-width:1440px;margin-inline:auto}
+ .shell main{box-sizing:border-box;flex:1 1 auto;width:100%;min-width:0;max-width:1440px;margin-inline:auto;overflow-x:clip}
 }
 @media(max-width:900px){
  .shell{position:relative;display:block;width:100%;min-width:0;max-width:100%;overflow-x:clip}
