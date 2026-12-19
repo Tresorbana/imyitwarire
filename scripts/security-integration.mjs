@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {randomBytes,createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import {spawn} from 'node:child_process';
-import {neon} from '@neondatabase/serverless';
+import pg from 'pg';
 import {db,initialize} from '../lib/db.mjs';
 import {hash} from '../lib/password.mjs';
 import {seed} from '../tests/fixtures/school.mjs';
 import {QRCodeWriter,BarcodeFormat} from '@zxing/library';
 const schema='imy_uat_'+Date.now()+'_'+randomBytes(3).toString('hex');
 if(!/^imy_uat_\d+_[a-f0-9]{6}$/.test(schema))throw Error('Unsafe UAT schema.');
-const raw=neon(process.env.DATABASE_URL),base='http://127.0.0.1:3011',results=[],accounts={},password=randomBytes(24).toString('base64url');let server,browser,created=false;
+const rawPool=new pg.Pool({connectionString:process.env.DATABASE_URL}),raw=(strings,...values)=>rawPool.query(strings.reduce((text,part,index)=>text+part+(index<values.length?'$'+(index+1):''),''),values).then(result=>result.rows);raw.query=(...args)=>rawPool.query(...args);const base='http://127.0.0.1:3011',results=[],accounts={},password=randomBytes(24).toString('base64url');let server,browser,created=false;
 const [original]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`,baseline=createHash('sha256').update(JSON.stringify(original)).digest('hex');
 await fs.mkdir('.local/release',{recursive:true});
 async function check(name,fn){if(process.env.SECURITY_FEATURE_CHECKS==='camera-scan'&&!['Authentication and role sign-in','Student photos persist and card scans retain role scope and audit history','Individual student term PDFs and ZIPs retain office-only scope','Bursar ledger, audited reversals, transport tickets and school isolation','Real portal browser checks, scanning, camera capture, stored XSS and CSP enforcement'].includes(name)||process.env.SECURITY_FEATURE_CHECKS==='ticket-flow'&&!['Authentication and role sign-in','Supervisor initial-password change is enforced','Destination prices, bulk home tickets and paid status work by school'].includes(name))return;const started=Date.now();try{await fn();results.push({name,status:'Passed',milliseconds:Date.now()-started});console.log('PASS',name)}catch(e){results.push({name,status:'Failed',message:e.message,milliseconds:Date.now()-started});throw e}}
@@ -29,7 +29,7 @@ try{
  }
  await sql.transaction(Object.values(accounts).map(a=>sql`INSERT INTO imy_staff(id,name,email,role,password,must_change_password,temporary_password_expires) VALUES (${a.id},${a.role},${a.email},${a.role},${hash(password)},${a.role==='Supervisor'},${a.role==='Supervisor'?new Date(Date.now()+86400000).toISOString():null})`));
  await sql.transaction([sql`INSERT INTO imy_family_links(staff_id,student_code) VALUES (${accounts.Parent.id},${data.students[0].code})`,sql`INSERT INTO imy_teacher_assignments(staff_id,class_name,subject) VALUES (${accounts.Teacher.id},'S1A','Math')`]);
- server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3011'],{cwd:process.cwd(),env:{...process.env,NODE_ENV:'production',CLOUDINARY_CLOUD_NAME:'',CLOUDINARY_API_KEY:'',CLOUDINARY_API_SECRET:''},windowsHide:true,stdio:['ignore','pipe','pipe']});let serverLog='';server.stdout.on('data',b=>serverLog+=b);server.stderr.on('data',b=>serverLog+=b);
+ server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3011'],{cwd:process.cwd(),env:{...process.env,NODE_ENV:'production'},windowsHide:true,stdio:['ignore','pipe','pipe']});let serverLog='';server.stdout.on('data',b=>serverLog+=b);server.stderr.on('data',b=>serverLog+=b);
  for(let i=0;i<100;i++){try{if((await fetch(base,{signal:AbortSignal.timeout(1000)})).ok)break}catch{}if(i===99)throw Error('Test server did not start: '+serverLog.slice(-2000));await new Promise(r=>setTimeout(r,200))}
  await check('Authentication and role sign-in',async()=>{for(const role of Object.keys(accounts))await login(role)});
  await check('Supervisor initial-password change is enforced',async()=>{
@@ -47,7 +47,7 @@ try{
   assert.equal((await request('/api/auth',{method:'POST',body:{email,password:temporaryPassword}})).status,200);
  });
  await check('Student photos persist and card scans retain role scope and audit history',async()=>{
-  const current=await state(),student={...current.data.students[0],name:'UAT <img data-attack="xss" src=x onerror="window.uatXss=1">',photoUrl:'https://res.cloudinary.com/demo/image/upload/sample.jpg'};
+  const current=await state(),student={...current.data.students[0],name:'UAT <img data-attack="xss" src=x onerror="window.uatXss=1">',photoUrl:'/api/student-photo/123e4567-e89b-42d3-a456-426614174000.jpg'};
   const saved=await portal('Dean of studies',{action:'studentSave',original:student.code,termId:data.active,revision:current.revision,student});assert.equal(saved.status,200,JSON.stringify(saved.data));
   for(const role of ['Teacher','Parent','Nurse','Supervisor'])assert.equal((await portal(role,{action:'studentScan',code:student.code,termId:data.active})).status,403);
   for(const role of ['Patron','Dean of studies']){const result=await portal(role,{action:'studentScan',code:student.code,termId:data.active});assert.equal(result.status,200,JSON.stringify(result.data));assert.equal(result.data.student.photoUrl,student.photoUrl);}
@@ -191,8 +191,8 @@ try{
     const matrix=new QRCodeWriter().encode(data.students[0].code,BarcodeFormat.QR_CODE,80,80,new Map()),bits=Array.from({length:80},(_,y)=>Array.from({length:80},(_,x)=>matrix.get(x,y)?1:0));
     await evaluate(`studentScan();(async()=>{const bits=${JSON.stringify(bits)},c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,320,320);x.fillStyle='black';bits.forEach((row,y)=>row.forEach((b,i)=>{if(b)x.fillRect(i*4,y*4,4,4)}));const blob=await new Promise(r=>c.toBlob(r,'image/png')),dt=new DataTransfer();dt.items.add(new File([blob],'test-card.png',{type:'image/png'}));const input=document.querySelector('[data-card-image]');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()`);
     await wait(`!!studentDetailResult && studentDetailResult.student.code===${JSON.stringify(data.students[0].code)} && !document.querySelector('#studentScanForm')`);
-    assert.equal(await evaluate('studentDetailResult.student.photoUrl'),'https://res.cloudinary.com/demo/image/upload/sample.jpg');
-    await evaluate(`studentForm(${JSON.stringify(data.students[0].code)});document.querySelector('[data-student-media=photo]').click()`);await wait('!!studentMediaSession && studentMediaSession.video.readyState>=2');await evaluate("document.querySelector('[data-student-media=capture]').click()");await wait("document.querySelector('[data-photo-status]').textContent.includes('Configure Cloudinary')");assert.equal(await evaluate('studentMediaSession'),null);
+    assert.equal(await evaluate('studentDetailResult.student.photoUrl'),'/api/student-photo/123e4567-e89b-42d3-a456-426614174000.jpg');
+    await evaluate(`studentForm(${JSON.stringify(data.students[0].code)});document.querySelector('[data-student-media=photo]').click()`);await wait('!!studentMediaSession && studentMediaSession.video.readyState>=2');await evaluate("document.querySelector('[data-student-media=capture]').click()");await wait("document.querySelector('[data-photo-status]').textContent.includes('Photo uploaded')");assert.equal(await evaluate('studentMediaSession'),null);
     await evaluate("modal.close();studentScan();document.querySelector('[data-student-media=scan]').click()");await wait('!!studentMediaSession && studentMediaSession.video.readyState>=2');await evaluate("modal.close()");await wait('studentMediaSession===null');
     await evaluate(`studentScan();document.querySelector('#studentScanForm input[name=code]').value=${JSON.stringify(data.students[0].code)};document.querySelector('#studentScanForm').requestSubmit()`);await wait("!document.querySelector('#studentScanForm')");await evaluate('modal.close()');
    }
@@ -207,7 +207,7 @@ try{
  });
  await check('Brute-force protection',async()=>{for(let i=0;i<21;i++){const r=await request('/api/auth',{method:'POST',body:{email:'unknown-user@example.invalid',password:'incorrect'}});assert.equal(r.status,i<20?401:429)}});
  const [after]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`;assert.equal(createHash('sha256').update(JSON.stringify(after)).digest('hex'),baseline);
- const health=process.env.SECURITY_FEATURE_CHECKS==='camera-scan'?{data:{summary:null}}:await request('/api/supervisor',{role:'Supervisor'});await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),scope:process.env.SECURITY_FEATURE_CHECKS||'full',isolationVerified:true,productionSchoolUnchanged:true,results,performance:health.data.summary,externalServices:{sms:'Not sent during tests',photos:'Live upload requires configured Cloudinary credentials'}},null,2));
+ const health=process.env.SECURITY_FEATURE_CHECKS==='camera-scan'?{data:{summary:null}}:await request('/api/supervisor',{role:'Supervisor'});await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),scope:process.env.SECURITY_FEATURE_CHECKS||'full',isolationVerified:true,productionSchoolUnchanged:true,results,performance:health.data.summary,externalServices:{sms:'Not sent during tests',photos:'Stored locally by the application'}},null,2));
  console.log('PASS public school records unchanged; isolated integration checks complete.');
 }catch(e){await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),schema,results,error:e.message},null,2));console.error(e);process.exitCode=1}
-finally{if(server)server.kill();if(browser)browser.kill();if(created&&/^imy_uat_\d+_[a-f0-9]{6}$/.test(schema))await raw.query('DROP SCHEMA IF EXISTS "'+schema+'" CASCADE');}
+finally{if(server)server.kill();if(browser)browser.kill();if(created&&/^imy_uat_\d+_[a-f0-9]{6}$/.test(schema))await raw.query('DROP SCHEMA IF EXISTS "'+schema+'" CASCADE');await rawPool.end();}

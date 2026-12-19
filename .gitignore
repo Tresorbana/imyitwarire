@@ -7,4 +7,5 @@ node_modules/
 .codex/
 output/
 outputs/
+/storage/
 config.bat

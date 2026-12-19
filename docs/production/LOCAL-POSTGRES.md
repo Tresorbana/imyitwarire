@@ -1,0 +1,77 @@
+# Move production to local PostgreSQL
+
+The app now connects through the standard PostgreSQL driver. `DATABASE_URL` should point to PostgreSQL on the application server, and student photos live in the ignored `storage/student-photos` directory. Keep both the database and photo directory on persistent storage and include them in backups.
+
+## Provision the local database
+
+Run on the Ubuntu app server. Skip package installation or database creation if those steps are already complete.
+
+```bash
+sudo apt update
+sudo apt install -y postgresql postgresql-client
+sudo systemctl enable --now postgresql
+sudo -u postgres psql
+```
+
+At the PostgreSQL prompt, create a dedicated login and database. If the role or database already exists, keep it and skip its `CREATE` statement.
+
+```sql
+CREATE ROLE imyitwarire_app LOGIN;
+\password imyitwarire_app
+CREATE DATABASE imyitwarire OWNER imyitwarire_app;
+\q
+```
+
+Use a generated hex password so it does not need URL escaping in `DATABASE_URL`:
+
+```bash
+openssl rand -hex 24
+```
+
+Enter that password at the hidden `\password` prompts and later in `.env.production`.
+
+## Preserve the existing records
+
+To keep current schools, staff, supervisor account, sessions, and records, export the existing database once and restore it locally. Use the **direct PostgreSQL connection string** from the current database provider for this one-time export. Keep it private and do not put it in chat or shell history.
+
+```bash
+umask 077
+mkdir -p /var/backups/imyitwarire
+read -rsp "Current database URL for one-time export: " SOURCE_DATABASE_URL
+printf '\n'
+pg_dump --format=custom --no-owner --no-acl --file=/var/backups/imyitwarire/before-local.dump "$SOURCE_DATABASE_URL"
+unset SOURCE_DATABASE_URL
+sudo install -o postgres -g postgres -m 600 /var/backups/imyitwarire/before-local.dump /var/lib/postgresql/imyitwarire-before-local.dump
+sudo -u postgres pg_restore --no-owner --no-acl --exit-on-error --dbname=imyitwarire /var/lib/postgresql/imyitwarire-before-local.dump
+```
+
+The export is a one-time bridge to preserve records. The running app no longer uses the former hosted database. Keep the dump as a private backup until you confirm the local app and backup restore work.
+
+## Switch the app and move old pictures
+
+Deploy the updated source, then edit `.env.production` and set:
+
+```dotenv
+DATABASE_URL=postgresql://imyitwarire_app:YOUR_HEX_PASSWORD@127.0.0.1:5432/imyitwarire
+```
+
+Remove old `CLOUDINARY_*` settings. Install dependencies, build, and migrate existing hosted photos after the old records have been restored and the app is pointed at local PostgreSQL:
+
+```bash
+cd /var/www/imyitwarire
+npm ci
+npm run build
+npm run migrate:photos-local
+```
+
+The photo migration downloads valid existing JPEG, PNG, and WebP student photos, stores them locally, and updates their student records. It stops on an invalid or unavailable image so the affected data can be reviewed before proceeding. Back up `storage/student-photos` with the database.
+
+Then restart the existing PM2 app:
+
+```bash
+/home/ubuntu/.npm-global/bin/pm2 restart imyitwarire --update-env
+/home/ubuntu/.npm-global/bin/pm2 save
+curl -I http://127.0.0.1:3000
+```
+
+Do not run `npm run seed` over a restored production database. The dump already contains the supervisor account and school records.

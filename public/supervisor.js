@@ -34,4 +34,36 @@ document.addEventListener('click',async e=>{const tab=e.target.closest('[data-su
  if(adminStatus){await api('/api/supervisor',{method:'POST',body:JSON.stringify({action:'setAdminStatus',schoolId:adminStatus.dataset.school,adminId:adminStatus.dataset.adminStatus,active:adminStatus.dataset.active==='true'})});await loadSupervisor();renderSupervisor();notice('Administrator account updated.');}
  if(adminReset)supervisorDialog('Reset administrator password',`<input type="hidden" name="schoolId" value="${esc(adminReset.dataset.school)}"><input type="hidden" name="adminId" value="${esc(adminReset.dataset.adminReset)}"><label>Temporary password<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><p>The account will require a password change at next sign-in. Existing sessions will be revoked.</p>`,'resetAdminPassword','Reset password');
  }catch(error){notice(error.message)}});
-document.addEventListener('submit',async e=>{if(e.target.id!=='supervisorAction')return;e.preventDefault();const form=e.target;if(form.dataset.submitting==='true')return;form.dataset.submitting='true';const button=e.submitter||form.querySelector('button.primary');if(button)button.disabled=true;const values=Object.fromEntries(new FormData(form)),action=values.action;let saved=false;try{await api('/api/supervisor',{method:'POST',body:JSON.stringify(values)});saved=true}catch(error){if(!error.status||error.status>=500){try{await loadSupervisor();saved=action==='createSchool'?supervisorData.schools.some(s=>s.id===values.schoolId&&s.name===values.name):action==='deleteSchool'?!supervisorData.schools.some(s=>s.id===values.schoolId):action==='updateSchool'?supervisorData.schools.some(s=>s.id===values.schoolId&&s.name===values.name):action==='createAdmin'?supervisorData.administrators.some(a=>a.schoolId===values.schoolId&&a.email.toLowerCase()===values.email.toLowerCase()):false}catch{}}if(!saved)throw error}if(!saved)throw Error('The request could not be confirmed. Refresh the school list before trying again.');modal.close();const success=action==='createSchool'?'School created.':action==='deleteSchool'?'School deleted.':action==='createAdmin'?'Administrator created.':action==='updateSchool'?'School settings saved.':'Supervisor action saved.';try{await loadSupervisor();supervisorView='schools';renderSupervisor();notice(success)}catch{notice(success+' Refresh the school list to see the latest details.')}}catch(error){message(error.message,form)}finally{delete form.dataset.submitting;if(button?.isConnected)button.disabled=false}});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='supervisorAction')return;
+ e.preventDefault();
+ const form=e.target;
+ if(form.dataset.submitting==='true')return;
+ form.dataset.submitting='true';
+ const button=e.submitter||form.querySelector('button.primary');
+ if(button)button.disabled=true;
+ try{
+  const values=Object.fromEntries(new FormData(form)),action=values.action;
+  let saved=false;
+  try{
+   await api('/api/supervisor',{method:'POST',body:JSON.stringify(values)});
+   saved=true;
+  }catch(error){
+   if(!error.status||error.status>=500){
+    try{
+     await loadSupervisor();
+     if(action==='createSchool')saved=supervisorData.schools.some(s=>s.id===values.schoolId&&s.name===values.name);
+     else if(action==='deleteSchool')saved=!supervisorData.schools.some(s=>s.id===values.schoolId);
+     else if(action==='updateSchool')saved=supervisorData.schools.some(s=>s.id===values.schoolId&&s.name===values.name);
+     else if(action==='createAdmin')saved=supervisorData.administrators.some(a=>a.schoolId===values.schoolId&&a.email.toLowerCase()===values.email.toLowerCase());
+    }catch{}
+   }
+   if(!saved)throw error;
+  }
+  if(!saved)throw Error('The request could not be confirmed. Refresh the school list before trying again.');
+  modal.close();
+  const success=action==='createSchool'?'School created.':action==='deleteSchool'?'School deleted.':action==='createAdmin'?'Administrator created.':action==='updateSchool'?'School settings saved.':'Supervisor action saved.';
+  try{await loadSupervisor();supervisorView='schools';renderSupervisor();notice(success)}catch{notice(success+' Refresh the school list to see the latest details.')}
+ }catch(error){message(error.message,form)}
+ finally{delete form.dataset.submitting;if(button?.isConnected)button.disabled=false}
+});

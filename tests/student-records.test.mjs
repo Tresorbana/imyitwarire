@@ -27,11 +27,11 @@ test('non-deduction responses cannot disguise deductions or negative marks',()=>
  assert.throws(()=>validateChange(seed,warning(structuredClone(seed),'Forged',0),officer));
 });
 test('enrollment preview validates photos and attendance before changing any records',()=>{
- const fields={action:'studentPreview',termId:'term1',rows:[{name:'New student',code:'NEW',className:'S1A',photoUrl:'https://res.cloudinary.com/school/image/upload/v1/student.jpg',attendance:'Absent'}]};
+ const fields={action:'studentPreview',termId:'term1',rows:[{name:'New student',code:'NEW',className:'S1A',photoUrl:'/api/student-photo/123e4567-e89b-42d3-a456-426614174000.jpg',attendance:'Absent'}]};
  const next=prepareEnrollment(seed,fields,{role:'Dean of studies'});
  assert.equal(next.students.at(-1).photoUrl,fields.rows[0].photoUrl);
  assert.equal(next.students.at(-1).attendance,'Absent');assert.equal(seed.students.length,3);
- for(const url of ['javascript:alert(1)','https://example.com/image.jpg','https://res.cloudinary.com.evil.test/school/image/upload/p.jpg','https://res.cloudinary.com/school/raw/upload/p.svg'])assert.throws(()=>photoUrl(url));
+ for(const url of ['javascript:alert(1)','https://example.com/image.jpg','https://res.cloudinary.com/school/image/upload/p.jpg','/api/student-photo/not-a-uuid.jpg'])assert.throws(()=>photoUrl(url));
  assert.throws(()=>prepareEnrollment(seed,{...fields,rows:[{...fields.rows[0],attendance:'Unknown'}]},{role:'Dean of studies'}));
 });
 test('directory searches combined name and class, filters current suspensions and sorts marks',()=>{
@@ -48,7 +48,8 @@ test('directory searches combined name and class, filters current suspensions an
 });
 test('temporary parent credentials open password replacement before any school records load',async()=>{
  const element={hidden:false,innerHTML:''};
- const ctx=vm.createContext({document:{querySelector:()=>element,addEventListener(){}},window:{},xmlText:String,parentFixture:{id:'parent',name:'Parent',email:'parent@school.rw',role:'Parent',mustChangePassword:true}});
+ const shell={hidden:false,classList:{add(){}},querySelector:selector=>selector==='.mobile-sidebar-toggle'?{}:null};
+ const ctx=vm.createContext({document:{querySelector:selector=>selector==='#accountScreen'?element:selector==='.shell'?shell:null,addEventListener(){}},window:{},MutationObserver:class{observe(){}},xmlText:String,parentFixture:{id:'parent',name:'Parent',email:'parent@school.rw',role:'Parent',mustChangePassword:true}});
  vm.runInContext(readFileSync('public/account.js','utf8'),ctx);
  await vm.runInContext('enter(parentFixture)',ctx);
  assert.match(element.innerHTML,/id="temporaryPassword"/);

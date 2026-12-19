@@ -1,6 +1,6 @@
 # Imyitwarire — school discipline office
 
-Next.js App Router with authenticated API routes and Neon PostgreSQL persistence. The old static prototype remains in `dist/` as a reference; run Next.js for current features.
+Next.js App Router with authenticated API routes and PostgreSQL persistence. Student photos are saved on the application server in private local storage. The old static prototype remains in `dist/` as a reference; run Next.js for current features.
 
 ## Run
 
@@ -92,16 +92,15 @@ npm test
 npm run build
 ```
 
-Tests cover decimal baselines, adjustable scales, historical membership, server roles, overspending, immutable incidents, acknowledgments, archived rosters and report filters. Old browser-local prototype records are not automatically uploaded to Neon.
+Tests cover decimal baselines, adjustable scales, historical membership, server roles, overspending, immutable incidents, acknowledgments, archived rosters and report filters. Old browser-local prototype records are not automatically uploaded to PostgreSQL.
 
 
 Student photos and parent access:
-- Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET for photo uploads. Student forms also accept HTTPS Cloudinary image upload URLs. Excel imports accept an optional Photo URL column and display photos in the review before saving.
+- Photo uploads are saved under `storage/student-photos` on the application server. Keep this directory backed up and persistent across deployments. Excel imports accept an optional Photo URL column; local uploaded photos work with `/api/student-photo/<id>.<extension>` URLs.
 - Run `npm run seed` after updating to add the parent temporary-password columns without overwriting school records.
 - New parent invitations are created from Parent follow-up for one issue or announcement. The server generates a temporary login/password, with access lasting 1–168 hours (default 72). Credentials can be sent by configured WhatsApp template or copied for private delivery. Resolving the issue revokes the password and all sessions immediately. Existing legacy family accounts remain compatible and can still be managed by the Headmaster.
 - Incident responses can be Deduction, Incident only or Warning. The latter two record zero deductions, retain history and create notices explicitly stating no marks were deducted. Repeated incidents can still trigger support indicators.
 - Student directory class folders support name/code/class/phone search, conduct and attendance filters, and sorting. Active dated suspension decisions override attendance while their dates are current. An expired suspension automatically ceases to show as active.
-- Photo upload follows Cloudinary's server-side authenticated upload API: https://cloudinary.com/documentation/image_upload_api_reference
 
 
 Nurse visits and home leave:
@@ -118,7 +117,7 @@ Teacher marks, discipline transfers and student money:
 - Headmaster: Staff > Create/Edit account > Teacher > add one row per class and subject. Account name, email and assignments are editable. Teacher self-service profile editing remains under My account. Existing teachers with no assignments must be assigned before entering academic marks.
 - Teacher: Academic marks supports a class entry sheet, individual assessment editing and Excel import. Download the assigned class template, enter Score values, select the assessment and maximum, upload and review before committing. Code + Score or Name + Class + Score sheets work; ambiguous names require a code. Full subject-column and long-form workbooks remain supported. Server checks every imported row against the teacher assignments.
 - Discipline office: Students > class folder > Discipline marks Excel/PDF, or open a student profile for an individual export. Reports also offers an all-class export. One class per sheet/page, SDMS code, student name, original marks/maximum, and converted marks/export maximum. This is a transfer worksheet for entering marks in Urubuto/CAMIS, not a claimed vendor-specific import format or automatic integration.
-- Student profiles show subject totals, academic average, class average, provisional position and detailed assessments. Management can edit profiles and upload/paste Cloudinary pictures with Edit profile & picture; photo credentials are configured as described above.
+- Student profiles show subject totals, academic average, class average, provisional position and detailed assessments. Management can edit profiles and upload locally stored pictures with Edit profile & picture.
 - Student money: select a registered student and staff custodian, record an initial RWF deposit, then deposits, withdrawals and account notes. Balances are separate for each student/staff pair. Only the custodian or Headmaster/Head of discipline may post transactions; all discipline staff may consult the register. Teachers, parents, DOS and nurses cannot access the money register.
 - Corrections preserve the original entry and append a reversal and replacement with staff identity, timestamp and reason. Overdrafts, stale balance updates and repeated transaction references are rejected or safely ignored. Money changes never change discipline or academic marks. Export account balances, transaction history and notes to Excel; money records also appear in the management-only full backup.
 - Browser check: launch the local app on port 3010 and a dedicated headless Chrome debugging session on port 9225, then run `node scripts/workflows-ui-smoke.mjs`. Requests are mocked: it verifies UI interactions without altering school or money records.
@@ -147,8 +146,8 @@ Production security and handoff:
 Student cards and photos:
 - Discipline staff and the DOS can use **Scan card** beside student search. Camera QR/barcode reading, a card image, or a USB scanner that enters the student code and presses Enter all open the same protected student profile. Name/class search remains available. Cards must contain the existing student code, rather than a website URL. Successful card scans record staff, student and term in scan/audit history.
 - The camera decoder is pinned and served locally, without a third-party CDN. After updating the pinned ZXing packages, run `node scripts/vendor-scanner.mjs` to refresh the checked-in browser bundle and licenses. Camera access requires HTTPS (or localhost), a camera and browser permission. Only same-origin camera use is enabled; microphone access remains disabled. Closing/replacing a dialog, hiding the page or signing out stops camera tracks.
-- Management/DOS student forms offer **Take student photo**, a live preview and capture, plus the existing file upload and Cloudinary URL options. Captured photos use the same protected upload endpoint and validation as file uploads. Save the student after upload to attach the photo. Profile pictures display in student details; unavailable images fall back to initials.
-- Configure server-only `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` for photo capture/upload to save successfully. Camera permission alone does not configure photo storage. Card decoding does not require Cloudinary.
+- Management/DOS student forms offer **Take student photo**, a live preview and capture, plus file upload. Photos are validated and stored privately on the application server. Save the student after upload to attach the photo. Profile pictures display in student details; unavailable images fall back to initials.
+- Keep the `storage/student-photos` directory on persistent disk and include it in server backups. Card decoding does not require an external photo service.
 
 Individual term reports and ending a term:
 - Discipline office users open **Reports → Individual student term reports**. The DOS finds the same panel under **Reports & downloads**. Select a class and student to download one PDF, or choose all matching students for a ZIP with a separate PDF for each student, in batches of 50. The next available batch is selected after each download. A student's profile also has **Download term PDF**.

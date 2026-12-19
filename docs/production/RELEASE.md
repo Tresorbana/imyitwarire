@@ -12,7 +12,7 @@ The school acceptance workbook and presenter PDF are in this directory. The work
 
 ## Operational limits and remaining checks
 
-Twilio SMS/WhatsApp, Cloudinary and APP_URL were absent from local production preflight. Real delivery/photo-upload acceptance requires production credentials and an approved test recipient/photo. Hosting environment settings may differ and must be checked there. No external cloud scan was run; the owner excluded it.
+Twilio SMS/WhatsApp and APP_URL were absent from local production preflight. Real message delivery requires production credentials and an approved test recipient. Student photo uploads are stored in the persistent `storage/student-photos` directory. Hosting environment settings may differ and must be checked there. No external cloud scan was run; the owner excluded it.
 
 The integration run is functional/security regression testing, not a capacity benchmark. Its 206 logged requests included intentionally denied requests and no server errors; average API work was about 1.49 seconds and p95 about 5.43 seconds over the local-to-hosted-database connection. Production latency, realistic load, backup restoration and hosting/database alerting still require operator acceptance.
 

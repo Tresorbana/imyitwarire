@@ -15,16 +15,17 @@
     "migrate:security": "node --env-file=.env.local scripts/migrate-security.mjs",
     "provision:supervisor": "node --env-file=.env.local scripts/provision-supervisor.mjs",
     "migrate:schools": "node --env-file=.env.local scripts/migrate-school-platform.mjs",
+    "migrate:photos-local": "node --env-file=.env.local scripts/migrate-photos-local.mjs",
     "test:security": "node --env-file=.env.local scripts/security-integration.mjs",
     "release:preflight": "node --env-file=.env.local scripts/release-preflight.mjs"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0",
     "@zxing/browser": "0.1.5",
     "@zxing/library": "0.21.3",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.0",
     "next": "^16.0.0",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
