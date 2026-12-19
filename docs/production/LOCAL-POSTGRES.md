@@ -42,7 +42,7 @@ printf '\n'
 pg_dump --format=custom --no-owner --no-acl --file=/var/backups/imyitwarire/before-local.dump "$SOURCE_DATABASE_URL"
 unset SOURCE_DATABASE_URL
 sudo install -o postgres -g postgres -m 600 /var/backups/imyitwarire/before-local.dump /var/lib/postgresql/imyitwarire-before-local.dump
-sudo -u postgres pg_restore --no-owner --no-acl --exit-on-error --dbname=imyitwarire /var/lib/postgresql/imyitwarire-before-local.dump
+sudo -u postgres pg_restore --no-owner --no-acl --role=imyitwarire_app --exit-on-error --dbname=imyitwarire /var/lib/postgresql/imyitwarire-before-local.dump
 ```
 
 The export is a one-time bridge to preserve records. The running app no longer uses the former hosted database. Keep the dump as a private backup until you confirm the local app and backup restore work.
@@ -61,7 +61,7 @@ Remove old `CLOUDINARY_*` settings. Install dependencies, build, and migrate exi
 cd /var/www/imyitwarire
 npm ci
 npm run build
-npm run migrate:photos-local
+node --env-file=.env.production scripts/migrate-photos-local.mjs
 ```
 
 The photo migration downloads valid existing JPEG, PNG, and WebP student photos, stores them locally, and updates their student records. It stops on an invalid or unavailable image so the affected data can be reviewed before proceeding. Back up `storage/student-photos` with the database.
