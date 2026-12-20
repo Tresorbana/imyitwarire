@@ -8,3 +8,14 @@ test('release startup does not execute the injected init payload and ignores sec
  const ignore=fs.readFileSync('.gitignore','utf8').split(/\r?\n/);assert.ok(ignore.includes('.env*'));
  const config=fs.readFileSync('next.config.mjs','utf8');assert.ok(!config.includes('createRequire'));assert.ok(!/\beval\s*\(|\bFunction\s*\(/.test(config));
 });
+test('Supervisor setup has no default school and keeps supervisor login independent of schools',()=>{
+ const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+ assert.equal(pkg.scripts.seed,undefined);
+ const database=fs.readFileSync('lib/db.mjs','utf8');
+ assert.doesNotMatch(database,/INSERT INTO imy_schools\(id,name\) VALUES \('default'/);
+ assert.match(database,/role='Supervisor' AND school_id IS NULL/);
+ const login=fs.readFileSync('app/api/auth/route.js','utf8');
+ assert.match(login,/LEFT JOIN imy_schools sch ON sch\.id=u\.school_id/);
+ const reset=fs.readFileSync('scripts/reset-production-keep-supervisor.mjs','utf8');
+ assert.match(reset,/WIPE_ALL_KEEP_SUPERVISOR/);
+});

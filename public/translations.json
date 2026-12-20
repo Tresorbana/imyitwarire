@@ -2911,10 +2911,6 @@
     "fr": "DATABASE_URL n’est pas configuré.",
     "rw": "DATABASE_URL ntiyashyizweho."
   },
-  "Database unavailable. Check server configuration and run npm run seed.": {
-    "fr": "Base de données indisponible. Vérifiez le serveur et exécutez npm run seed.",
-    "rw": "Ububiko bw’amakuru ntibuboneka. Reba igenamiterere rya seriveri ukoreshe npm run seed."
-  },
   "Date / status": {
     "fr": "Date / statut",
     "rw": "Itariki / uko bihagaze"

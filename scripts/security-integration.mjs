@@ -10,7 +10,7 @@ import {QRCodeWriter,BarcodeFormat} from '@zxing/library';
 const schema='imy_uat_'+Date.now()+'_'+randomBytes(3).toString('hex');
 if(!/^imy_uat_\d+_[a-f0-9]{6}$/.test(schema))throw Error('Unsafe UAT schema.');
 const rawPool=new pg.Pool({connectionString:process.env.DATABASE_URL}),raw=(strings,...values)=>rawPool.query(strings.reduce((text,part,index)=>text+part+(index<values.length?'$'+(index+1):''),''),values).then(result=>result.rows);raw.query=(...args)=>rawPool.query(...args);const base='http://127.0.0.1:3011',results=[],accounts={},password=randomBytes(24).toString('base64url');let server,browser,created=false;
-const [original]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`,baseline=createHash('sha256').update(JSON.stringify(original)).digest('hex');
+const original=await raw`SELECT school_id,revision,data FROM imy_school ORDER BY school_id`,baseline=createHash('sha256').update(JSON.stringify(original)).digest('hex');
 await fs.mkdir('.local/release',{recursive:true});
 async function check(name,fn){if(process.env.SECURITY_FEATURE_CHECKS==='camera-scan'&&!['Authentication and role sign-in','Student photos persist and card scans retain role scope and audit history','Individual student term PDFs and ZIPs retain office-only scope','Bursar ledger, audited reversals, transport tickets and school isolation','Real portal browser checks, scanning, camera capture, stored XSS and CSP enforcement'].includes(name)||process.env.SECURITY_FEATURE_CHECKS==='ticket-flow'&&!['Authentication and role sign-in','Supervisor initial-password change is enforced','Destination prices, bulk home tickets and paid status work by school'].includes(name))return;const started=Date.now();try{await fn();results.push({name,status:'Passed',milliseconds:Date.now()-started});console.log('PASS',name)}catch(e){results.push({name,status:'Failed',message:e.message,milliseconds:Date.now()-started});throw e}}
 async function request(path,{role,method='GET',body,headers={},cookie}={}){
@@ -22,12 +22,12 @@ async function state(){const r=await request('/api/state',{role:'Headmaster'});a
 async function portal(role,body){return request('/api/portal',{role,method:'POST',body})}
 try{
  await raw.query('CREATE SCHEMA "'+schema+'"');created=true;process.env.DATABASE_SCHEMA=schema;const sql=db();const [isolation]=await sql`SELECT current_schema() AS schema`;assert.equal(isolation.schema,schema);
- await initialize();const data=structuredClone(seed);data.school.name='UAT ONLY - Imyitwarire';
- await sql`INSERT INTO imy_school(id,data) VALUES (1,${JSON.stringify(data)}::jsonb)`;
+ await initialize();await sql`INSERT INTO imy_schools(id,name) VALUES ('uat','UAT ONLY')`;const data=structuredClone(seed);data.school.name='UAT ONLY - Imyitwarire';
+ await sql`INSERT INTO imy_school(id,school_id,data) VALUES (1,'uat',${JSON.stringify(data)}::jsonb)`;
  for(const [index,role] of ['Headmaster','Head of discipline','Patron','Matron','Dean of studies','Teacher','Nurse','Bursar','Parent','Supervisor','Other patron'].entries()){
   accounts[role]={id:'uat-'+index,email:'uat-'+index+'@example.invalid',password,role:role==='Other patron'?'Patron':role};
  }
- await sql.transaction(Object.values(accounts).map(a=>sql`INSERT INTO imy_staff(id,name,email,role,password,must_change_password,temporary_password_expires) VALUES (${a.id},${a.role},${a.email},${a.role},${hash(password)},${a.role==='Supervisor'},${a.role==='Supervisor'?new Date(Date.now()+86400000).toISOString():null})`));
+ await sql.transaction(Object.values(accounts).map(a=>sql`INSERT INTO imy_staff(id,name,email,role,password,school_id,must_change_password,temporary_password_expires) VALUES (${a.id},${a.role},${a.email},${a.role},${hash(password)},${a.role==='Supervisor'?null:'uat'},${a.role==='Supervisor'},${a.role==='Supervisor'?new Date(Date.now()+86400000).toISOString():null})`));
  await sql.transaction([sql`INSERT INTO imy_family_links(staff_id,student_code) VALUES (${accounts.Parent.id},${data.students[0].code})`,sql`INSERT INTO imy_teacher_assignments(staff_id,class_name,subject) VALUES (${accounts.Teacher.id},'S1A','Math')`]);
  server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3011'],{cwd:process.cwd(),env:{...process.env,NODE_ENV:'production'},windowsHide:true,stdio:['ignore','pipe','pipe']});let serverLog='';server.stdout.on('data',b=>serverLog+=b);server.stderr.on('data',b=>serverLog+=b);
  for(let i=0;i<100;i++){try{if((await fetch(base,{signal:AbortSignal.timeout(1000)})).ok)break}catch{}if(i===99)throw Error('Test server did not start: '+serverLog.slice(-2000));await new Promise(r=>setTimeout(r,200))}
@@ -206,7 +206,7 @@ try{
   await Promise.race([call('Browser.close').catch(()=>{}),new Promise(r=>setTimeout(r,1000))]);ws.close();
  });
  await check('Brute-force protection',async()=>{for(let i=0;i<21;i++){const r=await request('/api/auth',{method:'POST',body:{email:'unknown-user@example.invalid',password:'incorrect'}});assert.equal(r.status,i<20?401:429)}});
- const [after]=await raw`SELECT revision,data FROM imy_school WHERE school_id='default'`;assert.equal(createHash('sha256').update(JSON.stringify(after)).digest('hex'),baseline);
+ const after=await raw`SELECT school_id,revision,data FROM imy_school ORDER BY school_id`;assert.equal(createHash('sha256').update(JSON.stringify(after)).digest('hex'),baseline);
  const health=process.env.SECURITY_FEATURE_CHECKS==='camera-scan'?{data:{summary:null}}:await request('/api/supervisor',{role:'Supervisor'});await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),scope:process.env.SECURITY_FEATURE_CHECKS||'full',isolationVerified:true,productionSchoolUnchanged:true,results,performance:health.data.summary,externalServices:{sms:'Not sent during tests',photos:'Stored locally by the application'}},null,2));
  console.log('PASS public school records unchanged; isolated integration checks complete.');
 }catch(e){await fs.writeFile('.local/release/integration-results.json',JSON.stringify({testedAt:new Date().toISOString(),schema,results,error:e.message},null,2));console.error(e);process.exitCode=1}

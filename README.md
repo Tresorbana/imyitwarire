@@ -4,15 +4,15 @@ Next.js App Router with authenticated API routes and PostgreSQL persistence. Stu
 
 ## Run
 
-Use Node.js 22 or newer. Copy `.env.example` to `.env.local`, configure `DATABASE_URL` and the initial administrator's `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (12 to 128 characters), then run:
+Use Node.js 22 or newer. Copy `.env.example` to `.env.local`, configure `DATABASE_URL`, `SUPERVISOR_EMAIL`, and `SUPERVISOR_PASSWORD`, then run:
 
 ```powershell
 npm install
-npm run seed
+npm run provision:supervisor
 npm run dev
 ```
 
-Setup creates one administrator and no sample students or classes. School environment variables are optional: the first administrator signs in and completes **Set up your school**, including school identity, contacts, academic year, term name and maximum conduct marks. All these settings remain editable under **School**. Use **Edit term marks** to rename the open term, edit its academic year or change its maximum. Archived terms preserve their history.
+Setup provisions one Supervisor and creates no school, students, classes, or sample data. The Supervisor signs in and creates the first school, then creates its Headmaster account. Use **Edit term marks** to rename an open term, edit its academic year, or change its maximum. Archived terms preserve their history.
 
 Open http://localhost:3000. Production uses `npm run build` and `npm start` on a Node-capable host with the environment variables configured. This app has not been deployed.
 
@@ -97,14 +97,14 @@ Tests cover decimal baselines, adjustable scales, historical membership, server 
 
 Student photos and parent access:
 - Photo uploads are saved under `storage/student-photos` on the application server. Keep this directory backed up and persistent across deployments. Excel imports accept an optional Photo URL column; local uploaded photos work with `/api/student-photo/<id>.<extension>` URLs.
-- Run `npm run seed` after updating to add the parent temporary-password columns without overwriting school records.
+- Database setup is safe to repeat through `npm run provision:supervisor`; it provisions the Supervisor only when the configured email does not already exist.
 - New parent invitations are created from Parent follow-up for one issue or announcement. The server generates a temporary login/password, with access lasting 1–168 hours (default 72). Credentials can be sent by configured WhatsApp template or copied for private delivery. Resolving the issue revokes the password and all sessions immediately. Existing legacy family accounts remain compatible and can still be managed by the Headmaster.
 - Incident responses can be Deduction, Incident only or Warning. The latter two record zero deductions, retain history and create notices explicitly stating no marks were deducted. Repeated incidents can still trigger support indicators.
 - Student directory class folders support name/code/class/phone search, conduct and attendance filters, and sorting. Active dated suspension decisions override attendance while their dates are current. An expired suspension automatically ceases to show as active.
 
 
 Nurse visits and home leave:
-- Run `npm run migrate:care` once on an existing installation (or `npm run seed` for setup). This adds the care register and Nurse account role without changing student conduct or academic records.
+- `npm run provision:supervisor` initializes the database schema on a new installation and does not create a default school or sample records.
 - The Headmaster creates a staff account with role Nurse. Nurses sign in to their own visit and home-leave portal. They cannot change conduct marks, academic results or student enrollment.
 - Discipline staff open Nurse & home leave to book visits or request home leave. The nurse marks arrival and confirms a completed visit with an outcome; the digital confirmation names the nurse and time, replacing a paper attendance slip. Both offices can see the history; clinical notes should remain outside this attendance register.
 - Home leave needs discipline approval. Staff record who collected the student, departure and actual return. Requests can be approved, declined or cancelled; an approved request alone does not mark the student away. Home leave never deducts conduct marks.
@@ -113,7 +113,7 @@ Nurse visits and home leave:
 
 
 Teacher marks, discipline transfers and student money:
-- Run `npm run migrate:workflows` once for an existing database, or `npm run seed` on a new installation. Adds teaching assignments and the cash-custody register without changing marks or balances.
+- Teaching assignments and the cash-custody register are created as part of database schema initialization.
 - Headmaster: Staff > Create/Edit account > Teacher > add one row per class and subject. Account name, email and assignments are editable. Teacher self-service profile editing remains under My account. Existing teachers with no assignments must be assigned before entering academic marks.
 - Teacher: Academic marks supports a class entry sheet, individual assessment editing and Excel import. Download the assigned class template, enter Score values, select the assessment and maximum, upload and review before committing. Code + Score or Name + Class + Score sheets work; ambiguous names require a code. Full subject-column and long-form workbooks remain supported. Server checks every imported row against the teacher assignments.
 - Discipline office: Students > class folder > Discipline marks Excel/PDF, or open a student profile for an individual export. Reports also offers an all-class export. One class per sheet/page, SDMS code, student name, original marks/maximum, and converted marks/export maximum. This is a transfer worksheet for entering marks in Urubuto/CAMIS, not a claimed vendor-specific import format or automatic integration.
