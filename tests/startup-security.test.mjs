@@ -16,6 +16,5 @@ test('Supervisor setup has no default school and keeps supervisor login independ
  assert.match(database,/role='Supervisor' AND school_id IS NULL/);
  const login=fs.readFileSync('app/api/auth/route.js','utf8');
  assert.match(login,/LEFT JOIN imy_schools sch ON sch\.id=u\.school_id/);
- const reset=fs.readFileSync('scripts/reset-production-keep-supervisor.mjs','utf8');
- assert.match(reset,/WIPE_ALL_KEEP_SUPERVISOR/);
+ assert.equal(fs.existsSync('scripts/reset-production-keep-supervisor.mjs'),false);
 });
