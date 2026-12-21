@@ -2,6 +2,28 @@
 
 The app now connects through the standard PostgreSQL driver. `DATABASE_URL` should point to PostgreSQL on the application server, and student photos live in the ignored `storage/student-photos` directory. Keep both the database and photo directory on persistent storage and include them in backups.
 
+## One-time reset to one Supervisor
+
+The guarded helper clears app rows, schools, sessions, audit/security history, and locally uploaded student photos. It preserves exactly one Supervisor account and only permits the local `imyitwarire` database. Run it once, then remove the helper from the server and GitHub after confirming the counts. The separate database dump in `/var/backups/imyitwarire` is retained.
+
+```bash
+set -e
+cd /var/www/imyitwarire
+/home/ubuntu/.npm-global/bin/pm2 stop imyitwarire
+reset_status=0
+CONFIRM_DATABASE_RESET=WIPE_ALL_KEEP_SUPERVISOR node --env-file=.env.production scripts/reset-production-keep-supervisor.mjs || reset_status=$?
+if [ "$reset_status" -eq 0 ]; then
+  verification=$(sudo -u postgres psql -Atc "SELECT (SELECT count(*) FROM imy_staff WHERE role='Supervisor'),(SELECT count(*) FROM imy_staff WHERE role<>'Supervisor'),(SELECT count(*) FROM imy_schools);" imyitwarire) || reset_status=$?
+  printf '%s\n' "$verification"
+  [ "$verification" = "1|0|0" ] || reset_status=1
+fi
+/home/ubuntu/.npm-global/bin/pm2 restart imyitwarire --update-env
+/home/ubuntu/.npm-global/bin/pm2 save
+if [ "$reset_status" -ne 0 ]; then exit "$reset_status"; fi
+```
+
+The database count should be `1|0|0`. Supervisor sessions are cleared, so sign in again with the retained credentials. The Supervisor can then create the first school.
+
 ## Provision the local database
 
 Run on the Ubuntu app server. Skip package installation or database creation if those steps are already complete.
